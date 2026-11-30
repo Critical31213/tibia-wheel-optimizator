@@ -13,7 +13,7 @@ type Status =
 interface GemImportProps {
   gems: readonly OwnedGem[];
   mods: readonly ModDefinition[];
-  /** Panel open: Ctrl+V pastes screenshots. */
+  /** Panel open: Ctrl+V pastes screenshots, dropping image files anywhere on the page imports them. */
   active: boolean;
   onChange: (update: (gems: OwnedGem[]) => OwnedGem[]) => void;
   /** Ids of imported gems whose icons were ambiguous. */
@@ -25,6 +25,7 @@ export function GemImport({ gems, mods, active, onChange, onFlag }: GemImportPro
   const t = useT();
   const input = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  const [dragging, setDragging] = useState(false);
   const busy = status.kind === 'busy';
 
   const run = async (files: Blob[]) => {
@@ -72,8 +73,56 @@ export function GemImport({ gems, mods, active, onChange, onFlag }: GemImportPro
     return () => document.removeEventListener('paste', onPaste);
   });
 
+  const runRef = useRef(run);
+  useEffect(() => {
+    runRef.current = run;
+  });
+
+  // Drag and drop: the whole page accepts dropped screenshots while the panel is open.
+  useEffect(() => {
+    if (!active) return;
+    let depth = 0;
+    const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
+    const onEnter = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      depth++;
+      setDragging(true);
+    };
+    const onLeave = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (!depth) setDragging(false);
+    };
+    const onOver = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    };
+    const onDrop = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setDragging(false);
+      void runRef.current([...(e.dataTransfer?.files ?? [])].filter((f) => f.type.startsWith('image/')));
+    };
+    document.addEventListener('dragenter', onEnter);
+    document.addEventListener('dragleave', onLeave);
+    document.addEventListener('dragover', onOver);
+    document.addEventListener('drop', onDrop);
+    return () => {
+      document.removeEventListener('dragenter', onEnter);
+      document.removeEventListener('dragleave', onLeave);
+      document.removeEventListener('dragover', onOver);
+      document.removeEventListener('drop', onDrop);
+      setDragging(false);
+    };
+  }, [active]);
+
   return (
-    <div className="mb-3 rounded-lg border border-ink-700 bg-ink-950/40 p-2.5">
+    <div
+      className={`mb-3 rounded-lg border p-2.5 transition-colors ${dragging ? 'border-dashed border-gold-500 bg-gold-700/15' : 'border-ink-700 bg-ink-950/40'}`}
+      data-dragging={dragging || undefined}
+    >
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -126,7 +175,7 @@ export function GemImport({ gems, mods, active, onChange, onFlag }: GemImportPro
           </button>
         )}
       </div>
-      <p className="mt-1.5 text-xs text-parchment-400">{t('gems.importHint')}</p>
+      <p className="mt-1.5 text-xs text-parchment-400">{dragging ? <span className="font-medium text-gold-300">{t('gems.dropHere')}</span> : t('gems.importHint')}</p>
       {status.kind === 'done' && (
         <p role="status" className="mt-1.5 text-xs text-parchment-200">
           {status.added ? t('gems.imported', { n: status.added }) : t('gems.importNone')}
