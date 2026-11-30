@@ -547,6 +547,7 @@ export const pl: Dictionary = {
   'engine.rationale.forcedExtra': '{spells}: wzięto też etap II, bo się opłaca.',
   'engine.rationale.revelationBlocked': 'Wymuszony etap Revelation jest poza zasięgiem przy tych punktach i gemach: {revelations}.',
   'engine.rationale.boss': 'Walka z bossem: każdy spell trafia ~1 cel, więc liczą się obrażenia jednocelowe i Avatar.',
+  'engine.rationale.bossHealer': "Druid na bossie: leczenie drużyny (Heal Friend, Mass Healing, Nature's Embrace), jego gemy i Blessing of the Grove liczą się po stronie obrony.",
   'engine.rationale.avatarIgnored': '{avatar} jest pomijany podczas polowania (liczony tylko w trybie bossa).',
   'engine.rationale.weak': '{monster} otrzymuje obrażenia {list}, więc preferowano {spells}.',
   'engine.rationale.noWeakness': '{monster} nie ma słabości na żywioły tej profesji; preferowano perki neutralne żywiołowo.',

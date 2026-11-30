@@ -131,6 +131,7 @@ Every source yields `Parts = { off, def, util }`. They are blended as `score = w
 | resistance | the same × `incomingShare(element)` (spot damage types; physical when unknown); D114: gem resistance per element counts up to 30 % (`GEM_RESIST_CAP`, drains excluded) |
 | capacity, max mana | 0 |
 | healing | healed HP × `HEAL_EHP` (0.5), as % of HP |
+| team healing (druid, boss, D146) | +1 % output × `BOSS_TEAM_HEAL_SHARE` (Heal Friend 0.35, Mass Healing 0.35, Nature's Embrace 0.3) × `TEAM_HEAL_EHP` (2), on top of the own-sustain value; a larger Mass Healing area = +10 % output; healing gems of these spells are valued (D21 exclusion lifted); Blessing of the Grove ×1.5 |
 | Avatar damage reduction (boss) | `100 · uptime · r / (1 − r)` |
 | life / mana leech | strongly devalued |
 

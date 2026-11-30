@@ -916,7 +916,10 @@ function rationale(p: Prepared, best: State, stages: number[], revPoints: number
   );
 
   const damage = [...model.spells.values()].filter((s) => s.kind === 'damage' && !s.avatar && model.wheelSpells.includes(s.name));
-  if (ctx.mode === 'boss') out.push(text('rationale.boss'));
+  if (ctx.mode === 'boss') {
+    out.push(text('rationale.boss'));
+    if (input.vocation === 'druid') out.push(text('rationale.bossHealer'));
+  }
   else {
     const area = damage.filter((s) => !s.singleTarget);
     const avg = area.length ? area.reduce((a, s) => a + s.targets, 0) / area.length : 1;

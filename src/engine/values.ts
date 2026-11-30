@@ -40,6 +40,8 @@ export const ZERO: Parts = { off: 0, def: 0, util: 0 };
 export const K = {
   /** +1 % output of a healing spell = this × its share of your healing, in % EHP (sustain; overheal discounted). */
   HEAL_EHP: 0.5,
+  /** D146: +1 % of the team healing a boss druid gives = this × the spell's share of it, in % EHP. */
+  TEAM_HEAL_EHP: 2,
   /** D29: imbuement life leech % (EK/RP/monk: 2× Powerful Vampirism; ED/MS: sometimes, so half). */
   LIFE_LEECH_IMBUE: { knight: 50, paladin: 50, monk: 50, sorcerer: 25, druid: 25 } as Record<Vocation, number>,
   MANA_LEECH_OFF: 0.1,
@@ -339,6 +341,11 @@ export function parseEffects(textValue: string): SpellEffect[] {
   return out;
 }
 
+/** D146: a druid in a boss fight heals the team; share of that healing per spell. */
+export const BOSS_TEAM_HEAL_SHARE: Record<string, number> = { 'Heal Friend': 0.35, 'Mass Healing': 0.35, "Nature's Embrace": 0.3 };
+export const isBossHealer = (v: Pick<ValuationContext, 'vocation' | 'context'>) => v.vocation === 'druid' && v.context.mode === 'boss';
+const teamHealShare = (v: ValuationContext, spell: string) => (isBossHealer(v) ? (BOSS_TEAM_HEAL_SHARE[spell] ?? 0) : 0);
+
 /** Support spells that only give utility: augments worth 0 unless the spell is forced (D20/D21). */
 export const UTILITY_SPELLS = new Set(['Divine Dazzle']);
 
@@ -407,8 +414,11 @@ export function spellBundleParts(
   let util = 0;
   let cd = 0;
   const hs = s.kind === 'healing' ? healShare(v.model, spell) : 0;
+  // % EHP per +1 % output: own sustain plus, for a boss druid, the team's (D146).
+  const healW = hs * K.HEAL_EHP + teamHealShare(v, spell) * K.TEAM_HEAL_EHP;
   for (const e of effects) {
-    if (e.kind === 'heal') dfn += e.amount * hs * K.HEAL_EHP;
+    if (e.kind === 'heal') dfn += e.amount * healW;
+    else if (e.kind === 'area' && s.kind === 'healing') dfn += 10 * teamHealShare(v, spell) * K.TEAM_HEAL_EHP;
     else if (e.kind === 'mana') util += e.amount * K.MANA_COST_UTIL;
     else if (e.kind === 'duration') util += 1;
     else if (e.kind === 'defHit') dfn += 0.5;
@@ -417,7 +427,7 @@ export function spellBundleParts(
   }
   if (cd > 0) {
     const g = cooldownGain(spellCooldown(spell, stage), cd);
-    if (s.kind === 'healing') dfn += 100 * hs * K.HEAL_EHP * g;
+    if (s.kind === 'healing') dfn += 100 * healW * g;
     else {
       const sup = SUPPORT_VALUE[spell] ?? { off: 1, def: 0, util: 1 };
       off += sup.off * g;
@@ -592,7 +602,8 @@ function passiveRevelation(v: ValuationContext, name: string, stage: number): Pa
     case 'Divine Empowerment':
       return { off: divineEmpowermentOff(stage, itemCooldown(v, 'Divine Empowerment')), def: 0, util: 0 };
     case 'Blessing of the Grove':
-      return { off: 0, def: stageVal([3.5, 4.5, 6], stage) * th, util: 0 };
+      // D146: it boosts the healing a boss druid gives the team.
+      return { off: 0, def: stageVal([3.5, 4.5, 6], stage) * th * (isBossHealer(v) ? 1.5 : 1), util: 0 };
     default:
       return ZERO;
   }
@@ -693,9 +704,9 @@ export function supremeModParts(
   }
   const spell = m.spell;
   if (!spell) return ZERO;
-  // D21: healing gems excluded for mages
+  // D21: healing gems excluded for mages, except a druid healing the team in a boss fight (D146).
   const healingGem = m.category === 'augHealing' || v.model.spells.get(spell)?.kind === 'healing';
-  if (healingGem && (v.vocation === 'sorcerer' || v.vocation === 'druid')) return ZERO;
+  if (healingGem && (v.vocation === 'sorcerer' || v.vocation === 'druid') && !(isBossHealer(v) && BOSS_TEAM_HEAL_SHARE[spell])) return ZERO;
   if (v.model.spells.get(spell)?.avatar && v.context.mode !== 'boss') return ZERO;
   const wheel = facts.wheelEffects.get(spell) ?? [];
   let p = sub(

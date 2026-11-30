@@ -30,7 +30,7 @@ describe('D18 defense = effective HP', () => {
     }
   });
 
-  it('healing supreme gems are never recommended for mages', () => {
+  it('healing supreme gems are never recommended for mages (except a boss druid, D146)', () => {
     for (const vocation of ['druid', 'sorcerer'] as const) {
       const healing = new Set(
         getEngineWheel(vocation)
@@ -39,6 +39,7 @@ describe('D18 defense = effective HP', () => {
       );
       for (const priority of [0, 50, 100]) {
         for (const context of [HUNT, { mode: 'boss' } as const]) {
+          if (vocation === 'druid' && context.mode === 'boss') continue;
           const r = optimize({ vocation, ...at(1000), monster: null, priority, context });
           for (const g of r.gemRecommendations)
             for (const m of g.mods) if (m.kind === 'supreme') expect(healing.has(m.modId), m.name).toBe(false);

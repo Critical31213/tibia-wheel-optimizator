@@ -31,6 +31,7 @@ export const ENGINE_MESSAGES = {
   'rationale.forcedExtra': '{spells}: stage II was taken too, because it pays off.',
   'rationale.revelationBlocked': 'Forced revelation stage out of reach with these points and gems: {revelations}.',
   'rationale.boss': 'Boss fight: every spell counts ~1 target, so single-target damage and Avatar matter most.',
+  'rationale.bossHealer': "Druid in a boss fight: healing the team (Heal Friend, Mass Healing, Nature's Embrace), its gems and Blessing of the Grove are valued on the defense side.",
   'rationale.avatarIgnored': '{avatar} is ignored while hunting (valued in boss mode only).',
   'rationale.weak': '{monster} takes {list} damage, so {spells} were favoured.',
   'rationale.noWeakness': '{monster} has no weakness to this vocation\'s elements; element-neutral perks were preferred.',
