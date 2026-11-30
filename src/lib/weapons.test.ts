@@ -45,6 +45,9 @@ describe('weapon prefs (D47)', () => {
     const mage = [{ id: 'strike', level: 3 }, { id: 'vampirism', level: 3 }, { id: 'void', level: 3 }];
     expect(read('cobra-rod', 'druid', { tier: 0, imbues: mage })?.imbues.map((x) => x.id)).toEqual(['strike', 'void']);
     expect(read('lion-rod', 'druid', { tier: 0, imbues: mage })?.imbues.map((x) => x.id)).toEqual(['vampirism', 'void']);
+    // D147: native mana leech does not block Void (Soulhexer: native life and mana leech); low wands keep Intricate Strike.
+    expect(read('soulhexer', 'druid', { tier: 0, imbues: mage })?.imbues.map((x) => x.id)).toEqual(['strike', 'void']);
+    expect(read('northwind-rod', 'druid', { tier: 0, imbues: [{ id: 'strike', level: 3 }] })?.imbues).toEqual([{ id: 'strike', level: 2 }]);
   });
 
   it('edits perks and reshapes', () => {

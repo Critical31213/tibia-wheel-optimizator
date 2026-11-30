@@ -110,8 +110,8 @@ export type ImbueLevel = (typeof IMBUE_LEVELS)[number];
 
 /**
  * Imbuements for a slot; skill imbuements only for the vocation's skills (also when the item already raises the skill,
- * D85). An item with a native element protection, critical hit, life or mana leech cannot take the imbuement of the
- * same kind (D83).
+ * D85). An item with a native element protection, critical hit or life leech cannot take the imbuement of the same
+ * kind (D83; native mana leech does not block Void, D147).
  */
 export function imbuementsFor(slot: ImbueSlot, vocation: Vocation, item?: EquipmentItem): ImbueDef[] {
   const skills = VOCATION_SKILLS[vocation];
@@ -134,9 +134,9 @@ const mageHelmet = (item: EquipmentItem | undefined) => !!item?.vocations?.lengt
 export const imbueLevelFor = (x: Pick<ImbueDef, 'levels'>, level: 1 | 2 | 3): 1 | 2 | 3 =>
   !x.levels || x.levels.includes(level) ? level : x.levels[x.levels.length - 1];
 
-/** D83: a native critical hit, life or mana leech blocks Strike, Vampirism or Void. */
-const nativeOf = (x: ImbueDef, own: { critChance?: number; lifeLeech?: number; manaLeech?: number } | undefined) =>
-  (x.group === 'crit' && !!own?.critChance) || (x.group === 'lifeLeech' && !!own?.lifeLeech) || (x.group === 'manaLeech' && !!own?.manaLeech);
+/** D83 / D147: a native critical hit or life leech blocks Strike or Vampirism (TibiaWiki has no such exception for Void). */
+const nativeOf = (x: ImbueDef, own: { critChance?: number; lifeLeech?: number } | undefined) =>
+  (x.group === 'crit' && !!own?.critChance) || (x.group === 'lifeLeech' && !!own?.lifeLeech);
 
 const MAGE = new Set<Vocation>(['sorcerer', 'druid']);
 const VOCATION_SKILLS: Record<Vocation, readonly ItemSkill[]> = {
@@ -165,14 +165,15 @@ export const noCritImbue = (w: { id: string }) => w.id.startsWith('rending-infer
 export const noLifeLeechImbue = (w: { id: string }) => w.id.startsWith('draining-inferniarch-');
 export const noManaLeechImbue = (w: { id: string }) => w.id.startsWith('siphoning-inferniarch-');
 
-/** D84: wands and rods below this level cannot take Strike. */
+/** D84 / D147: wands and rods below this level cannot take Powerful Strike (Basic and Intricate are fine). */
 const STRIKE_MIN_WAND_LEVEL = 150;
+const LOW_WAND_STRIKE = [1, 2] as const;
 
 /**
  * D81 / D84: imbuements a weapon can take. Skill imbuements only of its own skill (also when the weapon already raises
  * it); elemental damage only on melee weapons, bows and crossbows that do not deal elemental damage themselves (a
- * monk's elemental bond does not count); no Strike on wands / rods below level 150; a native critical hit, life or
- * mana leech blocks Strike, Vampirism or Void (D83); Inferniarch variants (D86).
+ * monk's elemental bond does not count); no Powerful Strike on wands / rods below level 150 (D147); a native critical
+ * hit or life leech blocks Strike or Vampirism (D83); Inferniarch variants (D86).
  */
 export function weaponImbuements(
   w: { id?: string; type?: string; minLevel?: number; element?: string; elementAttack?: unknown; specials?: { critChance?: number; lifeLeech?: number; manaLeech?: number } },
@@ -181,14 +182,16 @@ export function weaponImbuements(
   const type = w.type ?? '';
   const elemental = !!w.elementAttack || (!!w.element && w.element !== 'physical' && type !== 'fist');
   const wand = type === 'wand' || type === 'rod';
-  return imbuementsFor('weapon', vocation).filter(
-    (x) =>
-      !(x.skill && !SKILL_WEAPONS[x.skill]?.includes(type)) &&
-      !(x.group === 'damage' && (elemental || !ELEMENT_DAMAGE_WEAPONS.has(type))) &&
-      !(x.group === 'crit' && wand && (w.minLevel ?? 0) < STRIKE_MIN_WAND_LEVEL) &&
-      !nativeOf(x, w.specials) &&
-      !(w.id && ((x.group === 'crit' && noCritImbue({ id: w.id })) || (x.group === 'lifeLeech' && noLifeLeechImbue({ id: w.id })) || (x.group === 'manaLeech' && noManaLeechImbue({ id: w.id })))),
-  );
+  const lowWand = wand && (w.minLevel ?? 0) < STRIKE_MIN_WAND_LEVEL;
+  return imbuementsFor('weapon', vocation)
+    .filter(
+      (x) =>
+        !(x.skill && !SKILL_WEAPONS[x.skill]?.includes(type)) &&
+        !(x.group === 'damage' && (elemental || !ELEMENT_DAMAGE_WEAPONS.has(type))) &&
+        !nativeOf(x, w.specials) &&
+        !(w.id && ((x.group === 'crit' && noCritImbue({ id: w.id })) || (x.group === 'lifeLeech' && noLifeLeechImbue({ id: w.id })) || (x.group === 'manaLeech' && noManaLeechImbue({ id: w.id })))),
+    )
+    .map((x) => (x.group === 'crit' && lowWand ? { ...x, levels: LOW_WAND_STRIKE } : x));
 }
 
 /** Imbuement slots of a weapon (unknown weapon: the usual maximum). */
