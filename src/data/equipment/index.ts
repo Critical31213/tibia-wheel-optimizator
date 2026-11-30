@@ -134,7 +134,7 @@ const mageHelmet = (item: EquipmentItem | undefined) => !!item?.vocations?.lengt
 export const imbueLevelFor = (x: Pick<ImbueDef, 'levels'>, level: 1 | 2 | 3): 1 | 2 | 3 =>
   !x.levels || x.levels.includes(level) ? level : x.levels[x.levels.length - 1];
 
-/** D83 / D147: a native critical hit or life leech blocks Strike or Vampirism (TibiaWiki has no such exception for Void). */
+/** D83 / D147: on items a native critical hit or life leech blocks Strike or Vampirism (weapons: D148). */
 const nativeOf = (x: ImbueDef, own: { critChance?: number; lifeLeech?: number } | undefined) =>
   (x.group === 'crit' && !!own?.critChance) || (x.group === 'lifeLeech' && !!own?.lifeLeech);
 
@@ -173,7 +173,7 @@ const LOW_WAND_STRIKE = [1, 2] as const;
  * D81 / D84: imbuements a weapon can take. Skill imbuements only of its own skill (also when the weapon already raises
  * it); elemental damage only on melee weapons, bows and crossbows that do not deal elemental damage themselves (a
  * monk's elemental bond does not count); no Powerful Strike on wands / rods below level 150 (D147); a native critical
- * hit or life leech blocks Strike or Vampirism (D83); Inferniarch variants (D86).
+ * hit, life or mana leech does not block Strike, Vampirism or Void (D148); only the Inferniarch variants do (D86).
  */
 export function weaponImbuements(
   w: { id?: string; type?: string; minLevel?: number; element?: string; elementAttack?: unknown; specials?: { critChance?: number; lifeLeech?: number; manaLeech?: number } },
@@ -188,7 +188,6 @@ export function weaponImbuements(
       (x) =>
         !(x.skill && !SKILL_WEAPONS[x.skill]?.includes(type)) &&
         !(x.group === 'damage' && (elemental || !ELEMENT_DAMAGE_WEAPONS.has(type))) &&
-        !nativeOf(x, w.specials) &&
         !(w.id && ((x.group === 'crit' && noCritImbue({ id: w.id })) || (x.group === 'lifeLeech' && noLifeLeechImbue({ id: w.id })) || (x.group === 'manaLeech' && noManaLeechImbue({ id: w.id })))),
     )
     .map((x) => (x.group === 'crit' && lowWand ? { ...x, levels: LOW_WAND_STRIKE } : x));

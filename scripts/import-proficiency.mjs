@@ -280,8 +280,8 @@ function parseWeaponTables(html) {
       if (range !== undefined) w.range = range;
       const cls = int(c['Klas.']);
       if (cls !== undefined) w.class = cls;
-      const slots = int(c['Sloty']);
-      if (slots !== undefined) w.imbuementSlots = slots;
+      // "-" or no column (throwing weapons): no imbuement slots.
+      w.imbuementSlots = int(c['Sloty']) ?? 0;
       const lvl = int(c['Min.; lvl']);
       w.minLevel = lvl ?? 0;
       if ((type === 'wand' || type === 'rod') && w.damage === undefined && WAND_DAMAGE[norm(name)]) w.damage = WAND_DAMAGE[norm(name)];

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { getWeapon, SHAPING_OPTIONS, WEAPONS } from '../data/proficiency';
+import { weaponImbuements } from '../data/equipment';
 import { translator } from '../i18n';
-import { ownWeapon, parseWeaponPrefs, perkLabel, serializeWeaponPrefs, setPerk, setShaped, shapingLabel } from './weapons';
+import { ownWeapon, parseWeaponPrefs, perkLabel, serializeWeaponPrefs, setPerk, setShaped, shapingLabel, weaponImbueSlots } from './weapons';
 
 const epee = getWeapon('stellar-moonsilver-epee')!;
 
@@ -41,12 +42,15 @@ describe('weapon prefs (D47)', () => {
     expect(one('siphoning-inferniarch-blade')).toEqual(['strike']);
     expect(one('draining-inferniarch-blade')).toEqual(['strike']);
     expect(parseWeaponPrefs(JSON.stringify({ weapons: [{ weaponId: 'siphoning-inferniarch-blade', level: 0, gear: { tier: 0, imbues: melee.slice(2) } }] }), 'knight').weapons[0].gear?.imbues).toEqual([]);
-    // D83: native life leech (Cobra Rod) blocks Vampirism, native crit (Lion Rod) blocks Strike, as on TibiaWiki.
-    const mage = [{ id: 'strike', level: 3 }, { id: 'vampirism', level: 3 }, { id: 'void', level: 3 }];
-    expect(read('cobra-rod', 'druid', { tier: 0, imbues: mage })?.imbues.map((x) => x.id)).toEqual(['strike', 'void']);
-    expect(read('lion-rod', 'druid', { tier: 0, imbues: mage })?.imbues.map((x) => x.id)).toEqual(['vampirism', 'void']);
-    // D147: native mana leech does not block Void (Soulhexer: native life and mana leech); low wands keep Intricate Strike.
-    expect(read('soulhexer', 'druid', { tier: 0, imbues: mage })?.imbues.map((x) => x.id)).toEqual(['strike', 'void']);
+    // D148: native crit / life / mana leech do not block Strike / Vampirism / Void (Cobra Rod, Lion Rod, Soulhexer).
+    const mage = [{ id: 'vampirism', level: 3 }, { id: 'void', level: 3 }, { id: 'strike', level: 3 }];
+    for (const id of ['cobra-rod', 'lion-rod', 'soulhexer', 'sanguine-rod'])
+      expect(weaponImbuements(getWeapon(id)!, 'druid').map((x) => x.id), id).toEqual(['strike', 'vampirism', 'void', 'epiphany']);
+    expect(read('soulhexer', 'druid', { tier: 0, imbues: mage })?.imbues.map((x) => x.id)).toEqual(['vampirism', 'void']);
+    // D148: "-" on tibiopedia and throwing weapons = no imbuement slots.
+    for (const id of ['wand-of-vortex', 'snakebite-rod', 'spear']) expect(weaponImbueSlots(getWeapon(id)!), id).toBe(0);
+    expect(weaponImbueSlots(getWeapon('soulhexer')!)).toBe(2);
+    // D147: low wands keep Intricate Strike.
     expect(read('northwind-rod', 'druid', { tier: 0, imbues: [{ id: 'strike', level: 3 }] })?.imbues).toEqual([{ id: 'strike', level: 2 }]);
   });
 
