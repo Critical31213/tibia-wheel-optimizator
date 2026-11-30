@@ -17,7 +17,6 @@ rules, plus spell metadata used by the engine to value augments in a fight conte
 | `src/data/wheel/wheel-data.d.json.ts` | Types the JSON import as `WheelDataFile`. |
 | `src/data/wheel/types.ts` | Internal types (`WheelTile`, `WheelRevelation`, `WheelBasicMod`, `WheelSupremeMod`, `SpellMeta`, …). |
 | `src/data/wheel/spells.ts` | Hand-curated spell metadata table (`SPELLS`). |
-| `src/data/wheel/update.ts` | D73: announced changes applied on top of the extracted JSON (`applyWheelUpdate`): Revelation Mastery ↔ ring 2 leech slot swap per quarter, new supreme grade values, chain augments. Remove or adjust once the extraction reflects the update. |
 | `src/data/wheel/index.ts` | Public API: `WHEEL_DATA`, `getWheelData(vocation)`, `SPELLS`, `getSpell(name)`, `getWheelSpellNames(vocation)`. |
 | `src/data/wheel/wheel.test.ts` | Vitest checks. |
 
@@ -108,10 +107,10 @@ templates). Wheel facts: official Tibia Wheel of Destiny planner (CipSoft). The 
 ## Limitations
 
 - `maxTargets` is an estimate for most area spells; monk spell elements are assumed physical (`approximate: true`).
-- The committed data was extracted from the planner before the update went live (2026-11-20); re-run the extraction after game updates.
+- The committed data was extracted from the www.tibia.com planner on 2026-11-30 (update day); re-run the extraction after game updates.
 - The planner uses grade IV for all mods; lower grades come from the strings file only.
 - community builds predate the new layout (`legacyCode`).
-- D73 quadrant layout: Revelation Mastery takes the ring 2 leech slot, the leech takes the central ring 3 slot; spell augments stay. Chain range (+0/1/2/2, capped at double the base) is not modelled; chain targets add to hunt targets, total capped at 12. Lightning is single-target in the spell data, so its chain mod is valued 0 until its chain behaviour is known. The test-phase summary also lists a Lightning critical extra damage buff (22.5 → 30 %) while the chain mod replaces that same mod; the model keeps the chain mod and the old base damage mod until the released planner shows which is right.
+- Chain mods (`augChain`): `values` are the extra chain targets (+1/1/1/2); the range part (+0/1/2/2, spell range capped at 10) is not modelled. Chain targets add to hunt targets, total capped at 12 (`MAX_CHAIN_TARGETS`, planner limits text). Lightning is single-target in the spell data, so its chain mod is valued 0 until its chain behaviour is known.
 
 ## Wheel update released (D143)
 
@@ -119,10 +118,16 @@ The update went live on 2026-11-30 and the old wheel (one vessel per domain, Ves
 its data, the variant switch, the resonance gem system and version 0 planner codes. `isOldWheelCode` still
 recognises such codes so "Compare with your wheel" explains why they are rejected.
 
-Still to do: re-extract from the www.tibia.com planner (`npm run extract:wheel` with fresh files, see above).
-`applyWheelUpdate` swaps a quarter only while its central ring 3 slot still holds Revelation Mastery, so data
-that already has the new layout is not swapped back; check the supreme mod values and the open points under
-Limitations, then drop the parts of `update.ts` the extraction covers.
+D144: re-extracted from the www.tibia.com planner; `update.ts` (D73, the announced changes applied on top of the
+older data) is gone. Differences from the announcement, now taken from the planner:
+
+- Layout per quarter: Revelation Mastery moves to the ring 2 leech slot, the central ring 3 slot gets one of the
+  quarter's ring 3 spell augments and the leech takes a former augment slot in ring 3 (the announcement had the
+  leech in the central slot). The augment pairs (two copies per spell) are kept.
+- Augmented Divine Barrage grade IV: +12 % base damage and +22.5 % critical extra damage (announced 9 % / 24 %).
+- Chain mods are named `Augmented <spell>` (category `augChain`); there is no Lightning critical damage mod.
+- Revelation thresholds (250/500/1000), basic mods, revelation perks, vessels, dedication and the planner code
+  are unchanged; all planner code fixtures match the live WASM. The wheel images in `public/wheel/` are identical.
 
 ## Planner export code
 

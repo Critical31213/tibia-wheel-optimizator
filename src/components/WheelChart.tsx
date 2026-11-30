@@ -7,7 +7,7 @@ import { cx, DOMAIN_COLORS, formatNumber } from '../lib/labels';
 import { VesselGems } from './VesselGems';
 
 /**
- * D106: the wheel drawn like the official planner (test server): its backdrop, vocation front, corner and perk icon
+ * D106: the wheel drawn like the official planner: its backdrop, vocation front, corner and perk icon
  * sheets (© CipSoft GmbH, `public/wheel/`) composed on a canvas with the planner's geometry and colours.
  */
 const SIZE = 522;

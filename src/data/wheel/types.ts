@@ -18,9 +18,11 @@ export type SupremeCategory =
   | 'augCooldown'
   | 'augHealing'
   | 'augDamage'
-  | 'augOther'
-  /** D73: +chain targets / range. */
+  /** +range (none in the current planner). */
+  | 'augRange'
+  /** D73: +chain targets (values) and range. */
   | 'augChain'
+  | 'augOther'
   | 'revelationMastery';
 
 export interface DedicationPerk {

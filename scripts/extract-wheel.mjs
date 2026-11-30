@@ -23,7 +23,7 @@ const DOMAINS = { TL: 'topLeft', TR: 'topRight', BL: 'bottomLeft', BR: 'bottomRi
 const RING_BY_CAP = { 50: 1, 75: 2, 100: 3, 150: 4, 200: 5 };
 const QUALITY = ['lesser', 'regular', 'greater'];
 const MEDIUM_CAT = ['unique', 'skillBonus', 'leech', 'augmentation', 'gemVessel', 'revelationMastery', 'other'];
-const SUPREME_CAT = ['effect', 'augCrit', 'augCooldown', 'augHealing', 'augDamage', 'augOther', 'revelationMastery'];
+const SUPREME_CAT = ['effect', 'augCrit', 'augCooldown', 'augHealing', 'augDamage', 'augRange', 'augChain', 'augOther', 'revelationMastery'];
 const SMALL_NAMES = { 2: 'Hit Points and Mana' };
 const GROUP_AUGMENTS = {
   'Special Spells': ['Lightning', 'Strong Energy Strike', 'Strong Flame Strike'],
@@ -114,16 +114,19 @@ function deriveUnlockGraph(voc) {
   return { initiallyUnlocked: initial, edges };
 }
 
+/** Next open, unlocked slice of quarter 0; the Revelation Mastery slice only when nothing else is open. */
+const nextQ0 = (h) => {
+  const open = h.tiles().filter((t) => t.q === 0 && t.unlocked && t.currentSkillPoints < t.maxSkillPoints);
+  return open.find((t) => t.cat !== 5) ?? open[0];
+};
+
 function deriveRevelationThresholds(voc) {
-  const h = planner(voc); const t = h.tiles();
-  const order = [14, 13, 8, 12, 2, 6, 1, 0, 7].filter((id) => t[id].q === 0);
-  const stageAt = []; const bonusAt = []; let last = 0; let lastB = 0; let pts = 0;
-  // avoid RM tile until last so raw points = corner points
-  const rmLast = [...order.filter((id) => t[id].cat !== 5), ...order.filter((id) => t[id].cat === 5)];
-  for (const id of rmLast) for (let i = 0; i < t[id].maxSkillPoints; i++) {
-    h.add(id, 1); pts++;
-    const lvl = h.corners()[0].level; const b = h.p.getGridDamageAndHealingBonus();
-    if (lvl !== last) { stageAt.push(pts); last = lvl; }
+  const h = planner(voc);
+  const stageAt = []; const bonusAt = []; let last = 0; let lastB = 0;
+  for (let t = nextQ0(h); t; t = nextQ0(h)) {
+    h.add(t.id, 1);
+    const c = h.corners()[0]; const b = h.p.getGridDamageAndHealingBonus();
+    if (c.level !== last) { stageAt.push(c.currentSkillPoints); last = c.level; }
     if (b !== lastB) { bonusAt.push(b); lastB = b; }
   }
   h.done();
@@ -131,12 +134,14 @@ function deriveRevelationThresholds(voc) {
 }
 
 function verifyRevelationMastery(voc, rmPerTile) {
-  // RM conviction: fill 14, 8, then RM tile 7 (TL)
-  const h = planner(voc); h.fill(14); h.fill(8);
+  // RM conviction: open the way to the TL Revelation Mastery slice, then fill it.
+  const h = planner(voc);
+  const rmTile = () => h.tiles().find((t) => t.q === 0 && t.cat === 5);
+  while (!rmTile().unlocked) h.fill(nextQ0(h).id);
   const before = h.corners()[0].currentSkillPoints;
-  h.fill(7);
+  h.fill(rmTile().id);
   const after = h.corners()[0].currentSkillPoints;
-  const ok = after - before === 100 + rmPerTile;
+  const ok = after - before === rmTile().maxSkillPoints + rmPerTile;
   // RM supreme gem (Gift of Life, key 5) in greater vessel 2 after 3 Gem Vessel slices
   const h2 = planner(voc); for (const id of [14, 21, 15, 20, 9]) h2.fill(id);
   const c0 = h2.corners()[0].currentSkillPoints;
@@ -308,7 +313,8 @@ function supremeMods(voc, keys, cats, revelationNames) {
       category: cats[id].category,
       spell,
       revelation: revelation ?? (spell && revelationNames.includes(spell) ? spell : null),
-      gradeValues: display, values: display.map(num),
+      // Chain mods: the value is the extra chain targets ("Range increased by n, Jumps to +m additional targets").
+      gradeValues: display, values: display.map((d) => (cats[id].category === 'augChain' ? num(d.match(/Jumps to \+\d+/)[0]) : num(d))),
       momentum: momentum.some(Boolean) ? momentum : undefined,
       maxGradeValue: cats[id].maxGradeValue,
     };

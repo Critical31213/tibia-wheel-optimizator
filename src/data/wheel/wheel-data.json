@@ -1,7 +1,7 @@
 {
  "meta": {
-  "source": "Official Wheel of Destiny planner (test.tibia.com), WASM module run in Node + SkillwheelStringsJsonLibrary.json; reference builds and target counts from community data.",
-  "generatedAt": "2026-11-20",
+  "source": "Official Wheel of Destiny planner (www.tibia.com), WASM module run in Node + SkillwheelStringsJsonLibrary.json; reference builds and target counts from community data.",
+  "generatedAt": "2026-11-30",
   "totalCapacity": 4000,
   "note": "Facts derived by running the planner; no CipSoft code is included."
  },
@@ -381,7 +381,7 @@
   "augmentation": "The Conviction Perk is unlocked when the maximum number of promotion points for this slice has been assigned.\n\nThere are always two identical Augmentations within the Wheel of Destiny. Regardless of the order of unlocking, bonus I will always be available before bonus II.",
   "revelation": "To unlock a Revelation Perk, you need to distribute promotion points in the corresponding domain.\n\nTo unlock stage 1 of a Revelation Perk, you need 250 promotion points. Stage 2 requires 500 promotion points. As soon as you have distributed 1000 promotion points, stage 3 is unlocked.\n\nRevelation Mastery, which can be found on some gems, provides additional points to unlock Revelation Perks.\n\nUnlocked Revelation Perks grant a bonus to all damage and healing:\n- Stage 1 grants a bonus of +4 damage and healing\n\n- Stage 2 increases this bonus to +9\n\n- Stage 3 increases this bonus to +20",
   "gems": "Gems can be revealed within the Gem Atelier. Different gem qualities yield different amounts of mods:\n- Lesser gem: one basic mod\n\n- Regular gem: two basic mods\n\n- Greater gem: two basic mods and one supreme mod\n\nYou can enhance the effects of a mod by increasing its grade in the Fragment Workshop.",
-  "cooldownLimit": "Note: The cooldown of a spell cannot be reduced to less than 50% of its base cooldown by any means."
+  "cooldownLimit": "Limits:\n&bull; The cooldown of a spell cannot be reduced to less than 50% of its base cooldown by any means.\n&bull; Resistances from gems cannot add up to more than 30%.\n&bull; The range of a spell cannot be increased beyond 10 by any means.\n&bull; The number of chain targets cannot be increased beyond 12 by any means."
  },
  "findings": {
   "unlockGraphIdenticalForAllVocations": true
@@ -493,21 +493,15 @@
       ]
      },
      "conviction": {
-      "id": 14,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Shield Slam",
-      "shortName": "Aug. Shield Slam",
-      "format": "RomanNumerals",
-      "description": "I: Adds 15% life leech to this spell\nII: -25% damage from the next hostile auto attack",
-      "augment": {
-       "subject": "Shield Slam",
-       "spells": [
-        "Shield Slam"
-       ],
-       "stage1": "Adds 15% life leech to this spell",
-       "stage2": "-25% damage from the next hostile auto attack"
-      }
+      "id": 6,
+      "category": "leech",
+      "value": 75,
+      "name": "Life Leech",
+      "shortName": "Life Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.75,
+      "displayValue": "+0.75%",
+      "description": ""
      }
     },
     {
@@ -691,15 +685,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Gift of Life",
-      "shortName": "Revelation Mastery Gift of Life",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 14,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Shield Slam",
+      "shortName": "Aug. Shield Slam",
+      "format": "RomanNumerals",
+      "description": "I: Adds 15% life leech to this spell\nII: -25% damage from the next hostile auto attack",
+      "augment": {
+       "subject": "Shield Slam",
+       "spells": [
+        "Shield Slam"
+       ],
+       "stage1": "Adds 15% life leech to this spell",
+       "stage2": "-25% damage from the next hostile auto attack"
+      }
      }
     },
     {
@@ -727,15 +727,15 @@
       ]
      },
      "conviction": {
-      "id": 6,
-      "category": "leech",
-      "value": 75,
-      "name": "Life Leech",
-      "shortName": "Life Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.75,
-      "displayValue": "+0.75%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Gift of Life",
+      "shortName": "Revelation Mastery Gift of Life",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -799,15 +799,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Executioner's Throw",
-      "shortName": "Revelation Mastery Executioner's Throw",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 13,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Groundshaker",
+      "shortName": "Aug. Groundshaker",
+      "format": "RomanNumerals",
+      "description": "I: -2s Cooldown\nII: +12.5% Base Damage",
+      "augment": {
+       "subject": "Groundshaker",
+       "spells": [
+        "Groundshaker"
+       ],
+       "stage1": "-2s Cooldown",
+       "stage2": "+12.5% Base Damage"
+      }
      }
     },
     {
@@ -1028,15 +1034,15 @@
       ]
      },
      "conviction": {
-      "id": 6,
-      "category": "leech",
-      "value": 75,
-      "name": "Life Leech",
-      "shortName": "Life Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.75,
-      "displayValue": "+0.75%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Executioner's Throw",
+      "shortName": "Revelation Mastery Executioner's Throw",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -1064,21 +1070,15 @@
       ]
      },
      "conviction": {
-      "id": 13,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Groundshaker",
-      "shortName": "Aug. Groundshaker",
-      "format": "RomanNumerals",
-      "description": "I: -2s Cooldown\nII: +12.5% Base Damage",
-      "augment": {
-       "subject": "Groundshaker",
-       "spells": [
-        "Groundshaker"
-       ],
-       "stage1": "-2s Cooldown",
-       "stage2": "+12.5% Base Damage"
-      }
+      "id": 6,
+      "category": "leech",
+      "value": 75,
+      "name": "Life Leech",
+      "shortName": "Life Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.75,
+      "displayValue": "+0.75%",
+      "description": ""
      }
     },
     {
@@ -1107,21 +1107,15 @@
       ]
      },
      "conviction": {
-      "id": 13,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Groundshaker",
-      "shortName": "Aug. Groundshaker",
-      "format": "RomanNumerals",
-      "description": "I: -2s Cooldown\nII: +12.5% Base Damage",
-      "augment": {
-       "subject": "Groundshaker",
-       "spells": [
-        "Groundshaker"
-       ],
-       "stage1": "-2s Cooldown",
-       "stage2": "+12.5% Base Damage"
-      }
+      "id": 5,
+      "category": "leech",
+      "value": 25,
+      "name": "Mana Leech",
+      "shortName": "Mana Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.25,
+      "displayValue": "+0.25%",
+      "description": ""
      }
     },
     {
@@ -1149,15 +1143,15 @@
       ]
      },
      "conviction": {
-      "id": 5,
-      "category": "leech",
-      "value": 25,
-      "name": "Mana Leech",
-      "shortName": "Mana Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.25,
-      "displayValue": "+0.25%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Combat Mastery",
+      "shortName": "Revelation Mastery Combat Mastery",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -1300,20 +1294,20 @@
       ]
      },
      "conviction": {
-      "id": 14,
+      "id": 11,
       "category": "augmentation",
       "value": 0,
-      "name": "Augmented Shield Slam",
-      "shortName": "Aug. Shield Slam",
+      "name": "Augmented Intense Wound Cleansing",
+      "shortName": "Aug. Intense Wound Cleansing",
       "format": "RomanNumerals",
-      "description": "I: Adds 15% life leech to this spell\nII: -25% damage from the next hostile auto attack",
+      "description": "I: +125% Base Healing\nII: -60s Cooldown",
       "augment": {
-       "subject": "Shield Slam",
+       "subject": "Intense Wound Cleansing",
        "spells": [
-        "Shield Slam"
+        "Intense Wound Cleansing"
        ],
-       "stage1": "Adds 15% life leech to this spell",
-       "stage2": "-25% damage from the next hostile auto attack"
+       "stage1": "+125% Base Healing",
+       "stage2": "-60s Cooldown"
       }
      }
     },
@@ -1379,15 +1373,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Combat Mastery",
-      "shortName": "Revelation Mastery Combat Mastery",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 13,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Groundshaker",
+      "shortName": "Aug. Groundshaker",
+      "format": "RomanNumerals",
+      "description": "I: -2s Cooldown\nII: +12.5% Base Damage",
+      "augment": {
+       "subject": "Groundshaker",
+       "spells": [
+        "Groundshaker"
+       ],
+       "stage1": "-2s Cooldown",
+       "stage2": "+12.5% Base Damage"
+      }
      }
     },
     {
@@ -1452,15 +1452,15 @@
       ]
      },
      "conviction": {
-      "id": 5,
-      "category": "leech",
-      "value": 25,
-      "name": "Mana Leech",
-      "shortName": "Mana Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.25,
-      "displayValue": "+0.25%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Avatar of Steel",
+      "shortName": "Revelation Mastery Avatar of Steel",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -1488,15 +1488,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Avatar of Steel",
-      "shortName": "Revelation Mastery Avatar of Steel",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 14,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Shield Slam",
+      "shortName": "Aug. Shield Slam",
+      "format": "RomanNumerals",
+      "description": "I: Adds 15% life leech to this spell\nII: -25% damage from the next hostile auto attack",
+      "augment": {
+       "subject": "Shield Slam",
+       "spells": [
+        "Shield Slam"
+       ],
+       "stage1": "Adds 15% life leech to this spell",
+       "stage2": "-25% damage from the next hostile auto attack"
+      }
      }
     },
     {
@@ -1680,21 +1686,15 @@
       ]
      },
      "conviction": {
-      "id": 11,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Intense Wound Cleansing",
-      "shortName": "Aug. Intense Wound Cleansing",
-      "format": "RomanNumerals",
-      "description": "I: +125% Base Healing\nII: -60s Cooldown",
-      "augment": {
-       "subject": "Intense Wound Cleansing",
-       "spells": [
-        "Intense Wound Cleansing"
-       ],
-       "stage1": "+125% Base Healing",
-       "stage2": "-60s Cooldown"
-      }
+      "id": 5,
+      "category": "leech",
+      "value": 25,
+      "name": "Mana Leech",
+      "shortName": "Mana Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.25,
+      "displayValue": "+0.25%",
+      "description": ""
      }
     },
     {
@@ -4303,18 +4303,18 @@
       "spell": "Fierce Berserk",
       "revelation": null,
       "gradeValues": [
-       "+8% Critical Extra Damage",
-       "+8.8% Critical Extra Damage",
-       "+9.6% Critical Extra Damage",
-       "+12% Critical Extra Damage"
+       "+10% Critical Extra Damage",
+       "+11% Critical Extra Damage",
+       "+12% Critical Extra Damage",
+       "+15% Critical Extra Damage"
       ],
       "values": [
-       8,
-       8.8,
-       9.6,
-       12
+       10,
+       11,
+       12,
+       15
       ],
-      "maxGradeValue": 0.12
+      "maxGradeValue": 0.15
      },
      {
       "id": 12,
@@ -4366,6 +4366,48 @@
       "spell": "Front Sweep",
       "revelation": null,
       "gradeValues": [
+       "+7% Base Damage",
+       "+7.7% Base Damage",
+       "+8.4% Base Damage",
+       "+10.5% Base Damage"
+      ],
+      "values": [
+       7,
+       7.7,
+       8.4,
+       10.5
+      ],
+      "maxGradeValue": 0.105
+     },
+     {
+      "id": 15,
+      "kind": "supreme",
+      "name": "Augmented Front Sweep",
+      "category": "augCrit",
+      "spell": "Front Sweep",
+      "revelation": null,
+      "gradeValues": [
+       "+14% Critical Extra Damage",
+       "+15.4% Critical Extra Damage",
+       "+16.8% Critical Extra Damage",
+       "+21% Critical Extra Damage"
+      ],
+      "values": [
+       14,
+       15.4,
+       16.8,
+       21
+      ],
+      "maxGradeValue": 0.21
+     },
+     {
+      "id": 16,
+      "kind": "supreme",
+      "name": "Augmented Groundshaker",
+      "category": "augDamage",
+      "spell": "Groundshaker",
+      "revelation": null,
+      "gradeValues": [
        "+8% Base Damage",
        "+8.8% Base Damage",
        "+9.6% Base Damage",
@@ -4380,48 +4422,6 @@
       "maxGradeValue": 0.12
      },
      {
-      "id": 15,
-      "kind": "supreme",
-      "name": "Augmented Front Sweep",
-      "category": "augCrit",
-      "spell": "Front Sweep",
-      "revelation": null,
-      "gradeValues": [
-       "+12% Critical Extra Damage",
-       "+13.2% Critical Extra Damage",
-       "+14.4% Critical Extra Damage",
-       "+18% Critical Extra Damage"
-      ],
-      "values": [
-       12,
-       13.2,
-       14.4,
-       18
-      ],
-      "maxGradeValue": 0.18
-     },
-     {
-      "id": 16,
-      "kind": "supreme",
-      "name": "Augmented Groundshaker",
-      "category": "augDamage",
-      "spell": "Groundshaker",
-      "revelation": null,
-      "gradeValues": [
-       "+6.5% Base Damage",
-       "+7.15% Base Damage",
-       "+7.8% Base Damage",
-       "+9.75% Base Damage"
-      ],
-      "values": [
-       6.5,
-       7.15,
-       7.8,
-       9.75
-      ],
-      "maxGradeValue": 0.0975
-     },
-     {
       "id": 17,
       "kind": "supreme",
       "name": "Augmented Groundshaker",
@@ -4429,18 +4429,18 @@
       "spell": "Groundshaker",
       "revelation": null,
       "gradeValues": [
-       "+12% Critical Extra Damage",
-       "+13.2% Critical Extra Damage",
-       "+14.4% Critical Extra Damage",
-       "+18% Critical Extra Damage"
+       "+16% Critical Extra Damage",
+       "+17.6% Critical Extra Damage",
+       "+19.2% Critical Extra Damage",
+       "+24% Critical Extra Damage"
       ],
       "values": [
-       12,
-       13.2,
-       14.4,
-       18
+       16,
+       17.6,
+       19.2,
+       24
       ],
-      "maxGradeValue": 0.18
+      "maxGradeValue": 0.24
      },
      {
       "id": 18,
@@ -4471,18 +4471,18 @@
       "spell": "Annihilation",
       "revelation": null,
       "gradeValues": [
-       "+15% Critical Extra Damage",
-       "+16.5% Critical Extra Damage",
-       "+18% Critical Extra Damage",
-       "+22.5% Critical Extra Damage"
+       "+24% Critical Extra Damage",
+       "+26.4% Critical Extra Damage",
+       "+28.8% Critical Extra Damage",
+       "+36% Critical Extra Damage"
       ],
       "values": [
-       15,
-       16.5,
-       18,
-       22.5
+       24,
+       26.4,
+       28.8,
+       36
       ],
-      "maxGradeValue": 0.225
+      "maxGradeValue": 0.36
      },
      {
       "id": 20,
@@ -4576,18 +4576,18 @@
       "spell": "Shield Slam",
       "revelation": null,
       "gradeValues": [
-       "+8% Base Damage",
-       "+8.8% Base Damage",
-       "+9.6% Base Damage",
-       "+12% Base Damage"
+       "+10% Base Damage",
+       "+11% Base Damage",
+       "+12% Base Damage",
+       "+15% Base Damage"
       ],
       "values": [
-       8,
-       8.8,
-       9.6,
-       12
+       10,
+       11,
+       12,
+       15
       ],
-      "maxGradeValue": 0.12
+      "maxGradeValue": 0.15
      },
      {
       "id": 95,
@@ -4597,18 +4597,18 @@
       "spell": "Shield Slam",
       "revelation": null,
       "gradeValues": [
-       "+12% Critical Extra Damage",
-       "+13.2% Critical Extra Damage",
-       "+14.4% Critical Extra Damage",
-       "+18% Critical Extra Damage"
+       "+15% Critical Extra Damage",
+       "+16.5% Critical Extra Damage",
+       "+18% Critical Extra Damage",
+       "+22.5% Critical Extra Damage"
       ],
       "values": [
-       12,
-       13.2,
-       14.4,
-       18
+       15,
+       16.5,
+       18,
+       22.5
       ],
-      "maxGradeValue": 0.18
+      "maxGradeValue": 0.225
      },
      {
       "id": 96,
@@ -4634,29 +4634,23 @@
      {
       "id": 97,
       "kind": "supreme",
-      "name": "Augmented Intense Wound Cleansing",
-      "category": "augCooldown",
-      "spell": "Intense Wound Cleansing",
+      "name": "Augmented Chivalrous Challenge",
+      "category": "augChain",
+      "spell": "Chivalrous Challenge",
       "revelation": null,
       "gradeValues": [
-       "-20s Cooldown",
-       "-20s Cooldown, +0.33% Momentum",
-       "-20s Cooldown, +0.66% Momentum",
-       "-20s Cooldown, +1% Momentum"
+       "Jumps to +1 additional target",
+       "Range increased by 1, Jumps to +1 additional target",
+       "Range increased by 2, Jumps to +1 additional target",
+       "Range increased by 2, Jumps to +2 additional targets"
       ],
       "values": [
-       -20,
-       -20,
-       -20,
-       -20
+       1,
+       1,
+       1,
+       2
       ],
-      "momentum": [
-       0,
-       0.33,
-       0.66,
-       1
-      ],
-      "maxGradeValue": -20
+      "maxGradeValue": 2
      }
     ]
    },
@@ -5040,10 +5034,10 @@
      ]
     ],
     "augmentStacking": {
-     "augId": 14,
+     "augId": 12,
      "copies": [
-      2,
-      23
+      5,
+      20
      ],
      "summaryValues": [
       1,
@@ -5164,21 +5158,15 @@
       ]
      },
      "conviction": {
-      "id": 21,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Strong Ethereal Spear",
-      "shortName": "Aug. Strong Ethereal Spear",
-      "format": "RomanNumerals",
-      "description": "I: -2s Cooldown\nII: +380% Base Damage",
-      "augment": {
-       "subject": "Strong Ethereal Spear",
-       "spells": [
-        "Strong Ethereal Spear"
-       ],
-       "stage1": "-2s Cooldown",
-       "stage2": "+380% Base Damage"
-      }
+      "id": 6,
+      "category": "leech",
+      "value": 75,
+      "name": "Life Leech",
+      "shortName": "Life Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.75,
+      "displayValue": "+0.75%",
+      "description": ""
      }
     },
     {
@@ -5362,15 +5350,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Gift of Life",
-      "shortName": "Revelation Mastery Gift of Life",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 21,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Strong Ethereal Spear",
+      "shortName": "Aug. Strong Ethereal Spear",
+      "format": "RomanNumerals",
+      "description": "I: -2s Cooldown\nII: +380% Base Damage",
+      "augment": {
+       "subject": "Strong Ethereal Spear",
+       "spells": [
+        "Strong Ethereal Spear"
+       ],
+       "stage1": "-2s Cooldown",
+       "stage2": "+380% Base Damage"
+      }
      }
     },
     {
@@ -5398,15 +5392,15 @@
       ]
      },
      "conviction": {
-      "id": 6,
-      "category": "leech",
-      "value": 75,
-      "name": "Life Leech",
-      "shortName": "Life Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.75,
-      "displayValue": "+0.75%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Gift of Life",
+      "shortName": "Revelation Mastery Gift of Life",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -5470,15 +5464,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Divine Grenade",
-      "shortName": "Revelation Mastery Divine Grenade",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 20,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Divine Dazzle",
+      "shortName": "Aug. Divine Dazzle",
+      "format": "RomanNumerals",
+      "description": "I: Jumps to +2 additional targets\nII: Duration increased; -8s Cooldown",
+      "augment": {
+       "subject": "Divine Dazzle",
+       "spells": [
+        "Divine Dazzle"
+       ],
+       "stage1": "Jumps to +2 additional targets",
+       "stage2": "Duration increased; -8s Cooldown"
+      }
      }
     },
     {
@@ -5699,15 +5699,15 @@
       ]
      },
      "conviction": {
-      "id": 6,
-      "category": "leech",
-      "value": 75,
-      "name": "Life Leech",
-      "shortName": "Life Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.75,
-      "displayValue": "+0.75%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Divine Grenade",
+      "shortName": "Revelation Mastery Divine Grenade",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -5735,21 +5735,15 @@
       ]
      },
      "conviction": {
-      "id": 20,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Divine Dazzle",
-      "shortName": "Aug. Divine Dazzle",
-      "format": "RomanNumerals",
-      "description": "I: Jumps to +2 additional targets\nII: Duration increased; -8s Cooldown",
-      "augment": {
-       "subject": "Divine Dazzle",
-       "spells": [
-        "Divine Dazzle"
-       ],
-       "stage1": "Jumps to +2 additional targets",
-       "stage2": "Duration increased; -8s Cooldown"
-      }
+      "id": 6,
+      "category": "leech",
+      "value": 75,
+      "name": "Life Leech",
+      "shortName": "Life Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.75,
+      "displayValue": "+0.75%",
+      "description": ""
      }
     },
     {
@@ -5778,21 +5772,15 @@
       ]
      },
      "conviction": {
-      "id": 20,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Divine Dazzle",
-      "shortName": "Aug. Divine Dazzle",
-      "format": "RomanNumerals",
-      "description": "I: Jumps to +2 additional targets\nII: Duration increased; -8s Cooldown",
-      "augment": {
-       "subject": "Divine Dazzle",
-       "spells": [
-        "Divine Dazzle"
-       ],
-       "stage1": "Jumps to +2 additional targets",
-       "stage2": "Duration increased; -8s Cooldown"
-      }
+      "id": 5,
+      "category": "leech",
+      "value": 25,
+      "name": "Mana Leech",
+      "shortName": "Mana Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.25,
+      "displayValue": "+0.25%",
+      "description": ""
      }
     },
     {
@@ -5820,15 +5808,15 @@
       ]
      },
      "conviction": {
-      "id": 5,
-      "category": "leech",
-      "value": 25,
-      "name": "Mana Leech",
-      "shortName": "Mana Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.25,
-      "displayValue": "+0.25%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Divine Empowerment",
+      "shortName": "Revelation Mastery Divine Empowerment",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -5971,20 +5959,20 @@
       ]
      },
      "conviction": {
-      "id": 21,
+      "id": 19,
       "category": "augmentation",
       "value": 0,
-      "name": "Augmented Strong Ethereal Spear",
-      "shortName": "Aug. Strong Ethereal Spear",
+      "name": "Augmented Divine Barrage",
+      "shortName": "Aug. Divine Barrage",
       "format": "RomanNumerals",
-      "description": "I: -2s Cooldown\nII: +380% Base Damage",
+      "description": "I: +8% Base Damage\nII: +12% Base Damage",
       "augment": {
-       "subject": "Strong Ethereal Spear",
+       "subject": "Divine Barrage",
        "spells": [
-        "Strong Ethereal Spear"
+        "Divine Barrage"
        ],
-       "stage1": "-2s Cooldown",
-       "stage2": "+380% Base Damage"
+       "stage1": "+8% Base Damage",
+       "stage2": "+12% Base Damage"
       }
      }
     },
@@ -6050,15 +6038,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Divine Empowerment",
-      "shortName": "Revelation Mastery Divine Empowerment",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 20,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Divine Dazzle",
+      "shortName": "Aug. Divine Dazzle",
+      "format": "RomanNumerals",
+      "description": "I: Jumps to +2 additional targets\nII: Duration increased; -8s Cooldown",
+      "augment": {
+       "subject": "Divine Dazzle",
+       "spells": [
+        "Divine Dazzle"
+       ],
+       "stage1": "Jumps to +2 additional targets",
+       "stage2": "Duration increased; -8s Cooldown"
+      }
      }
     },
     {
@@ -6123,15 +6117,15 @@
       ]
      },
      "conviction": {
-      "id": 5,
-      "category": "leech",
-      "value": 25,
-      "name": "Mana Leech",
-      "shortName": "Mana Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.25,
-      "displayValue": "+0.25%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Avatar of Light",
+      "shortName": "Revelation Mastery Avatar of Light",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -6159,15 +6153,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Avatar of Light",
-      "shortName": "Revelation Mastery Avatar of Light",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 21,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Strong Ethereal Spear",
+      "shortName": "Aug. Strong Ethereal Spear",
+      "format": "RomanNumerals",
+      "description": "I: -2s Cooldown\nII: +380% Base Damage",
+      "augment": {
+       "subject": "Strong Ethereal Spear",
+       "spells": [
+        "Strong Ethereal Spear"
+       ],
+       "stage1": "-2s Cooldown",
+       "stage2": "+380% Base Damage"
+      }
      }
     },
     {
@@ -6351,21 +6351,15 @@
       ]
      },
      "conviction": {
-      "id": 19,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Divine Barrage",
-      "shortName": "Aug. Divine Barrage",
-      "format": "RomanNumerals",
-      "description": "I: +8% Base Damage\nII: +12% Base Damage",
-      "augment": {
-       "subject": "Divine Barrage",
-       "spells": [
-        "Divine Barrage"
-       ],
-       "stage1": "+8% Base Damage",
-       "stage2": "+12% Base Damage"
-      }
+      "id": 5,
+      "category": "leech",
+      "value": 25,
+      "name": "Mana Leech",
+      "shortName": "Mana Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.25,
+      "displayValue": "+0.25%",
+      "description": ""
      }
     },
     {
@@ -8858,28 +8852,22 @@
       "id": 25,
       "kind": "supreme",
       "name": "Augmented Divine Dazzle",
-      "category": "augCooldown",
+      "category": "augChain",
       "spell": "Divine Dazzle",
       "revelation": null,
       "gradeValues": [
-       "-4s Cooldown",
-       "-4s Cooldown, +0.33% Momentum",
-       "-4s Cooldown, +0.66% Momentum",
-       "-4s Cooldown, +1% Momentum"
+       "Jumps to +1 additional target",
+       "Range increased by 1, Jumps to +1 additional target",
+       "Range increased by 2, Jumps to +1 additional target",
+       "Range increased by 2, Jumps to +2 additional targets"
       ],
       "values": [
-       -4,
-       -4,
-       -4,
-       -4
+       1,
+       1,
+       1,
+       2
       ],
-      "momentum": [
-       0,
-       0.33,
-       0.66,
-       1
-      ],
-      "maxGradeValue": -4
+      "maxGradeValue": 2
      },
      {
       "id": 26,
@@ -8952,18 +8940,18 @@
       "spell": "Divine Caldera",
       "revelation": null,
       "gradeValues": [
-       "+8% Critical Extra Damage",
-       "+8.8% Critical Extra Damage",
-       "+9.6% Critical Extra Damage",
-       "+12% Critical Extra Damage"
+       "+10% Critical Extra Damage",
+       "+11% Critical Extra Damage",
+       "+12% Critical Extra Damage",
+       "+15% Critical Extra Damage"
       ],
       "values": [
-       8,
-       8.8,
-       9.6,
-       12
+       10,
+       11,
+       12,
+       15
       ],
-      "maxGradeValue": 0.12
+      "maxGradeValue": 0.15
      },
      {
       "id": 30,
@@ -8994,18 +8982,18 @@
       "spell": "Divine Missile",
       "revelation": null,
       "gradeValues": [
-       "+12% Critical Extra Damage",
-       "+13.2% Critical Extra Damage",
-       "+14.4% Critical Extra Damage",
-       "+18% Critical Extra Damage"
+       "+16% Critical Extra Damage",
+       "+17.6% Critical Extra Damage",
+       "+19.2% Critical Extra Damage",
+       "+24% Critical Extra Damage"
       ],
       "values": [
-       12,
-       13.2,
-       14.4,
-       18
+       16,
+       17.6,
+       19.2,
+       24
       ],
-      "maxGradeValue": 0.18
+      "maxGradeValue": 0.24
      },
      {
       "id": 32,
@@ -9036,18 +9024,18 @@
       "spell": "Ethereal Spear",
       "revelation": null,
       "gradeValues": [
-       "+15% Critical Extra Damage",
-       "+16.5% Critical Extra Damage",
-       "+18% Critical Extra Damage",
-       "+22.5% Critical Extra Damage"
+       "+20% Critical Extra Damage",
+       "+22% Critical Extra Damage",
+       "+24% Critical Extra Damage",
+       "+30% Critical Extra Damage"
       ],
       "values": [
-       15,
-       16.5,
-       18,
-       22.5
+       20,
+       22,
+       24,
+       30
       ],
-      "maxGradeValue": 0.225
+      "maxGradeValue": 0.3
      },
      {
       "id": 34,
@@ -9237,18 +9225,18 @@
       "spell": "Divine Barrage",
       "revelation": null,
       "gradeValues": [
-       "+5% Base Damage",
-       "+5.5% Base Damage",
-       "+6% Base Damage",
-       "+7.5% Base Damage"
+       "+8% Base Damage",
+       "+8.8% Base Damage",
+       "+9.6% Base Damage",
+       "+12% Base Damage"
       ],
       "values": [
-       5,
-       5.5,
-       6,
-       7.5
+       8,
+       8.8,
+       9.6,
+       12
       ],
-      "maxGradeValue": 0.075
+      "maxGradeValue": 0.12
      },
      {
       "id": 99,
@@ -9258,18 +9246,18 @@
       "spell": "Divine Barrage",
       "revelation": null,
       "gradeValues": [
-       "+12% Critical Extra Damage",
-       "+13.2% Critical Extra Damage",
-       "+14.4% Critical Extra Damage",
-       "+18% Critical Extra Damage"
+       "+15% Critical Extra Damage",
+       "+16.5% Critical Extra Damage",
+       "+18% Critical Extra Damage",
+       "+22.5% Critical Extra Damage"
       ],
       "values": [
-       12,
-       13.2,
-       14.4,
-       18
+       15,
+       16.5,
+       18,
+       22.5
       ],
-      "maxGradeValue": 0.18
+      "maxGradeValue": 0.225
      },
      {
       "id": 100,
@@ -9300,18 +9288,18 @@
       "spell": "Ethereal Barrage",
       "revelation": null,
       "gradeValues": [
+       "+10% Critical Extra Damage",
+       "+11% Critical Extra Damage",
        "+12% Critical Extra Damage",
-       "+13.2% Critical Extra Damage",
-       "+14.4% Critical Extra Damage",
-       "+18% Critical Extra Damage"
+       "+15% Critical Extra Damage"
       ],
       "values": [
+       10,
+       11,
        12,
-       13.2,
-       14.4,
-       18
+       15
       ],
-      "maxGradeValue": 0.18
+      "maxGradeValue": 0.15
      }
     ]
    },
@@ -9442,7 +9430,7 @@
       },
       "vessels": [],
       "revelationStages": [
-       1,
+       0,
        0,
        0,
        0
@@ -9466,8 +9454,8 @@
       "vessels": [],
       "revelationStages": [
        0,
-       1,
-       1,
+       0,
+       0,
        0
       ],
       "currentCode": "P1Y2CAAu8UEGkEJ1K8YTIM_3EAAA"
@@ -9702,10 +9690,10 @@
      ]
     ],
     "augmentStacking": {
-     "augId": 21,
+     "augId": 22,
      "copies": [
-      2,
-      23
+      5,
+      20
      ],
      "summaryValues": [
       1,
@@ -9826,23 +9814,15 @@
       ]
      },
      "conviction": {
-      "id": 26,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Special Spells",
-      "shortName": "Aug. Special Spells",
-      "format": "RomanNumerals",
-      "description": "I: -4s Cooldown for Lightning, Strong Energy Strike and Strong Flame Strike\nII: +50% Base Damage for Lightning, Strong Energy Strike and Strong Flame Strike",
-      "augment": {
-       "subject": "Special Spells",
-       "spells": [
-        "Lightning",
-        "Strong Energy Strike",
-        "Strong Flame Strike"
-       ],
-       "stage1": "-4s Cooldown for Lightning, Strong Energy Strike and Strong Flame Strike",
-       "stage2": "+50% Base Damage for Lightning, Strong Energy Strike and Strong Flame Strike"
-      }
+      "id": 6,
+      "category": "leech",
+      "value": 75,
+      "name": "Life Leech",
+      "shortName": "Life Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.75,
+      "displayValue": "+0.75%",
+      "description": ""
      }
     },
     {
@@ -10027,15 +10007,23 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Gift of Life",
-      "shortName": "Revelation Mastery Gift of Life",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 26,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Special Spells",
+      "shortName": "Aug. Special Spells",
+      "format": "RomanNumerals",
+      "description": "I: -4s Cooldown for Lightning, Strong Energy Strike and Strong Flame Strike\nII: +50% Base Damage for Lightning, Strong Energy Strike and Strong Flame Strike",
+      "augment": {
+       "subject": "Special Spells",
+       "spells": [
+        "Lightning",
+        "Strong Energy Strike",
+        "Strong Flame Strike"
+       ],
+       "stage1": "-4s Cooldown for Lightning, Strong Energy Strike and Strong Flame Strike",
+       "stage2": "+50% Base Damage for Lightning, Strong Energy Strike and Strong Flame Strike"
+      }
      }
     },
     {
@@ -10063,15 +10051,15 @@
       ]
      },
      "conviction": {
-      "id": 6,
-      "category": "leech",
-      "value": 75,
-      "name": "Life Leech",
-      "shortName": "Life Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.75,
-      "displayValue": "+0.75%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Gift of Life",
+      "shortName": "Revelation Mastery Gift of Life",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -10135,15 +10123,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Beam Mastery",
-      "shortName": "Revelation Mastery Beam Mastery",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 36,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Death Echo",
+      "shortName": "Aug. Death Echo",
+      "format": "RomanNumerals",
+      "description": "I: -2s Cooldown\nII: +12% Base Damage",
+      "augment": {
+       "subject": "Death Echo",
+       "spells": [
+        "Death Echo"
+       ],
+       "stage1": "-2s Cooldown",
+       "stage2": "+12% Base Damage"
+      }
      }
     },
     {
@@ -10364,15 +10358,15 @@
       ]
      },
      "conviction": {
-      "id": 6,
-      "category": "leech",
-      "value": 75,
-      "name": "Life Leech",
-      "shortName": "Life Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.75,
-      "displayValue": "+0.75%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Beam Mastery",
+      "shortName": "Revelation Mastery Beam Mastery",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -10400,21 +10394,15 @@
       ]
      },
      "conviction": {
-      "id": 36,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Death Echo",
-      "shortName": "Aug. Death Echo",
-      "format": "RomanNumerals",
-      "description": "I: -2s Cooldown\nII: +12% Base Damage",
-      "augment": {
-       "subject": "Death Echo",
-       "spells": [
-        "Death Echo"
-       ],
-       "stage1": "-2s Cooldown",
-       "stage2": "+12% Base Damage"
-      }
+      "id": 6,
+      "category": "leech",
+      "value": 75,
+      "name": "Life Leech",
+      "shortName": "Life Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.75,
+      "displayValue": "+0.75%",
+      "description": ""
      }
     },
     {
@@ -10443,21 +10431,15 @@
       ]
      },
      "conviction": {
-      "id": 36,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Death Echo",
-      "shortName": "Aug. Death Echo",
-      "format": "RomanNumerals",
-      "description": "I: -2s Cooldown\nII: +12% Base Damage",
-      "augment": {
-       "subject": "Death Echo",
-       "spells": [
-        "Death Echo"
-       ],
-       "stage1": "-2s Cooldown",
-       "stage2": "+12% Base Damage"
-      }
+      "id": 5,
+      "category": "leech",
+      "value": 25,
+      "name": "Mana Leech",
+      "shortName": "Mana Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.25,
+      "displayValue": "+0.25%",
+      "description": ""
      }
     },
     {
@@ -10485,15 +10467,15 @@
       ]
      },
      "conviction": {
-      "id": 5,
-      "category": "leech",
-      "value": 25,
-      "name": "Mana Leech",
-      "shortName": "Mana Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.25,
-      "displayValue": "+0.25%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Lord of Destruction",
+      "shortName": "Revelation Mastery Lord of Destruction",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -10637,22 +10619,20 @@
       ]
      },
      "conviction": {
-      "id": 26,
+      "id": 25,
       "category": "augmentation",
       "value": 0,
-      "name": "Augmented Special Spells",
-      "shortName": "Aug. Special Spells",
+      "name": "Augmented Energy Wave",
+      "shortName": "Aug. Energy Wave",
       "format": "RomanNumerals",
-      "description": "I: -4s Cooldown for Lightning, Strong Energy Strike and Strong Flame Strike\nII: +50% Base Damage for Lightning, Strong Energy Strike and Strong Flame Strike",
+      "description": "I: Affected area enlarged\nII: +10% Base Damage",
       "augment": {
-       "subject": "Special Spells",
+       "subject": "Energy Wave",
        "spells": [
-        "Lightning",
-        "Strong Energy Strike",
-        "Strong Flame Strike"
+        "Energy Wave"
        ],
-       "stage1": "-4s Cooldown for Lightning, Strong Energy Strike and Strong Flame Strike",
-       "stage2": "+50% Base Damage for Lightning, Strong Energy Strike and Strong Flame Strike"
+       "stage1": "Affected area enlarged",
+       "stage2": "+10% Base Damage"
       }
      }
     },
@@ -10718,15 +10698,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Lord of Destruction",
-      "shortName": "Revelation Mastery Lord of Destruction",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 36,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Death Echo",
+      "shortName": "Aug. Death Echo",
+      "format": "RomanNumerals",
+      "description": "I: -2s Cooldown\nII: +12% Base Damage",
+      "augment": {
+       "subject": "Death Echo",
+       "spells": [
+        "Death Echo"
+       ],
+       "stage1": "-2s Cooldown",
+       "stage2": "+12% Base Damage"
+      }
      }
     },
     {
@@ -10791,15 +10777,15 @@
       ]
      },
      "conviction": {
-      "id": 5,
-      "category": "leech",
-      "value": 25,
-      "name": "Mana Leech",
-      "shortName": "Mana Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.25,
-      "displayValue": "+0.25%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Avatar of Storm",
+      "shortName": "Revelation Mastery Avatar of Storm",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -10827,15 +10813,23 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Avatar of Storm",
-      "shortName": "Revelation Mastery Avatar of Storm",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 26,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Special Spells",
+      "shortName": "Aug. Special Spells",
+      "format": "RomanNumerals",
+      "description": "I: -4s Cooldown for Lightning, Strong Energy Strike and Strong Flame Strike\nII: +50% Base Damage for Lightning, Strong Energy Strike and Strong Flame Strike",
+      "augment": {
+       "subject": "Special Spells",
+       "spells": [
+        "Lightning",
+        "Strong Energy Strike",
+        "Strong Flame Strike"
+       ],
+       "stage1": "-4s Cooldown for Lightning, Strong Energy Strike and Strong Flame Strike",
+       "stage2": "+50% Base Damage for Lightning, Strong Energy Strike and Strong Flame Strike"
+      }
      }
     },
     {
@@ -11019,21 +11013,15 @@
       ]
      },
      "conviction": {
-      "id": 25,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Energy Wave",
-      "shortName": "Aug. Energy Wave",
-      "format": "RomanNumerals",
-      "description": "I: Affected area enlarged\nII: +10% Base Damage",
-      "augment": {
-       "subject": "Energy Wave",
-       "spells": [
-        "Energy Wave"
-       ],
-       "stage1": "Affected area enlarged",
-       "stage2": "+10% Base Damage"
-      }
+      "id": 5,
+      "category": "leech",
+      "value": 25,
+      "name": "Mana Leech",
+      "shortName": "Mana Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.25,
+      "displayValue": "+0.25%",
+      "description": ""
      }
     },
     {
@@ -13613,18 +13601,18 @@
       "spell": "Great Death Beam",
       "revelation": null,
       "gradeValues": [
-       "+10% Base Damage",
-       "+11% Base Damage",
-       "+12% Base Damage",
-       "+15% Base Damage"
+       "+6% Base Damage",
+       "+6.6% Base Damage",
+       "+7.2% Base Damage",
+       "+9% Base Damage"
       ],
       "values": [
-       10,
-       11,
-       12,
-       15
+       6,
+       6.6,
+       7.2,
+       9
       ],
-      "maxGradeValue": 0.15
+      "maxGradeValue": 0.09
      },
      {
       "id": 45,
@@ -13634,18 +13622,18 @@
       "spell": "Great Death Beam",
       "revelation": null,
       "gradeValues": [
-       "+15% Critical Extra Damage",
-       "+16.5% Critical Extra Damage",
-       "+18% Critical Extra Damage",
-       "+22.5% Critical Extra Damage"
+       "+12% Critical Extra Damage",
+       "+13.2% Critical Extra Damage",
+       "+14.4% Critical Extra Damage",
+       "+18% Critical Extra Damage"
       ],
       "values": [
-       15,
-       16.5,
-       18,
-       22.5
+       12,
+       13.2,
+       14.4,
+       18
       ],
-      "maxGradeValue": 0.225
+      "maxGradeValue": 0.18
      },
      {
       "id": 46,
@@ -13655,18 +13643,18 @@
       "spell": "Hell's Core",
       "revelation": null,
       "gradeValues": [
-       "+8% Base Damage",
-       "+8.8% Base Damage",
-       "+9.6% Base Damage",
-       "+12% Base Damage"
+       "+6% Base Damage",
+       "+6.6% Base Damage",
+       "+7.2% Base Damage",
+       "+9% Base Damage"
       ],
       "values": [
-       8,
-       8.8,
-       9.6,
-       12
+       6,
+       6.6,
+       7.2,
+       9
       ],
-      "maxGradeValue": 0.12
+      "maxGradeValue": 0.09
      },
      {
       "id": 47,
@@ -13760,18 +13748,18 @@
       "spell": "Great Fire Wave",
       "revelation": null,
       "gradeValues": [
-       "+8% Critical Extra Damage",
-       "+8.8% Critical Extra Damage",
-       "+9.6% Critical Extra Damage",
-       "+12% Critical Extra Damage"
+       "+10% Critical Extra Damage",
+       "+11% Critical Extra Damage",
+       "+12% Critical Extra Damage",
+       "+15% Critical Extra Damage"
       ],
       "values": [
-       8,
-       8.8,
-       9.6,
-       12
+       10,
+       11,
+       12,
+       15
       ],
-      "maxGradeValue": 0.12
+      "maxGradeValue": 0.15
      },
      {
       "id": 52,
@@ -13823,18 +13811,18 @@
       "spell": "Great Energy Beam",
       "revelation": null,
       "gradeValues": [
-       "+10% Base Damage",
-       "+11% Base Damage",
-       "+12% Base Damage",
-       "+15% Base Damage"
+       "+6% Base Damage",
+       "+6.6% Base Damage",
+       "+7.2% Base Damage",
+       "+9% Base Damage"
       ],
       "values": [
-       10,
-       11,
-       12,
-       15
+       6,
+       6.6,
+       7.2,
+       9
       ],
-      "maxGradeValue": 0.15
+      "maxGradeValue": 0.09
      },
      {
       "id": 55,
@@ -13844,18 +13832,18 @@
       "spell": "Great Energy Beam",
       "revelation": null,
       "gradeValues": [
-       "+15% Critical Extra Damage",
-       "+16.5% Critical Extra Damage",
-       "+18% Critical Extra Damage",
-       "+22.5% Critical Extra Damage"
+       "+12% Critical Extra Damage",
+       "+13.2% Critical Extra Damage",
+       "+14.4% Critical Extra Damage",
+       "+18% Critical Extra Damage"
       ],
       "values": [
-       15,
-       16.5,
-       18,
-       22.5
+       12,
+       13.2,
+       14.4,
+       18
       ],
-      "maxGradeValue": 0.225
+      "maxGradeValue": 0.18
      },
      {
       "id": 56,
@@ -13949,18 +13937,18 @@
       "spell": "Death Echo",
       "revelation": null,
       "gradeValues": [
+       "+10% Critical Extra Damage",
+       "+11% Critical Extra Damage",
        "+12% Critical Extra Damage",
-       "+13.2% Critical Extra Damage",
-       "+14.4% Critical Extra Damage",
-       "+18% Critical Extra Damage"
+       "+15% Critical Extra Damage"
       ],
       "values": [
+       10,
+       11,
        12,
-       13.2,
-       14.4,
-       18
+       15
       ],
-      "maxGradeValue": 0.18
+      "maxGradeValue": 0.15
      },
      {
       "id": 104,
@@ -13987,22 +13975,22 @@
       "id": 105,
       "kind": "supreme",
       "name": "Augmented Lightning",
-      "category": "augCrit",
+      "category": "augChain",
       "spell": "Lightning",
       "revelation": null,
       "gradeValues": [
-       "+15% Critical Extra Damage",
-       "+16.5% Critical Extra Damage",
-       "+18% Critical Extra Damage",
-       "+22.5% Critical Extra Damage"
+       "Jumps to +1 additional target",
+       "Range increased by 1, Jumps to +1 additional target",
+       "Range increased by 2, Jumps to +1 additional target",
+       "Range increased by 2, Jumps to +2 additional targets"
       ],
       "values": [
-       15,
-       16.5,
-       18,
-       22.5
+       1,
+       1,
+       1,
+       2
       ],
-      "maxGradeValue": 0.225
+      "maxGradeValue": 2
      }
     ]
    },
@@ -14114,7 +14102,7 @@
       "revelationStages": [
        0,
        0,
-       1,
+       0,
        0
       ],
       "currentCode": "S1Y2DABEYgIsUbzv-PAwAA"
@@ -14201,7 +14189,7 @@
        0,
        1,
        0,
-       1
+       0
       ],
       "currentCode": "S1Y2BgYJBkAIEUEGHkDWZ7I0SA4D8OAAA"
      },
@@ -14224,7 +14212,7 @@
        0,
        1,
        0,
-       1
+       0
       ],
       "currentCode": "S1Y2CAA0kgNvJOATG9wQIpUIn_OAAA"
      },
@@ -14300,7 +14288,7 @@
        0,
        1,
        0,
-       1
+       0
       ],
       "currentCode": "S1Y2BgYJBkAIEUhhRvIyNvMNsbKgIB_3EAAA"
      },
@@ -14325,7 +14313,7 @@
        0,
        2,
        0,
-       1
+       0
       ],
       "currentCode": "S1Y2BgYJgmCSS8U4AEgxEDmIKQECYDw38cAAA"
      },
@@ -14453,10 +14441,10 @@
      ]
     ],
     "augmentStacking": {
-     "augId": 26,
+     "augId": 27,
      "copies": [
-      2,
-      23
+      5,
+      20
      ],
      "summaryValues": [
       1,
@@ -14577,21 +14565,15 @@
       ]
      },
      "conviction": {
-      "id": 32,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Mass Healing",
-      "shortName": "Aug. Mass Healing",
-      "format": "RomanNumerals",
-      "description": "I: +4% Base Healing\nII: Affected area enlarged",
-      "augment": {
-       "subject": "Mass Healing",
-       "spells": [
-        "Mass Healing"
-       ],
-       "stage1": "+4% Base Healing",
-       "stage2": "Affected area enlarged"
-      }
+      "id": 6,
+      "category": "leech",
+      "value": 75,
+      "name": "Life Leech",
+      "shortName": "Life Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.75,
+      "displayValue": "+0.75%",
+      "description": ""
      }
     },
     {
@@ -14776,15 +14758,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Gift of Life",
-      "shortName": "Revelation Mastery Gift of Life",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 32,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Mass Healing",
+      "shortName": "Aug. Mass Healing",
+      "format": "RomanNumerals",
+      "description": "I: +4% Base Healing\nII: Affected area enlarged",
+      "augment": {
+       "subject": "Mass Healing",
+       "spells": [
+        "Mass Healing"
+       ],
+       "stage1": "+4% Base Healing",
+       "stage2": "Affected area enlarged"
+      }
      }
     },
     {
@@ -14812,15 +14800,15 @@
       ]
      },
      "conviction": {
-      "id": 6,
-      "category": "leech",
-      "value": 75,
-      "name": "Life Leech",
-      "shortName": "Life Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.75,
-      "displayValue": "+0.75%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Gift of Life",
+      "shortName": "Revelation Mastery Gift of Life",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -14884,15 +14872,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Blessing of the Grove",
-      "shortName": "Revelation Mastery Blessing of the Grove",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 33,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Heal Friend",
+      "shortName": "Aug. Heal Friend",
+      "format": "RomanNumerals",
+      "description": "I: +4% Base Healing\nII: +6% Base Healing",
+      "augment": {
+       "subject": "Heal Friend",
+       "spells": [
+        "Heal Friend"
+       ],
+       "stage1": "+4% Base Healing",
+       "stage2": "+6% Base Healing"
+      }
      }
     },
     {
@@ -15113,15 +15107,15 @@
       ]
      },
      "conviction": {
-      "id": 6,
-      "category": "leech",
-      "value": 75,
-      "name": "Life Leech",
-      "shortName": "Life Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.75,
-      "displayValue": "+0.75%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Blessing of the Grove",
+      "shortName": "Revelation Mastery Blessing of the Grove",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -15149,21 +15143,15 @@
       ]
      },
      "conviction": {
-      "id": 33,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Heal Friend",
-      "shortName": "Aug. Heal Friend",
-      "format": "RomanNumerals",
-      "description": "I: +4% Base Healing\nII: +6% Base Healing",
-      "augment": {
-       "subject": "Heal Friend",
-       "spells": [
-        "Heal Friend"
-       ],
-       "stage1": "+4% Base Healing",
-       "stage2": "+6% Base Healing"
-      }
+      "id": 6,
+      "category": "leech",
+      "value": 75,
+      "name": "Life Leech",
+      "shortName": "Life Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.75,
+      "displayValue": "+0.75%",
+      "description": ""
      }
     },
     {
@@ -15192,21 +15180,15 @@
       ]
      },
      "conviction": {
-      "id": 33,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Heal Friend",
-      "shortName": "Aug. Heal Friend",
-      "format": "RomanNumerals",
-      "description": "I: +4% Base Healing\nII: +6% Base Healing",
-      "augment": {
-       "subject": "Heal Friend",
-       "spells": [
-        "Heal Friend"
-       ],
-       "stage1": "+4% Base Healing",
-       "stage2": "+6% Base Healing"
-      }
+      "id": 5,
+      "category": "leech",
+      "value": 25,
+      "name": "Mana Leech",
+      "shortName": "Mana Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.25,
+      "displayValue": "+0.25%",
+      "description": ""
      }
     },
     {
@@ -15234,15 +15216,15 @@
       ]
      },
      "conviction": {
-      "id": 5,
-      "category": "leech",
-      "value": 25,
-      "name": "Mana Leech",
-      "shortName": "Mana Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.25,
-      "displayValue": "+0.25%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Twin Bursts",
+      "shortName": "Revelation Mastery Twin Bursts",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -15386,20 +15368,20 @@
       ]
      },
      "conviction": {
-      "id": 32,
+      "id": 30,
       "category": "augmentation",
       "value": 0,
-      "name": "Augmented Mass Healing",
-      "shortName": "Aug. Mass Healing",
+      "name": "Augmented Terra Wave",
+      "shortName": "Aug. Terra Wave",
       "format": "RomanNumerals",
-      "description": "I: +4% Base Healing\nII: Affected area enlarged",
+      "description": "I: +6.5% Base Damage\nII: Adds 10% life leech to this spell",
       "augment": {
-       "subject": "Mass Healing",
+       "subject": "Terra Wave",
        "spells": [
-        "Mass Healing"
+        "Terra Wave"
        ],
-       "stage1": "+4% Base Healing",
-       "stage2": "Affected area enlarged"
+       "stage1": "+6.5% Base Damage",
+       "stage2": "Adds 10% life leech to this spell"
       }
      }
     },
@@ -15465,15 +15447,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Twin Bursts",
-      "shortName": "Revelation Mastery Twin Bursts",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 33,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Heal Friend",
+      "shortName": "Aug. Heal Friend",
+      "format": "RomanNumerals",
+      "description": "I: +4% Base Healing\nII: +6% Base Healing",
+      "augment": {
+       "subject": "Heal Friend",
+       "spells": [
+        "Heal Friend"
+       ],
+       "stage1": "+4% Base Healing",
+       "stage2": "+6% Base Healing"
+      }
      }
     },
     {
@@ -15538,15 +15526,15 @@
       ]
      },
      "conviction": {
-      "id": 5,
-      "category": "leech",
-      "value": 25,
-      "name": "Mana Leech",
-      "shortName": "Mana Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.25,
-      "displayValue": "+0.25%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Avatar of Nature",
+      "shortName": "Revelation Mastery Avatar of Nature",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -15574,15 +15562,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Avatar of Nature",
-      "shortName": "Revelation Mastery Avatar of Nature",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 32,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Mass Healing",
+      "shortName": "Aug. Mass Healing",
+      "format": "RomanNumerals",
+      "description": "I: +4% Base Healing\nII: Affected area enlarged",
+      "augment": {
+       "subject": "Mass Healing",
+       "spells": [
+        "Mass Healing"
+       ],
+       "stage1": "+4% Base Healing",
+       "stage2": "Affected area enlarged"
+      }
      }
     },
     {
@@ -15766,21 +15760,15 @@
       ]
      },
      "conviction": {
-      "id": 30,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Terra Wave",
-      "shortName": "Aug. Terra Wave",
-      "format": "RomanNumerals",
-      "description": "I: +6.5% Base Damage\nII: Adds 10% life leech to this spell",
-      "augment": {
-       "subject": "Terra Wave",
-       "spells": [
-        "Terra Wave"
-       ],
-       "stage1": "+6.5% Base Damage",
-       "stage2": "Adds 10% life leech to this spell"
-      }
+      "id": 5,
+      "category": "leech",
+      "value": 25,
+      "name": "Mana Leech",
+      "shortName": "Mana Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.25,
+      "displayValue": "+0.25%",
+      "description": ""
      }
     },
     {
@@ -18345,18 +18333,18 @@
       "spell": "Terra Burst",
       "revelation": null,
       "gradeValues": [
-       "+12% Critical Extra Damage",
-       "+13.2% Critical Extra Damage",
-       "+14.4% Critical Extra Damage",
-       "+18% Critical Extra Damage"
+       "+14% Critical Extra Damage",
+       "+15.4% Critical Extra Damage",
+       "+16.8% Critical Extra Damage",
+       "+21% Critical Extra Damage"
       ],
       "values": [
-       12,
-       13.2,
-       14.4,
-       18
+       14,
+       15.4,
+       16.8,
+       21
       ],
-      "maxGradeValue": 0.18
+      "maxGradeValue": 0.21
      },
      {
       "id": 63,
@@ -18387,18 +18375,18 @@
       "spell": "Ice Burst",
       "revelation": null,
       "gradeValues": [
-       "+12% Critical Extra Damage",
-       "+13.2% Critical Extra Damage",
-       "+14.4% Critical Extra Damage",
-       "+18% Critical Extra Damage"
+       "+14% Critical Extra Damage",
+       "+15.4% Critical Extra Damage",
+       "+16.8% Critical Extra Damage",
+       "+21% Critical Extra Damage"
       ],
       "values": [
-       12,
-       13.2,
-       14.4,
-       18
+       14,
+       15.4,
+       16.8,
+       21
       ],
-      "maxGradeValue": 0.18
+      "maxGradeValue": 0.21
      },
      {
       "id": 65,
@@ -18639,18 +18627,18 @@
       "spell": "Forked Glacier",
       "revelation": null,
       "gradeValues": [
-       "+5% Base Damage",
-       "+5.5% Base Damage",
        "+6% Base Damage",
-       "+7.5% Base Damage"
+       "+6.6% Base Damage",
+       "+7.2% Base Damage",
+       "+9% Base Damage"
       ],
       "values": [
-       5,
-       5.5,
        6,
-       7.5
+       6.6,
+       7.2,
+       9
       ],
-      "maxGradeValue": 0.075
+      "maxGradeValue": 0.09
      },
      {
       "id": 107,
@@ -18681,18 +18669,18 @@
       "spell": "Forked Thorns",
       "revelation": null,
       "gradeValues": [
-       "+5% Base Damage",
-       "+5.5% Base Damage",
        "+6% Base Damage",
-       "+7.5% Base Damage"
+       "+6.6% Base Damage",
+       "+7.2% Base Damage",
+       "+9% Base Damage"
       ],
       "values": [
-       5,
-       5.5,
        6,
-       7.5
+       6.6,
+       7.2,
+       9
       ],
-      "maxGradeValue": 0.075
+      "maxGradeValue": 0.09
      },
      {
       "id": 109,
@@ -18984,10 +18972,10 @@
      ]
     ],
     "augmentStacking": {
-     "augId": 32,
+     "augId": 29,
      "copies": [
-      2,
-      23
+      5,
+      20
      ],
      "summaryValues": [
       1,
@@ -19108,21 +19096,15 @@
       ]
      },
      "conviction": {
-      "id": 42,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Mass Spirit Mend",
-      "shortName": "Aug. Mass Spirit Mend",
-      "format": "RomanNumerals",
-      "description": "I: +8% Base Healing\nII: -4s Cooldown",
-      "augment": {
-       "subject": "Mass Spirit Mend",
-       "spells": [
-        "Mass Spirit Mend"
-       ],
-       "stage1": "+8% Base Healing",
-       "stage2": "-4s Cooldown"
-      }
+      "id": 6,
+      "category": "leech",
+      "value": 75,
+      "name": "Life Leech",
+      "shortName": "Life Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.75,
+      "displayValue": "+0.75%",
+      "description": ""
      }
     },
     {
@@ -19306,15 +19288,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Gift of Life",
-      "shortName": "Revelation Mastery Gift of Life",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 42,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Mass Spirit Mend",
+      "shortName": "Aug. Mass Spirit Mend",
+      "format": "RomanNumerals",
+      "description": "I: +8% Base Healing\nII: -4s Cooldown",
+      "augment": {
+       "subject": "Mass Spirit Mend",
+       "spells": [
+        "Mass Spirit Mend"
+       ],
+       "stage1": "+8% Base Healing",
+       "stage2": "-4s Cooldown"
+      }
      }
     },
     {
@@ -19342,15 +19330,15 @@
       ]
      },
      "conviction": {
-      "id": 6,
-      "category": "leech",
-      "value": 75,
-      "name": "Life Leech",
-      "shortName": "Life Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.75,
-      "displayValue": "+0.75%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Gift of Life",
+      "shortName": "Revelation Mastery Gift of Life",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -19414,15 +19402,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Spiritual Outburst",
-      "shortName": "Revelation Mastery Spiritual Outburst",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 43,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Mystic Repulse",
+      "shortName": "Aug. Mystic Repulse",
+      "format": "RomanNumerals",
+      "description": "I: -4s Cooldown\nII: +60% Base Damage",
+      "augment": {
+       "subject": "Mystic Repulse",
+       "spells": [
+        "Mystic Repulse"
+       ],
+       "stage1": "-4s Cooldown",
+       "stage2": "+60% Base Damage"
+      }
      }
     },
     {
@@ -19643,15 +19637,15 @@
       ]
      },
      "conviction": {
-      "id": 6,
-      "category": "leech",
-      "value": 75,
-      "name": "Life Leech",
-      "shortName": "Life Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.75,
-      "displayValue": "+0.75%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Spiritual Outburst",
+      "shortName": "Revelation Mastery Spiritual Outburst",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -19679,21 +19673,15 @@
       ]
      },
      "conviction": {
-      "id": 43,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Mystic Repulse",
-      "shortName": "Aug. Mystic Repulse",
-      "format": "RomanNumerals",
-      "description": "I: -4s Cooldown\nII: +60% Base Damage",
-      "augment": {
-       "subject": "Mystic Repulse",
-       "spells": [
-        "Mystic Repulse"
-       ],
-       "stage1": "-4s Cooldown",
-       "stage2": "+60% Base Damage"
-      }
+      "id": 6,
+      "category": "leech",
+      "value": 75,
+      "name": "Life Leech",
+      "shortName": "Life Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.75,
+      "displayValue": "+0.75%",
+      "description": ""
      }
     },
     {
@@ -19722,21 +19710,15 @@
       ]
      },
      "conviction": {
-      "id": 43,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Mystic Repulse",
-      "shortName": "Aug. Mystic Repulse",
-      "format": "RomanNumerals",
-      "description": "I: -4s Cooldown\nII: +60% Base Damage",
-      "augment": {
-       "subject": "Mystic Repulse",
-       "spells": [
-        "Mystic Repulse"
-       ],
-       "stage1": "-4s Cooldown",
-       "stage2": "+60% Base Damage"
-      }
+      "id": 5,
+      "category": "leech",
+      "value": 25,
+      "name": "Mana Leech",
+      "shortName": "Mana Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.25,
+      "displayValue": "+0.25%",
+      "description": ""
      }
     },
     {
@@ -19764,15 +19746,15 @@
       ]
      },
      "conviction": {
-      "id": 5,
-      "category": "leech",
-      "value": 25,
-      "name": "Mana Leech",
-      "shortName": "Mana Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.25,
-      "displayValue": "+0.25%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Ascetic",
+      "shortName": "Revelation Mastery Ascetic",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -19915,20 +19897,20 @@
       ]
      },
      "conviction": {
-      "id": 42,
+      "id": 45,
       "category": "augmentation",
       "value": 0,
-      "name": "Augmented Mass Spirit Mend",
-      "shortName": "Aug. Mass Spirit Mend",
+      "name": "Augmented Flurry of Blows",
+      "shortName": "Aug. Flurry of Blows",
       "format": "RomanNumerals",
-      "description": "I: +8% Base Healing\nII: -4s Cooldown",
+      "description": "I: Range increased by 1\nII: +15% Base Damage",
       "augment": {
-       "subject": "Mass Spirit Mend",
+       "subject": "Flurry of Blows",
        "spells": [
-        "Mass Spirit Mend"
+        "Flurry of Blows"
        ],
-       "stage1": "+8% Base Healing",
-       "stage2": "-4s Cooldown"
+       "stage1": "Range increased by 1",
+       "stage2": "+15% Base Damage"
       }
      }
     },
@@ -19994,15 +19976,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Ascetic",
-      "shortName": "Revelation Mastery Ascetic",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 43,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Mystic Repulse",
+      "shortName": "Aug. Mystic Repulse",
+      "format": "RomanNumerals",
+      "description": "I: -4s Cooldown\nII: +60% Base Damage",
+      "augment": {
+       "subject": "Mystic Repulse",
+       "spells": [
+        "Mystic Repulse"
+       ],
+       "stage1": "-4s Cooldown",
+       "stage2": "+60% Base Damage"
+      }
      }
     },
     {
@@ -20067,15 +20055,15 @@
       ]
      },
      "conviction": {
-      "id": 5,
-      "category": "leech",
-      "value": 25,
-      "name": "Mana Leech",
-      "shortName": "Mana Leech",
-      "format": "PlusPercentWithTwoFloatingpoints",
-      "numericValue": 0.25,
-      "displayValue": "+0.25%",
-      "description": ""
+      "id": 46,
+      "category": "revelationMastery",
+      "value": 125,
+      "name": "Revelation Mastery Avatar of Balance",
+      "shortName": "Revelation Mastery Avatar of Balance",
+      "format": "PlusInteger",
+      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
+      "revelationPoints": 125,
+      "displayValue": "+125"
      }
     },
     {
@@ -20103,15 +20091,21 @@
       ]
      },
      "conviction": {
-      "id": 46,
-      "category": "revelationMastery",
-      "value": 125,
-      "name": "Revelation Mastery Avatar of Balance",
-      "shortName": "Revelation Mastery Avatar of Balance",
-      "format": "PlusInteger",
-      "description": "Gain additional promotion points towards unlocking the related Revelation perk",
-      "revelationPoints": 125,
-      "displayValue": "+125"
+      "id": 42,
+      "category": "augmentation",
+      "value": 0,
+      "name": "Augmented Mass Spirit Mend",
+      "shortName": "Aug. Mass Spirit Mend",
+      "format": "RomanNumerals",
+      "description": "I: +8% Base Healing\nII: -4s Cooldown",
+      "augment": {
+       "subject": "Mass Spirit Mend",
+       "spells": [
+        "Mass Spirit Mend"
+       ],
+       "stage1": "+8% Base Healing",
+       "stage2": "-4s Cooldown"
+      }
      }
     },
     {
@@ -20295,21 +20289,15 @@
       ]
      },
      "conviction": {
-      "id": 45,
-      "category": "augmentation",
-      "value": 0,
-      "name": "Augmented Flurry of Blows",
-      "shortName": "Aug. Flurry of Blows",
-      "format": "RomanNumerals",
-      "description": "I: Range increased by 1\nII: +15% Base Damage",
-      "augment": {
-       "subject": "Flurry of Blows",
-       "spells": [
-        "Flurry of Blows"
-       ],
-       "stage1": "Range increased by 1",
-       "stage2": "+15% Base Damage"
-      }
+      "id": 5,
+      "category": "leech",
+      "value": 25,
+      "name": "Mana Leech",
+      "shortName": "Mana Leech",
+      "format": "PlusPercentWithTwoFloatingpoints",
+      "numericValue": 0.25,
+      "displayValue": "+0.25%",
+      "description": ""
      }
     },
     {
@@ -22858,18 +22846,18 @@
       "spell": "Spiritual Outburst",
       "revelation": "Spiritual Outburst",
       "gradeValues": [
-       "+8% Critical Extra Damage",
-       "+8.8% Critical Extra Damage",
-       "+9.6% Critical Extra Damage",
-       "+12% Critical Extra Damage"
+       "+10% Critical Extra Damage",
+       "+11% Critical Extra Damage",
+       "+12% Critical Extra Damage",
+       "+15% Critical Extra Damage"
       ],
       "values": [
-       8,
-       8.8,
-       9.6,
-       12
+       10,
+       11,
+       12,
+       15
       ],
-      "maxGradeValue": 0.12
+      "maxGradeValue": 0.15
      },
      {
       "id": 80,
@@ -22900,18 +22888,18 @@
       "spell": "Forceful Uppercut",
       "revelation": null,
       "gradeValues": [
-       "+8% Critical Extra Damage",
-       "+8.8% Critical Extra Damage",
-       "+9.6% Critical Extra Damage",
-       "+12% Critical Extra Damage"
+       "+20% Critical Extra Damage",
+       "+22% Critical Extra Damage",
+       "+24% Critical Extra Damage",
+       "+30% Critical Extra Damage"
       ],
       "values": [
-       8,
-       8.8,
-       9.6,
-       12
+       20,
+       22,
+       24,
+       30
       ],
-      "maxGradeValue": 0.12
+      "maxGradeValue": 0.3
      },
      {
       "id": 82,
@@ -22921,18 +22909,18 @@
       "spell": "Flurry of Blows",
       "revelation": null,
       "gradeValues": [
-       "+6.5% Base Damage",
-       "+7.2% Base Damage",
-       "+7.9% Base Damage",
-       "+9.75% Base Damage"
+       "+7% Base Damage",
+       "+7.7% Base Damage",
+       "+8.4% Base Damage",
+       "+10.5% Base Damage"
       ],
       "values": [
-       6.5,
-       7.2,
-       7.9,
-       9.75
+       7,
+       7.7,
+       8.4,
+       10.5
       ],
-      "maxGradeValue": 0.0975
+      "maxGradeValue": 0.105
      },
      {
       "id": 83,
@@ -22942,18 +22930,18 @@
       "spell": "Flurry of Blows",
       "revelation": null,
       "gradeValues": [
-       "+8% Critical Extra Damage",
-       "+8.8% Critical Extra Damage",
-       "+9.6% Critical Extra Damage",
-       "+12% Critical Extra Damage"
+       "+14% Critical Extra Damage",
+       "+15.4% Critical Extra Damage",
+       "+16.8% Critical Extra Damage",
+       "+21% Critical Extra Damage"
       ],
       "values": [
-       8,
-       8.8,
-       9.6,
-       12
+       14,
+       15.4,
+       16.8,
+       21
       ],
-      "maxGradeValue": 0.12
+      "maxGradeValue": 0.21
      },
      {
       "id": 84,
@@ -22984,18 +22972,18 @@
       "spell": "Greater Flurry of Blows",
       "revelation": null,
       "gradeValues": [
-       "+8% Critical Extra Damage",
-       "+8.8% Critical Extra Damage",
-       "+9.6% Critical Extra Damage",
-       "+12% Critical Extra Damage"
+       "+10% Critical Extra Damage",
+       "+11% Critical Extra Damage",
+       "+12% Critical Extra Damage",
+       "+15% Critical Extra Damage"
       ],
       "values": [
-       8,
-       8.8,
-       9.6,
-       12
+       10,
+       11,
+       12,
+       15
       ],
-      "maxGradeValue": 0.12
+      "maxGradeValue": 0.15
      },
      {
       "id": 86,
@@ -23026,18 +23014,18 @@
       "spell": "Sweeping Takedown",
       "revelation": null,
       "gradeValues": [
-       "+8% Critical Extra Damage",
-       "+8.8% Critical Extra Damage",
-       "+9.6% Critical Extra Damage",
-       "+12% Critical Extra Damage"
+       "+10% Critical Extra Damage",
+       "+11% Critical Extra Damage",
+       "+12% Critical Extra Damage",
+       "+15% Critical Extra Damage"
       ],
       "values": [
-       8,
-       8.8,
-       9.6,
-       12
+       10,
+       11,
+       12,
+       15
       ],
-      "maxGradeValue": 0.12
+      "maxGradeValue": 0.15
      },
      {
       "id": 88,
@@ -23586,10 +23574,10 @@
      ]
     ],
     "augmentStacking": {
-     "augId": 42,
+     "augId": 44,
      "copies": [
-      2,
-      23
+      5,
+      20
      ],
      "summaryValues": [
       1,

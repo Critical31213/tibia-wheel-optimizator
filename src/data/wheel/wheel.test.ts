@@ -93,15 +93,15 @@ describe('wheel data', () => {
   });
 });
 
-describe('D73: announced wheel and supreme mod changes', () => {
-  it.each(VOCATIONS)('%s: Revelation Mastery in ring 2, the leech in its old central ring 3 slot', (v) => {
+describe('D73/D144: wheel and supreme mod changes of the update', () => {
+  it.each(VOCATIONS)('%s: Revelation Mastery in ring 2, an augment in the central ring 3 slot', (v) => {
     const tiles = getWheelData(v).tiles;
     for (const q of ['TL', 'TR', 'BL', 'BR']) {
       const inQ = tiles.filter((t) => t.quarter === q);
       expect(inQ.filter((t) => t.conviction.category === 'revelationMastery').map((t) => t.ring)).toEqual([2]);
       expect(inQ.filter((t) => t.conviction.category === 'leech').map((t) => t.ring).sort()).toEqual([3, 4]);
       const central = { TL: 7, TR: 10, BL: 25, BR: 28 }[q]!;
-      expect(inQ.find((t) => t.gridId === central)!.conviction.category).toBe('leech');
+      expect(inQ.find((t) => t.gridId === central)!.conviction.category).toBe('augmentation');
     }
   });
 
@@ -113,10 +113,12 @@ describe('D73: announced wheel and supreme mod changes', () => {
       [15, 16.5, 18, 22.5],
     ]);
     expect(sup('sorcerer', 'Augmented Great Energy Beam').map((m) => m.values[3]).sort()).toEqual([18, 9]);
+    // Divine Barrage differs from the announcement (9 % / 24 %).
+    expect(sup('paladin', 'Augmented Divine Barrage').map((m) => m.values[3])).toEqual([12, 22.5]);
     for (const [v, spell] of [['knight', 'Chivalrous Challenge'], ['sorcerer', 'Lightning'], ['paladin', 'Divine Dazzle']] as const) {
-      const m = sup(v, `Augmented ${spell} (Chain)`);
+      const m = sup(v, `Augmented ${spell}`).filter((x) => x.category === 'augChain');
       expect(m).toHaveLength(1);
-      expect(m[0]).toMatchObject({ category: 'augChain', values: [1, 1, 1, 2] });
+      expect(m[0].values).toEqual([1, 1, 1, 2]);
     }
     expect(sup('knight', 'Augmented Intense Wound Cleansing').map((m) => m.category)).toEqual(['augHealing']);
     expect(sup('paladin', 'Augmented Divine Dazzle').filter((m) => m.category === 'augCooldown')).toHaveLength(0);

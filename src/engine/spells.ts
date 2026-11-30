@@ -11,7 +11,6 @@
 import { presetRunes } from '../data/damage/rotations';
 import { GREEDY_ROTATION_ID, type CharacterStats, type CharmAssign, type Element, type FightContext, type GearEffects, type Monster, type RotationPreset, type Vocation, type WeightedMonster } from '../types';
 import { getSpell, getWheelSpellNames, type SpellMeta } from '../data/wheel';
-import { MAX_CHAIN_TARGETS } from '../data/wheel/update';
 import {
   getDamageSpell,
   getDamageSpells,
@@ -33,6 +32,9 @@ import { CARNAGE_NEIGHBOURS, getCharm } from '../data/charms';
 import { getEngineWheel } from './wheel/build';
 
 export const DEFAULT_CONTEXT: FightContext = { mode: 'hunt' };
+
+/** Chain targets cannot be increased beyond this by any means (planner limits). */
+export const MAX_CHAIN_TARGETS = 12;
 
 /** Area/chain/beam targets in boss mode (summons, adds). */
 export const BOSS_AREA_TARGETS = 1.2;
@@ -650,7 +652,7 @@ export function huntTargetsDefault(name: string): { avg: number; max: number } |
 export function targetsAt(model: SpellModel, s: SpellEval, stage: number, extra = 0): number {
   const def = REVELATION_SPELLS[s.name];
   const raw = (def?.maxTargets && stage >= 1 ? def.maxTargets[stage - 1] : s.maxTargets) + extra;
-  // D73: chain targets stack up to MAX_CHAIN_TARGETS.
+  // D73: chain targets stack up to MAX_CHAIN_TARGETS (planner limit).
   const max = s.area === 'chain' ? Math.min(raw, Math.max(s.maxTargets, MAX_CHAIN_TARGETS)) : raw;
   if (s.singleTarget) return 1;
   if (!extra && !(def?.maxTargets && stage >= 1)) return s.targets;
