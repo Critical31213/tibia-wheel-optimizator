@@ -37,7 +37,7 @@ export function VesselGems({ vocation, vessels, mods }: { vocation: Vocation; ve
     <ul className="mt-2 flex flex-wrap justify-center gap-1" aria-label={t('wheel.gems')}>
       {vessels.map((v, i) => {
         const gem = v.gem && v.source === 'owned' ? v.gem : null;
-        const title = v.domain ? t('vessels.domainVessel', { domain: t(`domain.${v.domain}`) }) : t('vessels.vesselN', { n: v.vesselId + 1 });
+        const title = t('vessels.vesselN', { n: v.vesselId + 1 });
         const lines = gem
           ? slotsForQuality(gem.quality).flatMap((slot) => {
               const ref = gem[slot];

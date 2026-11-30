@@ -32,7 +32,7 @@ describe('per-vocation inputs (D101)', () => {
     const s = memory({ [LEGACY_INPUTS_KEY]: JSON.stringify({ ...DEFAULT_INPUTS, vocation: 'druid', level: 600, wheel: 'live' }) });
     migrateInputs(s);
     expect(s.getItem(LEGACY_INPUTS_KEY)).toBeNull();
-    expect(readShared(s)).toEqual({ vocation: 'druid', wheel: 'live' });
+    expect(readShared(s)).toEqual({ vocation: 'druid' });
     expect(readVocation(s, 'knight').level).toBe(600);
     expect(readVocation(s, 'druid').level).toBe(600);
   });

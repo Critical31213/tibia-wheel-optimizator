@@ -1,5 +1,5 @@
 /**
- * D101: stored inputs. The vocation and wheel variant are shared; everything else (level, points, skills, spot,
+ * D101: stored inputs. The vocation is shared; everything else (level, points, skills, spot,
  * priority, mode) is kept per vocation, so each vocation can be reset on its own.
  */
 import { VOCATIONS, type Vocation } from '../types';
@@ -11,19 +11,18 @@ import { spellPrefsStorageKey } from './spellPrefs';
 import { weaponsStorageKey } from './weapons';
 
 export type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
-export type SharedInputs = Pick<InputState, 'vocation' | 'wheel'>;
-export type VocationInputs = Omit<InputState, 'vocation' | 'wheel'>;
+export type SharedInputs = Pick<InputState, 'vocation'>;
+export type VocationInputs = Omit<InputState, 'vocation'>;
 
 /** Up to D100: the whole InputState, shared by every vocation. */
 export const LEGACY_INPUTS_KEY = 'wheel-optimizer:inputs:v1';
 export const SHARED_INPUTS_KEY = 'wheel-optimizer:inputs:v2';
 export const vocationInputsKey = (vocation: Vocation) => `wheel-optimizer:inputs:v2:${vocation}`;
 
-export const sharedOf = ({ vocation, wheel }: InputState): SharedInputs => ({ vocation, wheel });
-export function vocationOf<T extends Partial<InputState>>(s: T): Omit<T, 'vocation' | 'wheel'> {
+export const sharedOf = ({ vocation }: InputState): SharedInputs => ({ vocation });
+export function vocationOf<T extends Partial<InputState>>(s: T): Omit<T, 'vocation'> {
   const rest = { ...s };
   delete rest.vocation;
-  delete rest.wheel;
   return rest;
 }
 
@@ -42,13 +41,13 @@ export function migrateInputs(storage: KeyValueStorage): void {
   const old = readJson(storage, LEGACY_INPUTS_KEY);
   const own = JSON.stringify(vocationOf(old));
   for (const v of VOCATIONS) if (storage.getItem(vocationInputsKey(v)) === null) storage.setItem(vocationInputsKey(v), own);
-  if (storage.getItem(SHARED_INPUTS_KEY) === null) storage.setItem(SHARED_INPUTS_KEY, JSON.stringify({ vocation: old.vocation, wheel: old.wheel }));
+  if (storage.getItem(SHARED_INPUTS_KEY) === null) storage.setItem(SHARED_INPUTS_KEY, JSON.stringify({ vocation: old.vocation }));
   storage.removeItem(LEGACY_INPUTS_KEY);
 }
 
 export function readShared(storage: KeyValueStorage): Partial<SharedInputs> {
-  const { vocation, wheel } = readJson(storage, SHARED_INPUTS_KEY);
-  return { ...(vocation ? { vocation } : {}), ...(wheel ? { wheel } : {}) };
+  const { vocation } = readJson(storage, SHARED_INPUTS_KEY);
+  return vocation ? { vocation } : {};
 }
 
 /** The vocation's own inputs over the defaults. */

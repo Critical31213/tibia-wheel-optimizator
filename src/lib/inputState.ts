@@ -1,7 +1,6 @@
 /** Serialisation of the user's inputs (URL query string + localStorage). Pure. */
 import { MELEE_SKILLS, VOCATIONS } from '../types';
-import { wheelVariants } from '../data/wheel';
-import type { CharacterStats, FightContext, FightMode, MeleeSkill, Vocation, WheelVariant } from '../types';
+import type { CharacterStats, FightContext, FightMode, MeleeSkill, Vocation } from '../types';
 import { clamp, snapPriority } from './labels';
 
 export interface MonsterEntry {
@@ -27,8 +26,6 @@ export interface InputState {
   monsters: MonsterEntry[];
   priority: number;
   mode: FightMode;
-  /** D88: wheel variant ('current' = announced changes, 'live' = www.tibia.com). */
-  wheel: WheelVariant;
 }
 
 export const FIGHT_MODES: readonly FightMode[] = ['hunt', 'boss'];
@@ -45,7 +42,6 @@ export const DEFAULT_INPUTS: InputState = {
   monsters: [],
   priority: 50,
   mode: 'hunt',
-  wheel: 'current',
 };
 
 export const contextOf = (s: Pick<InputState, 'mode'>): FightContext => ({ mode: s.mode });
@@ -131,9 +127,6 @@ export function sanitize(raw: Record<string, unknown>): Partial<InputState> {
   else if (typeof raw.monsterId === 'string' && MONSTER_ID.test(raw.monsterId.trim()))
     out.monsters = [{ id: raw.monsterId.trim(), weight: 1 }];
   if (FIGHT_MODES.includes(raw.mode as FightMode)) out.mode = raw.mode as FightMode;
-  // D90: a variant no longer offered (old wheel after the update) falls back to the default.
-  if (wheelVariants().includes(raw.wheel as WheelVariant)) out.wheel = raw.wheel as WheelVariant;
-  else if (raw.wheel !== undefined) out.wheel = 'current';
   return out;
 }
 
@@ -167,11 +160,10 @@ const KEYS = {
   monsters: 'm',
   priority: 'prio',
   mode: 'f',
-  wheel: 'w',
 } as const;
 
-/** Removed keys (hunt style, D20): ignored on read, dropped on write. */
-const LEGACY_KEYS = ['h'] as const;
+/** Removed keys (hunt style D20, wheel variant D143): ignored on read, dropped on write. */
+const LEGACY_KEYS = ['h', 'w'] as const;
 
 export function fromQuery(search: string): Partial<InputState> {
   const q = new URLSearchParams(search);
@@ -192,7 +184,6 @@ export function fromQuery(search: string): Partial<InputState> {
     priority: get('priority'),
     monsters: m === undefined ? undefined : decodeMonsters(m),
     mode: get('mode'),
-    wheel: get('wheel') ?? (empty === null ? 'current' : undefined),
   });
 }
 
@@ -220,7 +211,6 @@ export function toQuery(state: InputState, search = ''): string {
   opt('meleeSkill', state.vocation === 'knight' ? state.meleeSkill : null);
   q.set(KEYS.priority, String(state.priority));
   q.set(KEYS.mode, state.mode);
-  opt('wheel', state.wheel === 'current' ? null : state.wheel);
   for (const k of LEGACY_KEYS) q.delete(k);
   opt('monsters', encodeMonsters(state.monsters));
   return `?${q.toString()}`;

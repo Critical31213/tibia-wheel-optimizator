@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ActivatedRevelation, Domain, ModDefinition, Slice, VesselAssignment, WheelDefinition, WheelVariant } from '../types';
+import type { ActivatedRevelation, Domain, ModDefinition, Slice, VesselAssignment, WheelDefinition } from '../types';
 import type { BuildResult } from '../lib/api';
 import { getWheelData } from '../data/wheel';
 import { useT } from '../i18n';
@@ -248,14 +248,13 @@ function hitTest(tiles: TileInfo[], x: number, y: number): string | null {
 
 interface WheelChartProps {
   wheel: WheelDefinition;
-  variant: WheelVariant;
   result: Pick<BuildResult, 'allocation' | 'pointsUsed' | 'revelations'> | null;
   /** D106: gems of the build's vessels, shown under the wheel. */
   vessels?: VesselAssignment[];
   mods: ModDefinition[];
 }
 
-export function WheelChart({ wheel, variant, result, vessels, mods }: WheelChartProps) {
+export function WheelChart({ wheel, result, vessels, mods }: WheelChartProps) {
   const t = useT();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [images, setImages] = useState<Images | null>(null);
@@ -273,7 +272,7 @@ export function WheelChart({ wheel, variant, result, vessels, mods }: WheelChart
     };
   }, []);
 
-  const data = useMemo(() => getWheelData(wheel.vocation, variant), [wheel.vocation, variant]);
+  const data = useMemo(() => getWheelData(wheel.vocation), [wheel.vocation]);
   const tiles = useMemo<TileInfo[]>(() => {
     const alloc = result?.allocation ?? {};
     const full = new Set(wheel.slices.filter((s) => (alloc[s.id] ?? 0) >= s.capacity).map((s) => s.id));

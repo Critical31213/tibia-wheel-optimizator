@@ -4,9 +4,6 @@
  *
  * Vessel rule (D28): a gem fits only a vessel of its own quality (lesser → lesser, regular → regular,
  * greater → greater) and then all its mods are active. Vessel ids are 0-based.
- * D88 live wheel (Vessel Resonance): any gem fits a domain's vessel and uses its first n mod slots at resonance n
- * (vessel quality lesser / regular / greater = resonance I / II / III); a matching quality adds +1 damage & healing
- * (+2 for a greater gem).
  * D23: vessels hold only owned gems; recommendations are advice and never fill a vessel.
  */
 import type {
@@ -29,7 +26,6 @@ import { text } from './messages';
 import {
   add,
   basicModParts,
-  flatParts,
   type BuildFacts,
   EFFECT_HP,
   EFFECT_MITIGATION,
@@ -93,20 +89,13 @@ export function withSharedGrades(gems: readonly OwnedGem[]): OwnedGem[] {
   });
 }
 
-/** D28: a gem fits only a vessel of the same quality (D88 live: any vessel). */
-export const fits = (gem: GemQuality, vessel: GemQuality, resonance = false) => resonance || gem === vessel;
+/** D28: a gem fits only a vessel of the same quality. */
+export const fits = (gem: GemQuality, vessel: GemQuality) => gem === vessel;
 
-/** Slots of `gem` active in a vessel of quality `vessel` (none when it does not fit; live: the first n at resonance n). */
-export function activeSlots(gem: GemQuality, vessel: GemQuality, resonance = false): GemSlot[] {
-  if (resonance) return SLOTS_BY_QUALITY[gem].slice(0, QUALITY_RANK[vessel] + 1);
+/** Slots of `gem` active in a vessel of quality `vessel` (none when it does not fit). */
+export function activeSlots(gem: GemQuality, vessel: GemQuality): GemSlot[] {
   return fits(gem, vessel) ? SLOTS_BY_QUALITY[gem] : [];
 }
-
-/** D88 live: damage & healing of a gem whose quality matches the vessel resonance (+2 for greater). */
-export const matchBonus = (gem: GemQuality, vessel: GemQuality, resonance: boolean) =>
-  resonance && gem === vessel ? (gem === 'greater' ? 2 : 1) : 0;
-
-const isRes = (env: GemEnv) => env.wheel.gemSystem === 'resonance';
 
 const findBasic = (w: EngineWheel, id: number) => w.basicMods.find((m) => m.id === id);
 const findSupreme = (w: EngineWheel, id: number) => w.supremeMods.find((m) => m.id === id);
@@ -144,7 +133,7 @@ export const withGemResist = (env: GemEnv, r: Resist | undefined): GemEnv => ({ 
 /** D114: resistance of a gem's active basic mods. */
 export function gemResist(env: GemEnv, gem: OwnedGem, vessel: GemQuality): Resist {
   let r: Resist = {};
-  for (const slot of activeSlots(gem.quality, vessel, isRes(env))) {
+  for (const slot of activeSlots(gem.quality, vessel)) {
     const ref = gem[slot];
     const x = ref && modResist(env, slot, ref);
     if (x) r = addResist(r, x);
@@ -166,7 +155,7 @@ const overCap = (r: Resist) => (Object.entries(r) as [Element, number][]).some((
 export function gemParts(env: GemEnv, gem: OwnedGem, vessel: GemQuality): Parts {
   let p = ZERO;
   let e = env;
-  for (const slot of activeSlots(gem.quality, vessel, isRes(env))) {
+  for (const slot of activeSlots(gem.quality, vessel)) {
     const ref = gem[slot];
     if (!ref) continue;
     p = add(p, modParts(e, slot, ref.modId, ref.grade));
@@ -174,8 +163,7 @@ export function gemParts(env: GemEnv, gem: OwnedGem, vessel: GemQuality): Parts 
     const r = modResist(e, slot, ref);
     if (r) e = withGemResist(e, addResist(e.v.gemResist, r));
   }
-  const flat = matchBonus(gem.quality, vessel, isRes(env));
-  return flat ? add(p, flatParts(env.v, flat)) : p;
+  return p;
 }
 
 // ---------------------------------------------------------------------------
@@ -240,7 +228,7 @@ export function placeGems(env: GemEnv, gems: OwnedGem[], spots: readonly VesselS
     // +ε: an owned gem worth 0 here (e.g. a resistance the spot does not need) still beats an empty vessel.
     const w = spots.map((vs) =>
       gems.map((g) =>
-        vs.unlocked && fits(g.quality, vs.quality, isRes(env)) ? env.blend(gemParts(withGemResist(env, others(g)), g, vs.quality)) + 1e-6 : 0,
+        vs.unlocked && fits(g.quality, vs.quality) ? env.blend(gemParts(withGemResist(env, others(g)), g, vs.quality)) + 1e-6 : 0,
       ),
     );
     const cols = assign(w);
@@ -476,22 +464,18 @@ export function vesselAssignments(
 ): VesselAssignment[] {
   return spots.map((vs, i) => {
     const own = vs.unlocked ? placed[i] : null;
-    const live = vs.resonance === undefined ? {} : { domain: vs.vessel.domain, resonance: vs.resonance };
     if (own) {
       const idle = idleMods(env, own, vs.quality);
-      const bonus = matchBonus(own.quality, vs.quality, isRes(env));
       return {
         vesselId: vs.vessel.id,
         quality: vs.quality,
         unlocked: true,
         gem: own,
         source: 'owned',
-        ...live,
-        ...(bonus ? { matchBonus: bonus } : {}),
         ...(idle.length ? { idle } : {}),
       };
     }
-    return { vesselId: vs.vessel.id, quality: vs.quality, unlocked: vs.unlocked, gem: null, source: 'empty', ...live };
+    return { vesselId: vs.vessel.id, quality: vs.quality, unlocked: vs.unlocked, gem: null, source: 'empty' };
   });
 }
 
@@ -499,7 +483,7 @@ export function vesselAssignments(
 function idleMods(env: GemEnv, gem: OwnedGem, vessel: GemQuality): NonNullable<VesselAssignment['idle']> {
   const base = placedEnv(env, gem, vessel);
   const out: NonNullable<VesselAssignment['idle']> = [];
-  for (const slot of activeSlots(gem.quality, vessel, isRes(env))) {
+  for (const slot of activeSlots(gem.quality, vessel)) {
     const ref = gem[slot];
     if (!ref || Math.abs(env.blend(modParts(base, slot, ref.modId, ref.grade))) > 1e-3) continue;
     const r = idleReason(base, slot, ref.modId, ref.grade);
@@ -540,7 +524,7 @@ export function upgrades(env: GemEnv, vessels: VesselAssignment[]): UpgradeRecom
   for (const vs of vessels) {
     const gem = vs.gem;
     if (vs.source !== 'owned' || !gem) continue;
-    for (const slot of activeSlots(gem.quality, vs.quality, isRes(env))) {
+    for (const slot of activeSlots(gem.quality, vs.quality)) {
       const ref = gem[slot];
       if (!ref) continue;
       const key = modKey(kindOf(slot), ref.modId);
@@ -600,7 +584,7 @@ export function upgrades(env: GemEnv, vessels: VesselAssignment[]): UpgradeRecom
 /** Env without the revelation points of `gem`'s own RM mod (D43), so its supreme slot is valued as with vs without. */
 function withoutOwnRm(env: GemEnv, gem: OwnedGem, vessel: GemQuality): GemEnv {
   const ref = gem.supreme;
-  const m = ref && activeSlots(gem.quality, vessel, isRes(env)).includes('supreme') ? findSupreme(env.wheel, ref.modId) : undefined;
+  const m = ref && activeSlots(gem.quality, vessel).includes('supreme') ? findSupreme(env.wheel, ref.modId) : undefined;
   const d = m?.category === 'revelationMastery' ? revelationIndex(env.wheel.revelations, m.revelation) : -1;
   if (!m || !ref || d < 0) return env;
   const x = m.values[ref.grade - 1] ?? 0;
@@ -625,7 +609,7 @@ export function modSwaps(env: GemEnv, vessels: readonly VesselAssignment[]): Mod
     const base = placedEnv(env, gem, vs.quality);
     const beforeParts = gemParts(base, gem, vs.quality);
     const before = base.blend(beforeParts);
-    for (const slot of activeSlots(gem.quality, vs.quality, isRes(env))) {
+    for (const slot of activeSlots(gem.quality, vs.quality)) {
       const ref = gem[slot];
       // D72: supreme swaps are expensive; a better supreme comes as a replacement gem (recommendations).
       if (!ref || slot === 'supreme') continue;
@@ -658,7 +642,7 @@ export function modSwaps(env: GemEnv, vessels: readonly VesselAssignment[]): Mod
 export function placedRmPoints(env: GemEnv, vessels: VesselAssignment[]): number[] {
   const pts = [0, 0, 0, 0];
   for (const vs of vessels) {
-    if (vs.source !== 'owned' || !vs.gem?.supreme || !activeSlots(vs.gem.quality, vs.quality, isRes(env)).includes('supreme')) continue;
+    if (vs.source !== 'owned' || !vs.gem?.supreme || !activeSlots(vs.gem.quality, vs.quality).includes('supreme')) continue;
     const m = findSupreme(env.wheel, vs.gem.supreme.modId);
     if (m?.category !== 'revelationMastery') continue;
     const d = revelationIndex(env.wheel.revelations, m.revelation);

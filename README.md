@@ -75,7 +75,7 @@ npm run dev        # http://localhost:5173
 
 The planner sits behind Cloudflare, so its files must be downloaded **manually in a browser**:
 
-1. Open the Wheel of Destiny planner on test.tibia.com and, from the browser's developer tools (Network tab),
+1. Open the Wheel of Destiny planner on www.tibia.com and, from the browser's developer tools (Network tab),
    save these 3 files into `scripts/.cache/wod/` (gitignored):
    `skillgrid.cjs` (the planner WASM module), `SkillwheelStringsJsonLibrary.json` and
    `wheelofdestinyplanner.min.js`.
@@ -105,7 +105,7 @@ to JSON. The CipSoft code itself is never committed or shipped. Details: [docs/m
 
 ## Data sources & attribution
 
-- **Wheel of Destiny data:** the official planner by CipSoft (test.tibia.com, upcoming update). It is extracted
+- **Wheel of Destiny data:** the official planner by CipSoft (www.tibia.com). It is extracted
   offline; the app ships only the derived facts.
 - **Monster data:** [tibiopedia.pl](https://tibiopedia.pl) (resistances, damage types, HP, experience). It is
   scraped offline and shipped as static JSON; the app makes no requests to that site.

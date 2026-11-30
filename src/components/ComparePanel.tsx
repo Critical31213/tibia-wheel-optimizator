@@ -1,8 +1,8 @@
 import { useId } from 'react';
-import type { ComparisonItem, Vocation, WheelComparison, WheelVariant } from '../types';
+import type { ComparisonItem, Vocation, WheelComparison } from '../types';
 import { engineText, useT } from '../i18n';
-import { MAX_COMPARE_CODE, type OwnWheel } from '../lib/compare';
-import { wheelVariants } from '../lib/api';
+import { codeFromText, MAX_COMPARE_CODE, type OwnWheel } from '../lib/compare';
+import { isOldWheelCode } from '../data/wheel/plannerCode';
 import { cx, VOCATION_LABELS } from '../lib/labels';
 import { Gain } from './Gain';
 
@@ -20,15 +20,13 @@ interface ComparePanelProps {
   onCode: (code: string) => void;
   own: OwnWheel | null;
   vocation: Vocation;
-  variant: WheelVariant;
-  onVariant: (v: WheelVariant) => void;
   /** Comparison of the shown build (undefined while computing or without a valid code). */
   comparison?: WheelComparison;
   showOwn: boolean;
   onShowOwn: (v: boolean) => void;
 }
 
-function ItemRow({ item, live }: { item: ComparisonItem; live: boolean }) {
+function ItemRow({ item }: { item: ComparisonItem }) {
   const t = useT();
   const values =
     item.kind === 'revelation'
@@ -39,7 +37,7 @@ function ItemRow({ item, live }: { item: ComparisonItem; live: boolean }) {
   return (
     <li className="flex items-center gap-2 rounded-lg border border-ink-700 px-2.5 py-1.5 text-sm">
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-parchment-100">{item.kind === 'vessels' ? t(live ? 'compare.vessels.resonance' : 'compare.vessels.global') : item.name}</span>
+        <span className="block truncate text-parchment-100">{item.kind === 'vessels' ? t('compare.vessels.global') : item.name}</span>
         <span className="text-xs text-parchment-400">{values}</span>
       </span>
       <Gain effect={item.effect} score={item.score} />
@@ -48,19 +46,16 @@ function ItemRow({ item, live }: { item: ComparisonItem; live: boolean }) {
 }
 
 /** D89: the player's own wheel (planner code) compared with the optimal build. */
-export function ComparePanel({ code, onCode, own, vocation, variant, onVariant, comparison, showOwn, onShowOwn }: ComparePanelProps) {
+export function ComparePanel({ code, onCode, own, vocation, comparison, showOwn, onShowOwn }: ComparePanelProps) {
   const t = useT();
   const id = useId();
   const status = !code.trim()
     ? null
     : !own
-      ? t('compare.invalidCode')
+      ? t(isOldWheelCode(codeFromText(code)) ? 'compare.retiredVariant' : 'compare.invalidCode')
       : own.vocation !== vocation
         ? t('compare.otherVocation', { vocation: VOCATION_LABELS[own.vocation] })
-        : !wheelVariants().includes(own.variant)
-          ? t('compare.retiredVariant')
-          : null;
-  const otherVariant = own && own.vocation === vocation && own.variant !== variant && wheelVariants().includes(own.variant) ? own.variant : null;
+        : null;
   const better = comparison?.items.filter((x) => x.score > 1e-6) ?? [];
   const worse = comparison?.items.filter((x) => x.score < -1e-6) ?? [];
 
@@ -83,14 +78,6 @@ export function ComparePanel({ code, onCode, own, vocation, variant, onVariant, 
       {status && (
         <p role="status" className="mt-2 text-xs text-amber-300">
           {status}
-        </p>
-      )}
-      {otherVariant && (
-        <p role="status" className="mt-2 flex flex-wrap items-center gap-2 text-xs text-amber-300">
-          {t('compare.otherVariant', { variant: t(`wheelVariant.${otherVariant}`) })}
-          <button type="button" onClick={() => onVariant(otherVariant)} className="field w-auto px-2 py-1 text-xs">
-            {t('compare.switchVariant')}
-          </button>
         </p>
       )}
 
@@ -116,7 +103,7 @@ export function ComparePanel({ code, onCode, own, vocation, variant, onVariant, 
               <h3 className="mt-3 mb-1 text-xs font-semibold tracking-wider text-parchment-400 uppercase">{t('compare.betterTitle')}</h3>
               <ul className="space-y-1">
                 {better.slice(0, 8).map((x) => (
-                  <ItemRow key={x.kind + x.id} item={x} live={variant === 'live'} />
+                  <ItemRow key={x.kind + x.id} item={x} />
                 ))}
               </ul>
             </>
@@ -126,7 +113,7 @@ export function ComparePanel({ code, onCode, own, vocation, variant, onVariant, 
               <h3 className="mt-3 mb-1 text-xs font-semibold tracking-wider text-parchment-400 uppercase">{t('compare.worseTitle')}</h3>
               <ul className="space-y-1">
                 {worse.slice(0, 8).map((x) => (
-                  <ItemRow key={x.kind + x.id} item={x} live={variant === 'live'} />
+                  <ItemRow key={x.kind + x.id} item={x} />
                 ))}
               </ul>
             </>

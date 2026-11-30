@@ -26,7 +26,7 @@ function vocationInputs(vocation: InputState['vocation']) {
 }
 
 /**
- * The optimizer inputs, persisted to localStorage (D101: per vocation, except the vocation and wheel variant) and
+ * The optimizer inputs, persisted to localStorage (D101: per vocation, except the vocation) and
  * mirrored into the URL query string (via `history.replaceState`, so no history spam).
  */
 export function usePersistentInputs() {
@@ -54,7 +54,7 @@ export function usePersistentInputs() {
 
   const update = useCallback((patch: Partial<InputState>) => {
     setState((prev) =>
-      // A vocation switch brings that vocation's own inputs (the wheel variant stays).
+      // A vocation switch brings that vocation's own inputs.
       patch.vocation && patch.vocation !== prev.vocation
         ? { ...prev, ...vocationInputs(patch.vocation), ...patch }
         : { ...prev, ...patch },

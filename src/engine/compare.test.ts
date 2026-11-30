@@ -38,8 +38,8 @@ describe('D89: compare with your wheel', () => {
     for (const [id, pts] of Object.entries(best.allocation)) points[gridForSliceId(id)] = pts;
     const code = encodePlannerCode({ vocation: 'sorcerer', points, vessels: [] });
     expect(codeFromText(`${PLANNER_URL}&code=${encodeURIComponent(code)}`)).toBe(code);
-    expect(parseOwnWheel(code)).toEqual({ vocation: 'sorcerer', variant: 'current', points: best.allocation });
-    expect(parseOwnWheel('K0Y2AgDP4jAQA')).toMatchObject({ vocation: 'knight', variant: 'live' });
+    expect(parseOwnWheel(code)).toEqual({ vocation: 'sorcerer', points: best.allocation });
+    expect(parseOwnWheel('K0Y2AgDP4jAQA')).toBeNull();
     expect(parseOwnWheel('hello')).toBeNull();
     expect(parseOwnWheel('')).toBeNull();
   });

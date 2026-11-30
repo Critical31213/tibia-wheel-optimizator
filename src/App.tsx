@@ -13,7 +13,6 @@ import { Panel } from './components/Panel';
 import { ResultsPanel } from './components/ResultsPanel';
 import { ComparePanel } from './components/ComparePanel';
 import { parseOwnWheel } from './lib/compare';
-import { SegmentedControl } from './components/SegmentedControl';
 import { RotationPanel } from './components/RotationPanel';
 import { VesselsPanel } from './components/VesselsPanel';
 import { VocationPicker } from './components/VocationPicker';
@@ -25,7 +24,7 @@ import { usePersistentInputs } from './hooks/usePersistentInputs';
 import { usePersistentSpellPrefs } from './hooks/usePersistentSpellPrefs';
 import { useT } from './i18n';
 import { CUSTOM_ROTATION_ID } from './types';
-import { wheelVariants, getCustomRotationSpells, getExcludableSpells, getWeapon, getForceableSpells, getMonsterById, getRotationPresets, getStanceOptions, getTargetSpells, getWheel, revelationOptions, useMonsterData } from './lib/api';
+import { getCustomRotationSpells, getExcludableSpells, getWeapon, getForceableSpells, getMonsterById, getRotationPresets, getStanceOptions, getTargetSpells, getWheel, revelationOptions, useMonsterData } from './lib/api';
 import { stanceNames } from './lib/spellPrefs';
 import type { BuildResult } from './lib/api';
 import { characterOf, contextOf } from './lib/inputState';
@@ -58,7 +57,7 @@ function Optimizer({ onReset }: { onReset: () => void }) {
   const [showOwn, setShowOwn] = useState(false);
   const [showSmall, setShowSmall] = useState(false);
   const own = useMemo(() => parseOwnWheel(compareCode), [compareCode]);
-  const compareWith = own && own.vocation === inputs.vocation && own.variant === inputs.wheel ? own.points : undefined;
+  const compareWith = own && own.vocation === inputs.vocation ? own.points : undefined;
   const deferredCompare = useDeferredValue(compareWith);
   const presets = useMemo(() => getRotationPresets(inputs.vocation), [inputs.vocation]);
   const forceable = useMemo(() => getForceableSpells(inputs.vocation), [inputs.vocation]);
@@ -76,7 +75,7 @@ function Optimizer({ onReset }: { onReset: () => void }) {
   const deferred = useDeferredValue(inputs);
   const deferredGems = useDeferredValue(gems);
 
-  const wheel = useMemo(() => getWheel(inputs.vocation, inputs.wheel), [inputs.vocation, inputs.wheel]);
+  const wheel = useMemo(() => getWheel(inputs.vocation), [inputs.vocation]);
   const maxPoints = wheel.totalCapacity;
   const spot = useMemo(
     () => (monstersReady ? resolveMonsters(inputs.monsters, getMonsterById) : []),
@@ -93,8 +92,8 @@ function Optimizer({ onReset }: { onReset: () => void }) {
   const { mode } = deferred;
   const { rotationId, forcedSpells, forcedStage2, forcedRevelations, stance, customRotation, excludedSpells, targets: spellTargets, minVessels, autoAttack } = deferredPrefs;
   const revelationReach = useMemo(
-    () => revelationOptions({ vocation: deferred.vocation, points, gems: deferredGems, character, wheelVariant: deferred.wheel }),
-    [deferred.vocation, points, deferredGems, character, deferred.wheel],
+    () => revelationOptions({ vocation: deferred.vocation, points, gems: deferredGems, character }),
+    [deferred.vocation, points, deferredGems, character],
   );
   const meleeSkill = deferred.vocation === 'knight' ? deferred.meleeSkill : null;
   const gearRequest = useMemo(() => gearInput(deferredGear), [deferredGear]);
@@ -127,18 +126,16 @@ function Optimizer({ onReset }: { onReset: () => void }) {
             gear: gearRequest,
             charms: deferredGear.charms.length ? deferredGear.charms : undefined,
             consumables: deferredGear.consumables,
-            wheelVariant: deferred.wheel === 'current' ? undefined : deferred.wheel,
             compareWith: deferredCompare,
           }
         : null,
-    [deferredCompare, deferred.wheel, deferred.vocation, points, deferredSpot, deferred.priority, mode, deferredGems, character, meleeSkill, rotationId, customRotation, forcedSpells, forcedStage2, forcedRevelations, minVessels, autoAttack, wheel, excludedSpells, spellTargets, stance, deferredWeapons, gearRequest, deferredGear.charms, deferredGear.consumables],
+    [deferredCompare, deferred.vocation, points, deferredSpot, deferred.priority, mode, deferredGems, character, meleeSkill, rotationId, customRotation, forcedSpells, forcedStage2, forcedRevelations, minVessels, autoAttack, wheel, excludedSpells, spellTargets, stance, deferredWeapons, gearRequest, deferredGear.charms, deferredGear.consumables],
   );
   const optimized = useOptimizer(request);
   // The shown build may lag the inputs while the worker computes; everything below follows its own vocation.
   const resultVocation = optimized.input?.vocation ?? deferred.vocation;
-  const resultVariant = optimized.input ? (optimized.input.wheelVariant ?? 'current') : deferred.wheel;
-  const current = resultVocation === inputs.vocation && resultVariant === inputs.wheel;
-  const resultWheel = useMemo(() => getWheel(resultVocation, resultVariant), [resultVocation, resultVariant]);
+  const current = resultVocation === inputs.vocation;
+  const resultWheel = useMemo(() => getWheel(resultVocation), [resultVocation]);
   const shown: BuildResult | null = request ? optimized.result : null;
   const weaponName = (current && shown?.weapon && getWeapon(shown.weapon.best.weaponId)?.name) || null;
   // D135: the build for a smaller pull, with the shown build valued in the same pull.
@@ -189,18 +186,6 @@ function Optimizer({ onReset }: { onReset: () => void }) {
           <Panel
             title={t('app.wheelTitle', { vocation: VOCATION_LABELS[resultVocation] })}
             headingId="wheel-heading"
-            aside={
-              wheelVariants().length > 1 && (
-              <SegmentedControl
-                size="sm"
-                label={t('wheelVariant.label')}
-                className="w-56 shrink-0"
-                options={wheelVariants().map((v) => ({ value: v, label: t(`wheelVariant.${v}`), title: t(`wheelVariant.${v}Hint`) }))}
-                value={inputs.wheel}
-                onChange={(wheel) => update({ wheel })}
-              />
-              )
-            }
           >
             {gems.length === 0 && (
               <p role="note" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
@@ -228,7 +213,6 @@ function Optimizer({ onReset }: { onReset: () => void }) {
             )}
             <WheelChart
               wheel={resultWheel}
-              variant={resultVariant}
               result={previewSmall ? small : showOwn && current && shown?.comparison ? shown.comparison : shown}
               vessels={previewSmall ? small!.vessels : shown?.vessels}
               mods={resultWheel.mods}
@@ -286,8 +270,6 @@ function Optimizer({ onReset }: { onReset: () => void }) {
                 onCode={(c) => setCompareCode(() => c)}
                 own={own}
                 vocation={inputs.vocation}
-                variant={inputs.wheel}
-                onVariant={(wheel) => update({ wheel })}
                 comparison={current && compareWith ? shown.comparison : undefined}
                 showOwn={showOwn}
                 onShowOwn={setShowOwn}

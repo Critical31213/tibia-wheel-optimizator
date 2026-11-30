@@ -3,6 +3,7 @@ import { VOCATIONS, type Vocation } from '../../types';
 import { WHEEL_DATA, getWheelData } from './index';
 import {
   decodePlannerCode,
+  isOldWheelCode,
   encodePlannerCode,
   gridForSliceId,
   plannerUrl,
@@ -11,7 +12,7 @@ import {
   type PlannerBuild,
   type PlannerVessel,
 } from './plannerCode';
-import { LIVE_PLANNER_CODE_FIXTURES, PLANNER_CODE_FIXTURES } from './plannerCode.fixtures';
+import { PLANNER_CODE_FIXTURES } from './plannerCode.fixtures';
 
 const norm = (b: PlannerBuild) => ({
   vocation: b.vocation,
@@ -27,23 +28,10 @@ describe('planner code (committed fixtures)', () => {
     expect(norm(d)).toEqual(norm(f));
   });
 
-  it('decodes legacy (version 0) codes: tiles only', () => {
-    const d = decodePlannerCode('K0Y2BABkYoFAz8RwIA');
-    expect(d).toMatchObject({ vocation: 'knight', version: 0, legacy: true, points: { 14: 50, 21: 50 }, vessels: [] });
-  });
-
-  it.each(LIVE_PLANNER_CODE_FIXTURES.map((f) => [`live ${f.vocation}: ${f.note}`, f] as const))('D88 %s', (_, f) => {
-    expect(encodePlannerCode(f)).toBe(f.code);
-    const d = decodePlannerCode(f.code);
-    expect(d).toMatchObject({ version: 0, variant: 'live' });
-    expect(norm(d)).toEqual(norm(f));
-    expect(plannerUrl(f.code)).toBe(`https://www.tibia.com/community/?subtopic=wheelofdestinyplanner&code=${f.code}`);
-  });
-
-  it('D88: live gems fill their slots in order, in any of the 4 domain vessels', () => {
-    expect(plannerVesselIssues('knight', [{ vesselId: 3, basic1: 4, basic2: 5, supreme: 1 }], 'live')).toEqual([]);
-    expect(plannerVesselIssues('knight', [{ vesselId: 0, basic1: 4, supreme: 1 }], 'live')).toHaveLength(1);
-    expect(plannerVesselIssues('knight', [{ vesselId: 4, basic1: 4 }], 'live')).toHaveLength(1);
+  it('D143: codes of the wheel before the update (version 0) are not read', () => {
+    expect(isOldWheelCode('K0Y2BABkYoFAyw_EcAAA')).toBe(true);
+    expect(isOldWheelCode('K1Y2AgDP7jAAA')).toBe(false);
+    expect(() => decodePlannerCode('K0Y2BABkYoFAyw_EcAAA')).toThrow();
   });
 
   it('rejects malformed codes', () => {
@@ -64,9 +52,7 @@ describe('planner code (committed fixtures)', () => {
   it('maps grid ids to engine slice ids and builds the URL', () => {
     for (const v of VOCATIONS) for (const t of getWheelData(v).tiles) expect(gridForSliceId(sliceIdForGrid(t.gridId, v), v)).toBe(t.gridId);
     expect(sliceIdForGrid(14)).toBe(getWheelData('knight').tiles.find((t) => t.gridId === 14)!.tileName);
-    expect(plannerUrl('K1Y2AgDP7jAAA')).toBe(
-      'https://www.test.tibia.com/community/?subtopic=wheelofdestinyplanner&code=K1Y2AgDP7jAAA',
-    );
+    expect(plannerUrl('K1Y2AgDP7jAAA')).toBe('https://www.tibia.com/community/?subtopic=wheelofdestinyplanner&code=K1Y2AgDP7jAAA');
   });
 });
 

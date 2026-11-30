@@ -48,10 +48,10 @@ describe('inputState', () => {
   it('ignores invalid values and clamps ranges', () => {
     expect(fromQuery('?p=abc&prio=500')).toEqual({ priority: 100 });
     expect(fromQuery('?v=wizard').vocation).toBeUndefined();
-    expect(fromQuery('?v=knight')).toEqual({ vocation: 'knight', level: null, scrolls: 0, mainSkill: null, shielding: null, magicLevel: null, meleeSkill: null, monsters: [], wheel: 'current' });
-    expect(fromQuery(toQuery({ ...DEFAULT_INPUTS, wheel: 'live' })).wheel).toBe('live');
-    expect(toQuery(DEFAULT_INPUTS)).not.toContain('w=');
-    expect(fromQuery('?w=old').wheel).toBe('current');
+    expect(fromQuery('?v=knight')).toEqual({ vocation: 'knight', level: null, scrolls: 0, mainSkill: null, shielding: null, magicLevel: null, meleeSkill: null, monsters: [] });
+    // D143: the removed wheel variant key is ignored and dropped.
+    expect(fromQuery('?w=live')).toEqual({});
+    expect(toQuery(DEFAULT_INPUTS, '?w=live')).not.toContain('w=');
     expect(sanitize({ points: -5, monsterId: '  ' })).toEqual({ points: 0 });
     expect(fromQuery('?lv=0&sk=999&sc=1500')).toEqual({ level: null, mainSkill: 200, scrolls: 1000 });
     expect(sanitize({ level: null, shielding: 'x' })).toEqual({ level: null });

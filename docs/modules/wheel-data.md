@@ -14,12 +14,11 @@ rules, plus spell metadata used by the engine to value augments in a fight conte
 | `scripts/.cache/wod/` (gitignored) | `skillgrid.cjs` (planner WASM module), `SkillwheelStringsJsonLibrary.json` (texts), `wheelofdestinyplanner.min.js` (UI reference only). |
 | `scripts/.cache/hunt-data/` (gitignored) | `spellAverageHitsData.json`, `rotationPresetsData.json`, `wheelTemplatesData.json` from community data. |
 | `src/data/wheel/wheel-data.json` | Generated dataset (committed; facts only, no CipSoft code). |
-| `src/data/wheel/wheel-data-live.json` | D88: the live wheel (`npm run extract:wheel-live`, inputs in gitignored `scripts/.cache/wod-live/` from the www.tibia.com planner). Same schema; no `applyWheelUpdate`. |
 | `src/data/wheel/wheel-data.d.json.ts` | Types the JSON import as `WheelDataFile`. |
 | `src/data/wheel/types.ts` | Internal types (`WheelTile`, `WheelRevelation`, `WheelBasicMod`, `WheelSupremeMod`, `SpellMeta`, …). |
 | `src/data/wheel/spells.ts` | Hand-curated spell metadata table (`SPELLS`). |
 | `src/data/wheel/update.ts` | D73: announced changes applied on top of the extracted JSON (`applyWheelUpdate`): Revelation Mastery ↔ ring 2 leech slot swap per quarter, new supreme grade values, chain augments. Remove or adjust once the extraction reflects the update. |
-| `src/data/wheel/index.ts` | Public API: `WHEEL_DATA`, `WHEEL_DATA_LIVE`, `getWheelData(vocation, variant)`, `SPELLS`, `getSpell(name)`, `getWheelSpellNames(vocation, variant)`. |
+| `src/data/wheel/index.ts` | Public API: `WHEEL_DATA`, `getWheelData(vocation)`, `SPELLS`, `getSpell(name)`, `getWheelSpellNames(vocation)`. |
 | `src/data/wheel/wheel.test.ts` | Vitest checks. |
 
 `src/data/wheel` is imported directly (`import { getWheelData } from '../data/wheel'`), independently of the
@@ -27,10 +26,9 @@ lazy-loaded monster chunk.
 
 ## Re-downloading the inputs (manual, Cloudflare)
 
-test.tibia.com and the community data pages are behind Cloudflare, which blocks scripted downloads. Use a normal browser:
+www.tibia.com, static.tibia.com and the community data pages are behind Cloudflare, which blocks scripted downloads. Use a normal browser:
 
-1. Open the planner on the test server (`https://test.tibia.com/...subtopic=wheelofdestinyplanner` or the
-   live tibia.com library page once released). Open DevTools → Network, reload.
+1. Open the planner (`https://www.tibia.com/community/?subtopic=wheelofdestinyplanner`). Open DevTools → Network, reload.
 2. Save the responses of `skillgrid.js` (Emscripten loader with embedded/adjacent WASM) as
    `scripts/.cache/wod/skillgrid.cjs`, `SkillwheelStringsJsonLibrary.json` and
    `wheelofdestinyplanner.min.js` into `scripts/.cache/wod/`. If the WASM is a separate `.wasm` file, save it
@@ -110,49 +108,21 @@ templates). Wheel facts: official Tibia Wheel of Destiny planner (CipSoft). The 
 ## Limitations
 
 - `maxTargets` is an estimate for most area spells; monk spell elements are assumed physical (`approximate: true`).
-- Values come from the **test server** and may change before release; re-run the extraction after updates.
+- The committed data was extracted from the planner before the update went live (2026-11-20); re-run the extraction after game updates.
 - The planner uses grade IV for all mods; lower grades come from the strings file only.
 - community builds predate the new layout (`legacyCode`).
 - D73 quadrant layout: Revelation Mastery takes the ring 2 leech slot, the leech takes the central ring 3 slot; spell augments stay. Chain range (+0/1/2/2, capped at double the base) is not modelled; chain targets add to hunt targets, total capped at 12. Lightning is single-target in the spell data, so its chain mod is valued 0 until its chain behaviour is known. The test-phase summary also lists a Lightning critical extra damage buff (22.5 → 30 %) while the chain mod replaces that same mod; the model keeps the chain mod and the old base damage mod until the released planner shows which is right.
-- The planner export keeps the slice ids; on the live planner the perks of moved slots differ until the update ships.
 
-## Live variant (D88)
+## Wheel update released (D143)
 
-Two wheels are supported (`WheelVariant`): `current` = the wheel with the developer-announced changes (D73) and
-`live` = the wheel on the live servers (www.tibia.com planner). The live extraction (`--live`) runs the same
-assertions where they apply and adds:
+The update went live on 2026-11-30 and the old wheel (one vessel per domain, Vessel Resonance; D88) was removed:
+its data, the variant switch, the resonance gem system and version 0 planner codes. `isOldWheelCode` still
+recognises such codes so "Compare with your wheel" explains why they are rejected.
 
-- No Revelation Mastery slices; medium perk categories `unique, skillBonus, leech, augmentation, gemVessel, other`.
-- `vessels.system: 'resonance'`, one vessel per domain (`vessels[4]`, id = quarter TL, TR, BL, BR, with `domain`).
-  Vessel Resonance of a domain = its completely filled Gem Vessel slices (3 per domain, max III). A gem uses its
-  first `min(resonance, slots)` mods; a gem whose quality matches the resonance (lesser I, regular II, greater III)
-  adds +1 damage & healing (+2 for greater). The slices themselves give no flat bonus. Verified in the planner
-  (`verifyResonanceFill`, `verifyResonanceGems`).
-- Unlock graph, revelations, augment texts and spells are identical to the current variant.
-- TibiaWiki: a gem has a domain affinity (changeable for gold). The engine assumes any owned gem can go to any domain.
-
-## When the update is released (D90)
-
-The old live wheel is retired with one switch; the current wheel does not depend on it.
-
-1. Check by hand that the official planner (www.tibia.com) has the new wheel (Gem Vessels). An automatic check
-   was removed (D98): the site serves an anti-bot challenge to scripts.
-2. Set `WHEEL_UPDATE_RELEASED = true` in `src/data/wheel/release.ts`. Effects: the variant toggle disappears,
-   `live` requests / stored inputs / links fall back to `current` (`resolveWheelVariant`), old-wheel codes in
-   "Compare with your wheel" are rejected with a message, and planner links go to www.tibia.com.
-   `src/release.test.ts` loads the app with the flag on and checks that current builds stay identical.
-3. Gates, commit, deploy.
-4. Optional, later: re-extract from www.tibia.com (`npm run extract:wheel` with the new planner files).
-   `applyWheelUpdate` swaps a quarter only while its central ring 3 slot still holds Revelation Mastery, so data
-   that already has the new layout is not swapped back; check the supreme mod values against the new planner
-   and drop the parts of `update.ts` the extraction now covers. Do not run `extract:wheel-live` then: its
-   Vessel Resonance assertions fail on the new planner.
-5. Optional cleanup (separate commit, after the release has settled): remove `wheel-data-live.json` (+ `.d.json.ts`),
-   `--live` in `extract-wheel.mjs` and the `extract:wheel-live` script, `src/engine/live.test.ts`, the live
-   fixtures and tests in `plannerCode`, the `resonance` branches (`gems.ts` `isRes`/`matchBonus`, `build.ts`
-   resonance keys/spots, `optimizer.ts` `rationale.resonance`), `WheelVariant` and its UI/i18n keys, the
-   `release` flag and `src/release.test.ts`. Keep version 0 decoding (`decodePlannerCode`) so old codes still
-   give a clear message.
+Still to do: re-extract from the www.tibia.com planner (`npm run extract:wheel` with fresh files, see above).
+`applyWheelUpdate` swaps a quarter only while its central ring 3 slot still holds Revelation Mastery, so data
+that already has the new layout is not swapped back; check the supreme mod values and the open points under
+Limitations, then drop the parts of `update.ts` the extraction covers.
 
 ## Planner export code
 

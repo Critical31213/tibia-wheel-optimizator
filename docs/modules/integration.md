@@ -92,7 +92,7 @@ Paladin, level 600, URL with the legacy `h=solo`; the page loads and drops `h`.
 
 Paladin, level 600 → 550 points, with Dragon Lord + Demon added (URL `m=dragon-lord_demon`).
 - Best, Alt 1 and Alt 2 each switch the shown build. Each has a different code, a label, a score and a trade-off.
-- Copy code, Copy planner link and Open planner are present, and the link points to test.tibia.com with the code.
+- Copy code, Copy planner link and Open planner are present, and the link points to the www.tibia.com planner with the code.
 - In PL, boss mode gives "Nastawiony na Avatara (Avatar of Light)". The rationale lines render with no `{param}` left over.
 - No console errors or warnings and no Vite overlay.
 

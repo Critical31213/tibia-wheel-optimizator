@@ -48,6 +48,6 @@ describe('hunting spot helpers', () => {
 describe('planner link', () => {
   it('appends the encoded code', () => {
     expect(plannerUrl(' AB+c/= ')).toBe(`${PLANNER_URL}&code=AB%2Bc%2F%3D`);
-    expect(PLANNER_URL).toBe('https://www.test.tibia.com/community/?subtopic=wheelofdestinyplanner');
+    expect(PLANNER_URL).toBe('https://www.tibia.com/community/?subtopic=wheelofdestinyplanner');
   });
 });

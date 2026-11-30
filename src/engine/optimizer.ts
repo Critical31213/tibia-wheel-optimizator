@@ -42,7 +42,7 @@ import { CUSTOM_ROTATION_ID } from '../types';
 import { ammoFor, shapedPerk, shapingId, shapingOptions, weaponsFor, type Ammo, type Perk as ProfPerk, type Weapon } from '../data/proficiency';
 import { choosePerks, loadoutCharacter, loadoutOf, loadoutParts, ownedOptions, type Loadout } from './proficiency';
 import { encodePlannerCode, gridForSliceId, plannerVesselIssues, type PlannerVessel } from '../data/wheel/plannerCode';
-import type { Monster, WheelVariant } from '../types';
+import type { Monster } from '../types';
 import { resolveCharacterStats } from '../data/character';
 import { GEAR_SLOTS, getItem } from '../data/equipment';
 import { gearEffects, type WornGear } from './gear';
@@ -71,7 +71,6 @@ import {
   recommendations,
   withRoom,
   round1,
-  SLOTS_BY_QUALITY,
   upgrades,
   modSwaps,
   vesselAssignments,
@@ -149,7 +148,6 @@ import {
   RM_SLICE_POINTS,
   stageFor,
   vesselKeyOf,
-  vesselSliceFlat,
   vesselSpots,
 } from './wheel/build';
 import type { WheelSupremeMod } from '../data/wheel';
@@ -255,7 +253,7 @@ const revPts = (s: Search, st: State, d: number, vessels: number) => st.slicesRe
 function rankOf(s: Search, st: State, i: number, pts: number, delta: number): number {
   const sl = s.wheel.slices[i];
   const fills = st.alloc[i] + pts >= sl.capacity;
-  const vessels = fills && sl.kind === 'vessel' ? nextVesselKey(s.wheel, st.vessels, sl.domainIdx) : st.vessels;
+  const vessels = fills && sl.kind === 'vessel' ? nextVesselKey(s.wheel, st.vessels) : st.vessels;
   const remaining = s.budget - st.used - pts;
   let shaping = 0;
   for (let d = 0; d < 4; d++) {
@@ -288,7 +286,7 @@ function convGain(s: Search, st: State, i: number): number {
     case 'augment':
       return sl.twin >= 0 && isFull(s.wheel, st.alloc, sl.twin) ? s.t.aug2[i] : s.t.aug1[i];
     case 'vessel':
-      return s.t.vessel[nextVesselKey(s.wheel, st.vessels, sl.domainIdx)] - s.t.vessel[st.vessels];
+      return s.t.vessel[nextVesselKey(s.wheel, st.vessels)] - s.t.vessel[st.vessels];
     case 'rm':
       return 0;
     default:
@@ -300,7 +298,7 @@ function convGain(s: Search, st: State, i: number): number {
 function gainOf(s: Search, st: State, i: number, pts: number): number {
   const sl = s.wheel.slices[i];
   const fills = st.alloc[i] + pts >= sl.capacity;
-  const nextVessels = fills && sl.kind === 'vessel' ? nextVesselKey(s.wheel, st.vessels, sl.domainIdx) : st.vessels;
+  const nextVessels = fills && sl.kind === 'vessel' ? nextVesselKey(s.wheel, st.vessels) : st.vessels;
   let rev = 0;
   for (let d = 0; d < 4; d++) {
     if (d !== sl.domainIdx && nextVessels === st.vessels) continue;
@@ -329,7 +327,7 @@ function extend(s: Search, st: State, i: number, pts: number, delta = gainOf(s, 
     domainPts,
     rmFull,
     slicesRev,
-    vessels: fills && sl.kind === 'vessel' ? nextVesselKey(s.wheel, st.vessels, sl.domainIdx) : st.vessels,
+    vessels: fills && sl.kind === 'vessel' ? nextVesselKey(s.wheel, st.vessels) : st.vessels,
     score: 0,
     path: st.path.includes(i) ? st.path : [...st.path, i],
     key: fills ? st.key + 2 ** i : st.key,
@@ -426,7 +424,7 @@ function makeSearch(wheel: EngineWheel, t: Tables, budget: number, gemRm: number
       sl.kind === 'augment'
         ? (t.aug1[i] + t.aug2[i]) / 2
         : sl.kind === 'vessel'
-          ? t.vessel[nextVesselKey(wheel, 0, sl.domainIdx)] - t.vessel[0]
+          ? t.vessel[nextVesselKey(wheel, 0)] - t.vessel[0]
           : sl.kind === 'rm'
             ? 0
             : t.conv[i];
@@ -516,7 +514,6 @@ function factsFor(revPoints: number[], wheelEffects: Map<string, SpellEffect[]>,
  */
 export function vesselTable(env: GemEnv, gems: OwnedGem[]): Parts[] {
   const w = env.wheel;
-  const res = w.gemSystem === 'resonance';
   // A gem's value depends only on the vessel quality: 3 evaluations per gem for all states.
   const memo = new Map<string, Parts>();
   const partsOf = (k: number, q: OwnedGem['quality']) => {
@@ -527,10 +524,10 @@ export function vesselTable(env: GemEnv, gems: OwnedGem[]): Parts[] {
   };
   return Array.from({ length: w.vesselStates }, (_, key) => {
     const spots = vesselSpots(w, key);
-    let total = res ? ZERO : flatParts(env.v, key * vesselSliceFlat(w));
+    let total = flatParts(env.v, key);
     if (!gems.length) return total;
     // +ε as in placeGems: an owned gem worth 0 still beats an empty vessel.
-    const cols = assign(spots.map((vs) => gems.map((g, k) => (vs.unlocked && fits(g.quality, vs.quality, res) ? env.blend(partsOf(k, vs.quality)) + 1e-6 : 0))));
+    const cols = assign(spots.map((vs) => gems.map((g, k) => (vs.unlocked && fits(g.quality, vs.quality) ? env.blend(partsOf(k, vs.quality)) + 1e-6 : 0))));
     cols.forEach((k, i) => {
       if (k >= 0) total = add(total, partsOf(k, spots[i].quality));
     });
@@ -657,7 +654,7 @@ function statLines(wheel: EngineWheel, alloc: Int32Array, stages: number[], env:
     } else if (sl.kind === 'augment') augments.set(c.name, (augments.get(c.name) ?? 0) + 1);
     else if (sl.kind === 'unique') uniques.push(c.name);
   }
-  const flat = wheelFlat(wheel, stages, alloc, vessels);
+  const flat = wheelFlat(wheel, stages, alloc);
   const lines: StatLine[] = [];
   const gemLines = gemStatLines(env, vessels);
   // D113: the character's mitigation as in the Cyclopedia (wheel and gem Mitigation Multiplier applied, truncated).
@@ -690,9 +687,6 @@ function statLines(wheel: EngineWheel, alloc: Int32Array, stages: number[], env:
 
 const CATEGORY_ORDER: Record<StatLine['category'], number> = { offense: 0, defense: 1, utility: 2 };
 
-/** Flat damage & healing from vessels: filled Gem Vessel slices (global) or matching gems (live, D88). */
-const vesselFlat = (wheel: EngineWheel, vesselSlices: number, vessels: readonly VesselAssignment[]) =>
-  vesselSlices * vesselSliceFlat(wheel) + vessels.reduce((s, x) => s + (x.matchBonus ?? 0), 0);
 const POOLED = new Set(['Hit Points', 'Mana', 'Capacity']);
 
 /** Owned gem mods active in their vessels; Hit Points / Mana / Capacity are returned as sums (`pooled`). */
@@ -704,7 +698,7 @@ function gemStatLines(env: GemEnv, vessels: OptimizerResult['vessels']): { lines
   const supreme = new Map<number, { m: WheelSupremeMod; value: number }>();
   for (const vs of vessels) {
     if (vs.source !== 'owned' || !vs.gem) continue;
-    for (const slot of activeSlots(vs.gem.quality, vs.quality, env.wheel.gemSystem === 'resonance')) {
+    for (const slot of activeSlots(vs.gem.quality, vs.quality)) {
       const ref = vs.gem[slot];
       if (!ref) continue;
       if (slot === 'supreme') {
@@ -828,7 +822,7 @@ function gemRotationEffects(wheel: EngineWheel, vessels: readonly VesselAssignme
   const spells = new Map<string, SpellEffect[]>();
   let critExtra = 0;
   for (const vs of vessels) {
-    if (vs.source !== 'owned' || !vs.gem?.supreme || !activeSlots(vs.gem.quality, vs.quality, wheel.gemSystem === 'resonance').includes('supreme')) continue;
+    if (vs.source !== 'owned' || !vs.gem?.supreme || !activeSlots(vs.gem.quality, vs.quality).includes('supreme')) continue;
     const { modId, grade } = vs.gem.supreme;
     const m = wheel.supremeMods.find((x) => x.id === modId);
     if (!m) continue;
@@ -839,8 +833,9 @@ function gemRotationEffects(wheel: EngineWheel, vessels: readonly VesselAssignme
 }
 
 /** Flat damage & healing of a built wheel: revelation stages plus vessels. */
-const wheelFlat = (wheel: EngineWheel, stages: readonly number[], alloc: ArrayLike<number>, vessels: readonly VesselAssignment[]) =>
-  stages.reduce((a, st) => a + REVELATION_FLAT_BONUS[st], 0) + vesselFlat(wheel, wheel.vesselTiles.filter((i) => isFull(wheel, alloc, i)).length, vessels);
+/** Revelation stages plus +1 per filled Gem Vessel slice. */
+const wheelFlat = (wheel: EngineWheel, stages: readonly number[], alloc: ArrayLike<number>) =>
+  stages.reduce((a, st) => a + REVELATION_FLAT_BONUS[st], 0) + wheel.vesselTiles.filter((i) => isFull(wheel, alloc, i)).length;
 
 /**
  * Rotation bonuses of a built wheel (revelation stages, full augments, flat damage, D125: gem supreme mods). D126: the
@@ -850,7 +845,7 @@ function wheelRotation(p: Prepared, stages: number[], alloc: ArrayLike<number>, 
   const { v, wheel } = p;
   const augments = wheel.slices.filter((s) => s.kind === 'augment' && isFull(wheel, alloc, s.idx)).map((s) => s.tile);
   const gems = gemRotationEffects(wheel, vessels);
-  return { stages, mods: augmentMods(v, augments, gems.spells), flat: wheelFlat(wheel, stages, alloc, vessels), ...(gems.critExtra ? { critExtra: gems.critExtra } : {}) };
+  return { stages, mods: augmentMods(v, augments, gems.spells), flat: wheelFlat(wheel, stages, alloc), ...(gems.critExtra ? { critExtra: gems.critExtra } : {}) };
 }
 
 function rotationUsage(p: Prepared, wr: ReturnType<typeof wheelRotation>, model: SpellModel): RotationUsage {
@@ -1027,10 +1022,7 @@ function rationale(p: Prepared, best: State, stages: number[], revPoints: number
     .map((x) => `${x.name} stage ${x.st} (${x.pts} pts)`);
   if (revs.length) out.push(text('rationale.revelations', { list: revs.join(', ') }));
   else if (best.used < 250) out.push(text('rationale.noRevelation'));
-  if (vesselSlices > 0 && wheel.gemSystem === 'resonance') {
-    const list = vessels.filter((x) => x.resonance).map((x) => `${wheel.revelations.find((r) => r.perk.domain === x.domain)?.data.name ?? x.domain} ${ROMAN_STAGE[x.resonance ?? 0]}`);
-    out.push(text('rationale.resonance', { filled: vesselSlices, list: list.join(', ') }));
-  } else if (vesselSlices > 0)
+  if (vesselSlices > 0)
     out.push(text('rationale.vessels', { filled: vesselSlices, unlocked: vessels.filter((x) => x.unlocked).length, total: vessels.length }));
 
   const total = wheel.definition.totalCapacity;
@@ -1576,8 +1568,8 @@ function vesselFills(wheel: EngineWheel, d: number): { alloc: Int32Array; cost: 
 }
 
 /** D35: reach of every revelation stage for the input's budget and owned gems. */
-export function revelationOptions(input: Pick<OptimizerInput, 'vocation' | 'points' | 'gems' | 'character' | 'wheelVariant'>): RevelationOption[] {
-  const wheel = getEngineWheel(input.vocation, input.wheelVariant);
+export function revelationOptions(input: Pick<OptimizerInput, 'vocation' | 'points' | 'gems' | 'character'>): RevelationOption[] {
+  const wheel = getEngineWheel(input.vocation);
   const budget = Math.min(wheel.definition.totalCapacity, pointsOf(input as OptimizerInput));
   const owned = input.gems ?? [];
   return wheel.revelations.map((r) => {
@@ -1690,7 +1682,7 @@ interface PlanSpec {
 }
 
 function prepare(input: OptimizerInput, priority = input.priority, base?: Prepared, spec?: PlanSpec): Prepared {
-  const wheel = getEngineWheel(input.vocation, input.wheelVariant);
+  const wheel = getEngineWheel(input.vocation);
   const v = base?.v ?? spec?.v ?? valuationFor(input, spec?.preset ?? null, spec?.reference, spec?.stances, spec?.weapon && choiceLoadout(spec.weapon), spec?.preCd);
   const budget = Math.min(wheel.definition.totalCapacity, pointsOf(input));
   const gems = input.gems ?? [];
@@ -1830,7 +1822,7 @@ function otherOff(p: Prepared, alloc: ArrayLike<number>, env: GemEnv, vessels: r
   }
   wheel.revelations.forEach((r, d) => (off += revelationOtherOff(v, r, env.facts.stages[d])));
   for (const vs of vessels) {
-    if (vs.source !== 'owned' || !vs.gem?.supreme || !activeSlots(vs.gem.quality, vs.quality, wheel.gemSystem === 'resonance').includes('supreme')) continue;
+    if (vs.source !== 'owned' || !vs.gem?.supreme || !activeSlots(vs.gem.quality, vs.quality).includes('supreme')) continue;
     const m = wheel.supremeMods.find((x) => x.id === vs.gem!.supreme!.modId);
     if (m) off += supremeOtherOff(v, wheel.revelations, env.facts, m, vs.gem.supreme.grade);
   }
@@ -1888,9 +1880,8 @@ function assemble(p: Prepared, best: State): BuildResult {
     upgradeRecommendations: vessels.every((vs) => !vs.unlocked || vs.gem) ? upgrades(env, vessels) : [],
     modSwaps: modSwaps(env, vessels),
     spells: spellUsages({ ...v, model: tableModel }, wr, wheel),
-    plannerCode: plannerCodeFor(input.vocation, allocation, vessels, wheel.variant),
+    plannerCode: plannerCodeFor(input.vocation, allocation, vessels),
     rotation: rotationUsage(p, wr, tableModel),
-    ...(wheel.variant !== 'current' ? { wheelVariant: wheel.variant } : {}),
     stances: v.model.stances ?? [],
   };
 }
@@ -1898,14 +1889,11 @@ function assemble(p: Prepared, best: State): BuildResult {
 // ---------------------------------------------------------------------------
 // Planner export
 
-/**
- * Gem as the planner stores it: exactly the slots of the vessel quality (else the planner drops it); live (D88): the
- * gem's own slots, whatever the resonance.
- */
+/** Gem as the planner stores it: exactly the slots of the vessel quality (else the planner drops it). */
 function plannerVessel(v: VesselAssignment): PlannerVessel | null {
   const g = v.gem;
   if (!v.unlocked || !g) return null;
-  const slots = v.resonance !== undefined ? SLOTS_BY_QUALITY[g.quality] : activeSlots(v.quality, v.quality);
+  const slots = activeSlots(v.quality, v.quality);
   if (slots.some((s) => !g[s])) return null;
   const pv: PlannerVessel = { vesselId: v.vesselId };
   for (const s of slots) pv[s] = g[s]!.modId;
@@ -1916,12 +1904,11 @@ export function plannerCodeFor(
   vocation: OptimizerInput['vocation'],
   allocation: Record<string, number>,
   vessels: VesselAssignment[],
-  variant: WheelVariant = 'current',
 ): string {
   const points: Record<number, number> = {};
   for (const [id, pts] of Object.entries(allocation)) points[gridForSliceId(id, vocation)] = pts;
-  const pv = vessels.map(plannerVessel).filter((x): x is PlannerVessel => !!x && plannerVesselIssues(vocation, [x], variant).length === 0);
-  return encodePlannerCode({ vocation, points, vessels: pv, variant });
+  const pv = vessels.map(plannerVessel).filter((x): x is PlannerVessel => !!x && plannerVesselIssues(vocation, [x]).length === 0);
+  return encodePlannerCode({ vocation, points, vessels: pv });
 }
 
 // ---------------------------------------------------------------------------
@@ -2181,7 +2168,7 @@ export function planSpecs(input: OptimizerInput): PlanSpec[] {
   const base = mi.model;
   // Same reference in manual and auto mode, so offense values stay comparable.
   const reference = Math.max(1, ...autoPlans.filter((x) => !x?.requires?.revelation).map((x) => planTotal(base, x)));
-  const wheel = getEngineWheel(input.vocation, input.wheelVariant);
+  const wheel = getEngineWheel(input.vocation);
   const budget = Math.min(wheel.definition.totalCapacity, pointsOf(input));
   const blend = blendWith(weightsFor(input.priority, leechEhp(base, threatOf(spotMonster(mi.monsters)))));
   const owned = ownedChoices(input);
@@ -2397,14 +2384,10 @@ function compareWheel(p: Prepared, best: BuildResult, own: Readonly<Record<strin
   wheel.revelations.forEach((r, d) => {
     if (stB[d] !== stO[d]) items.push(item('revelation', r.data.name, r.data.name, stO[d], stB[d], sub(parts.revP[d][stB[d]], parts.revP[d][stO[d]])));
   });
-  const live = wheel.gemSystem === 'resonance';
-  const vesselCount = (st: State) => {
-    const spots = vesselSpots(wheel, st.vessels);
-    return live ? spots.reduce((a, s) => a + (s.resonance ?? 0), 0) : spots.filter((s) => s.unlocked).length;
-  };
+  const vesselCount = (st: State) => vesselSpots(wheel, st.vessels).filter((s) => s.unlocked).length;
   if (b.vessels !== o.vessels) {
     const d = sub(parts.vesselP[b.vessels] ?? ZERO, parts.vesselP[o.vessels] ?? ZERO);
-    items.push(item('vessels', '', live ? 'Vessel Resonance' : 'Gem Vessels', vesselCount(o), vesselCount(b), d));
+    items.push(item('vessels', '', 'Gem Vessels', vesselCount(o), vesselCount(b), d));
   }
   items.sort((x, y) => Math.abs(y.score) - Math.abs(x.score));
 

@@ -12,7 +12,6 @@ import type { Monster, OptimizerResult, Vocation } from '../types';
 import type { HuntingSpot } from '../data/spots';
 import { getWheelData, getWheelSpellNames } from '../data/wheel';
 import { getCustomRotationSpells } from '../data/damage/rotations';
-export { wheelVariants } from '../data/wheel';
 import { stanceCombos } from '../data/damage/stances';
 import { STANCE_SEP } from './spellPrefs';
 

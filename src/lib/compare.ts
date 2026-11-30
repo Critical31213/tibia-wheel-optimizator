@@ -1,10 +1,9 @@
 /** D89: the player's own wheel from a planner code or link. Pure. */
-import type { Vocation, WheelVariant } from '../types';
+import type { Vocation } from '../types';
 import { decodePlannerCode, sliceIdForGrid } from '../data/wheel/plannerCode';
 
 export interface OwnWheel {
   vocation: Vocation;
-  variant: WheelVariant;
   /** Points per slice id. */
   points: Record<string, number>;
 }
@@ -26,7 +25,7 @@ export function parseOwnWheel(text: string): OwnWheel | null {
     const d = decodePlannerCode(code);
     const points: Record<string, number> = {};
     for (const [grid, pts] of Object.entries(d.points)) if (pts > 0) points[sliceIdForGrid(Number(grid), d.vocation)] = pts;
-    return { vocation: d.vocation, variant: d.variant ?? 'current', points };
+    return { vocation: d.vocation, points };
   } catch {
     return null;
   }

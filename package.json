@@ -13,7 +13,6 @@
     "test": "vitest run",
     "scrape:monsters": "tsx scripts/scrape-monsters.ts",
     "extract:wheel": "node scripts/extract-wheel.mjs",
-    "extract:wheel-live": "node scripts/extract-wheel.mjs --live",
     "datamine:damage": "node scripts/datamine-damage.mjs",
     "import:proficiency": "node scripts/import-proficiency.mjs",
     "import:equipment": "node scripts/import-equipment.mjs",

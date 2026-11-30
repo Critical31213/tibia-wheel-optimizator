@@ -27,7 +27,7 @@ screens it is two columns (controls left, results right).
 | `src/components/Gain.tsx` | D55: a gain shown as `±x% dmg` (offense colour) and `±y% EHP` (defense colour), negatives red, parts below 0.05 hidden; the blended optimizer score only in the tooltip (shown as `pts` when neither part is visible, e.g. utility). Used for gem recommendations, upgrades (and to IV), weapon ranking, reshapes and suggestions. |
 | `src/components/NotesPanel.tsx` | D54: collapsed "For the curious" section at the end of the page with the descriptive hints (extra points, skills, knight skill, fight mode, monster weight, weapon grid, proficiency assumptions, units, storage); icons credit moved to the footer. |
 | `src/components/PrioritySlider.tsx` | D91: five fixed steps (`PRIORITY_STEPS` 0/25/50/75/100 = DPS–survivability 100–0 … 0–100) on a range slider with `step` 25 and tick marks (no own panel since D54, rendered inside `FightContextPanel`). |
-| `src/components/WheelChart.tsx` | D106: the wheel drawn like the official planner (test server) on a canvas: its backdrop, vocation front, corner art and perk icon sheets (`public/wheel/`, © CipSoft GmbH) with the planner's ring geometry, domain colours (unlocked / filled, additive) and icon placement; tooltips for slices and revelation corners (stage, points, next stage); revelation legend below. |
+| `src/components/WheelChart.tsx` | D106: the wheel drawn like the official planner on a canvas: its backdrop, vocation front, corner art and perk icon sheets (`public/wheel/`, © CipSoft GmbH) with the planner's ring geometry, domain colours (unlocked / filled, additive) and icon placement; tooltips for slices and revelation corners (stage, points, next stage); revelation legend below. |
 | `src/components/VesselGems.tsx` | D106: the build's vessels under the wheel as planner sockets (gem sprite = vocation × quality, empty socket by vessel quality); gem name, mods and idle mods on hover / focus. |
 | `src/components/ResultsPanel.tsx` | D58: what the wheel adds (`wheelEffect`: % damage, % EHP vs an empty wheel; D130: the damage % is the rotation table's gain, `other` below as "outside the rotation table") instead of the 0–100 bars (share of the theoretical full-wheel maximum, misleading), convictions grouped (`groupConvictions`: "3 × Gem Vessel", augment tier I hidden when tier II is taken), stats; revelations moved into the `WheelChart` legend (all four domains, stage dots, points, next stage). D57: the fill order list was removed. D116: the rotation panel's forcing column also forces the number of gem vessels (auto / 1…vessels of the wheel; a note when the points do not reach it; prefs key `minVessels`, URL `mv`). D115: the "Why this build" panel was removed (the engine still returns `rationale`). |
 | `src/components/SegmentedControl.tsx` | Generic compact `radiogroup` (roving tabindex, arrows/Home/End, `disabled`). |
@@ -123,7 +123,7 @@ Components never import `src/engine` / `src/data` directly — only `src/lib/api
 | `wheel-optimizer:owner:v1` | localStorage | D102: random id of this browser, written to the URL as `o` |
 | `wheel-optimizer:inputs:v2:<vocation>` | localStorage | D101: the rest of `InputState` for that vocation (legacy `monsterId` migrated) |
 | `wheel-optimizer:inputs:v1` | localStorage | up to D100: the whole `InputState`, shared; copied to every vocation that has no own inputs yet, then removed |
-| `?v= &p= &lv= &sc= &sk= &sh= &ml= &ms= &m= &prio= &f= &w=` | URL query | same inputs (`w=live` = live wheel, omitted for the default; `lv` level, `sc` scrolls, `sk` main skill, `sh` shielding, `ml` magic level, `ms` knight's melee skill sword/axe/club; `m` = `id[*weight]` joined by `_`, weight 1 omitted; `f` = hunt/boss; legacy `h` ignored); empty optional keys omitted |
+| `?v= &p= &lv= &sc= &sk= &sh= &ml= &ms= &m= &prio= &f=` | URL query | same inputs (a removed `w=` wheel variant key is dropped, D143; `lv` level, `sc` scrolls, `sk` main skill, `sh` shielding, `ml` magic level, `ms` knight's melee skill sword/axe/club; `m` = `id[*weight]` joined by `_`, weight 1 omitted; `f` = hunt/boss; legacy `h` ignored); empty optional keys omitted |
 | `wheel-optimizer:spells:v1:<vocation>` | localStorage | `{ rotationId, forcedSpells }` JSON, validated against the vocation's presets / forceable spells (max 8) |
 | `?r= &fs=` | URL query | rotation preset id (absent = auto), forced spells joined by `,`; a link with `v` but no `r`/`fs` = auto / none |
 | `wheel-optimizer:gems:v1:<vocation>` | localStorage | `OwnedGem[]` JSON, validated by `sanitizeGems` |
@@ -143,25 +143,19 @@ Gems and weapons are deliberately **not** in the URL (too long); a shared link c
   several → weighted-average element chips (`combinedModifiers`) and damage types ordered by weight. Hunt mode shows
   "Single-target spells are ignored in hunt mode" (D16).
 - **Alternatives**: not shown (D36); the app asks the engine for none.
-- **Wheel variant (D88)**: a `SegmentedControl` in the wheel panel header switches `InputState.wheel` between
-  "Announced changes" (default) and "Live (tibia.com)"; the request sends `wheelVariant`, the shown wheel, mods
-  and revelation reach follow the result's variant. Live vessels show their domain and Vessel Resonance (0–III)
-  and the quality-match bonus.
 - **Charms (D93)**: a charm button in the paper doll (bottom-left cell, own SVG icon) opens a modal (`CharmsEditor`) with the 12 offensive charms and a stage switch (— / I / II / III) each, the assignment of the shown build (creature → charm, gain %) and the area-ammunition note. Stored in the gear prefs (`charms`), sent as `input.charms`. The rotation damage table has no Charms row (D124): only the crit charms show, inside the spell and auto-attack hits.
 - **Auto-attack share (D122, D123)**: a number field in the Auto-attack row of the rotation damage table ("% of turns"; the section opens and its title shows the value when set): empty = the vocation default (placeholder), ↺ restores it. Stored with the spell prefs, URL key `aa`.
 - **Average targets (D107, D121)**: in hunts the Targets column of the rotation damage table ("Rotation damage in 30 s") is a number field for each `getTargetSpells` spell (area / chain / beam damage) in the rotation; the section opens and its title counts the custom values when any is set; the placeholder is the community average, ↺ restores one spell, a button restores all. Clearing the hunting spot restores the defaults (`App`). Stored with the spell prefs, URL key `tg`.
 - **Excluded spells (D92)**: in the rotation panel, a select of `getExcludableSpells` (wheel + rotation spells) with removable chips; excluding a spell drops it from the forced list and the custom rotation. Stored with the spell prefs, URL key `xs`.
-- **Release switch (D90)**: with `WHEEL_UPDATE_RELEASED` the toggle is hidden (`wheelVariants()` has one entry), a
-  stored or linked `w=live` becomes `current`, and an old-wheel code in the compare panel shows
-  `compare.retiredVariant`.
+- **Wheel update (D143)**: one wheel only; the old wheel's variant switch is gone. A code of the old wheel in the
+  compare panel shows `compare.retiredVariant`.
 - **Smaller pull (D135)**: in hunts, after a result `App` runs a second optimizer request (own worker) with the targets of every area spell × 0.6 (`smallPullTargets`, own values else the community averages; `src/lib/smallPull.ts`) and `compareWith` = the shown allocation. When the main build is worse in that pull (verdict close / worse, ≥ 1 % damage) a note above the wheel names the other build's revelations and the gain; "Preview" draws it in `WheelChart` and shows its planner code, "Back to the main build" returns.
 - **No equipment (D135)**: without equipment the summary shows a note that default imbuements and no item bonuses are assumed (monk: also no mantra for Ascetic), with a link to the equipment panel.
 - **Compare with your wheel (D89)**: `ComparePanel` takes a planner code or link (`parseOwnWheel` in
-  `src/lib/compare.ts`); a code of the selected vocation and wheel variant is sent as `compareWith` (another
-  variant offers a switch). It shows the verdict, the optimal-vs-own gain, the differences where each wheel is
+  `src/lib/compare.ts`); a code of the selected vocation is sent as `compareWith`. It shows the verdict, the optimal-vs-own gain, the differences where each wheel is
   better (`Gain` per slice / revelation / vessels) and the reasons; "Show my wheel on the chart" draws the own
   allocation in `WheelChart`.
-- **Export**: `plannerUrl(code)` = `https://www.test.tibia.com/community/?subtopic=wheelofdestinyplanner&code=<encoded>` (version 0 live codes: the www.tibia.com planner);
+- **Export**: `plannerUrl(code)` = `https://www.tibia.com/community/?subtopic=wheelofdestinyplanner&code=<encoded>`;
   copy result announced in a `role="status"` line; empty state when `plannerCode` is undefined.
 
 ## Gem editor
