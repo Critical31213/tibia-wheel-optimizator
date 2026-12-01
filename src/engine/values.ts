@@ -118,6 +118,8 @@ export interface ValuationContext {
   skillOff: number;
   /** D130: the model with main skill / magic level + n (skill boost convictions), for the rotation table. */
   boosted?: (n: number) => SpellModel;
+  /** D149: `boosted` with the exactly modelled unique convictions (Ballistic Mastery, Positional Tactics) built in. */
+  uniqueModel?: (n: number, names: ReadonlySet<string>) => { model: SpellModel; critExtra: number };
   /** D24: % EHP (× threat) of the active stances beyond shielding (damage taken, dodge, healing). */
   stanceDef?: number;
   /** D45: sustain of the weapon loadout not in the spell model (leech, healing). */

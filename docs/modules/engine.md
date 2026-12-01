@@ -139,7 +139,7 @@ One uniform `threat = clamp(maxDamage / 1000, 0.6, 1.6)` scales all defense; the
 
 The rationale reports the ratio (`rationale.hpOverMitigation` / `rationale.mitigationOverHp`).
 
-**Paladin uniques.** Ballistic Mastery: hunt (bow) +4 % pierce via `pierceDamageMod` against the spot's resistances; boss (crossbow) +10 % crit extra damage. Positional Tactics: 70 % of the time +3 distance, otherwise +3 holy and healing magic level. Both are exact rotation deltas.
+**Paladin uniques.** Ballistic Mastery: hunt (bow) +4 % pierce via `pierceDamageMod` against the spot's resistances; boss (crossbow) +10 % crit extra damage. Positional Tactics: 70 % of the time +3 distance, otherwise +3 holy and healing magic level. Both are exact rotation deltas. D149: when built, both are also part of the shown rotation model (`v.uniqueModel`, `paladinUniqueModel`): Positional Tactics as its average (+2.1 distance, +0.9 magic level on holy spells), Ballistic Mastery's bow pierce on the physical and holy spell element multipliers and the auto-attack (stacked on the stances' pierce), or +10 % critical extra damage in the rotation input (boss).
 
 **Avatar.** Worth 0 in hunt mode. In boss mode its uptime-scaled damage boost and damage reduction are valued, including its supreme mods and momentum.
 
@@ -304,7 +304,9 @@ D58: `BuildResult.wheelEffect` = what the wheel and its gems add over an empty w
 of the full-wheel maximum) stay for alternatives only. D130: `dmg` is the exact gain of the rotation damage table: the built
 rotation (`wheelRotation`, on `v.boosted(skill)` = the model with the skill boost slices' main skill / magic level) over the
 same model without wheel bonuses, charm procs left out (`hitTotal`); the table and the spell list use the same boosted model.
-`other` = offense the build value counts outside that table (`otherOff`: mana leech and unique convictions, augments of
+D149: with a built Ballistic Mastery / Positional Tactics that model is `v.uniqueModel`, so their damage is in the hits
+and the 30 s window, and their value leaves `other`.
+`other` = offense the build value counts outside that table (`otherOff`: mana leech and the other unique convictions, augments of
 non-rotation spells, passive revelations / avatars, gem momentum and mana leech), shown as a separate line. `ehp` stays
 `effectOf(v, rawTotals(..., withBase = false))`. The search itself still ranks with the additive part tables.
 

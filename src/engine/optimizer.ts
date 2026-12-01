@@ -1289,6 +1289,45 @@ function paladinUniques(
   return { 'Positional Tactics': positional, 'Ballistic Mastery': { off: ballistic, def: 0, util: 0 } };
 }
 
+/** D149: unique convictions built into the shown rotation model (the rest stays in `GainEffect.other`). */
+const MODELLED_UNIQUES = new Set(['Positional Tactics', 'Ballistic Mastery']);
+
+/** Spot multiplier of an element with `pct` % pierce. */
+const piercedSpot = (model: SpellModel, e: Element, pct: number) =>
+  model.monsters.length ? model.monsters.reduce((a, m) => a + m.weight * pierceDamageMod(elementMultiplier(m.monster, e), pct), 0) : pierceDamageMod(1, pct);
+
+/**
+ * D149: a paladin's model with main skill + n and the given unique convictions: Positional Tactics as its average
+ * (+3 distance 70 % of the time, +3 magic level for holy spells otherwise), Ballistic Mastery's bow pierce on
+ * physical and holy damage (on top of the stances' pierce) or its crossbow critical extra damage (boss).
+ */
+function paladinUniqueModel(build: (c: Required<CharacterStats>) => SpellModel, character: Required<CharacterStats>, context: FightContext) {
+  return (n: number, names: ReadonlySet<string>) => {
+    const pt = names.has('Positional Tactics') ? POSITIONAL_TACTICS : null;
+    const skill = { ...character, mainSkill: character.mainSkill + n + (pt ? pt.skillUptime * pt.skillBonus : 0) };
+    let model = build(skill);
+    if (pt) {
+      const ml = build({ ...skill, magicLevel: skill.magicLevel + (1 - pt.skillUptime) * pt.magicLevelBonus });
+      model = { ...model, spells: new Map([...model.spells].map(([k, s]) => [k, s.element === 'holy' ? (ml.spells.get(k) ?? s) : s])) };
+    }
+    let critExtra = 0;
+    if (names.has('Ballistic Mastery')) {
+      if (context.mode === 'boss') critExtra = BALLISTIC_MASTERY.crossbow.critExtraDamagePct;
+      else {
+        const m = model;
+        const own = m.pierce ?? 0;
+        const gain = (e: Element) => ((BALLISTIC_MASTERY.bow.elements as readonly Element[]).includes(e) ? piercedSpot(m, e, own + BALLISTIC_MASTERY.bow.piercePct) / Math.max(1e-9, piercedSpot(m, e, own)) : 1);
+        model = {
+          ...m,
+          spells: new Map([...m.spells].map(([k, s]) => [k, s.kind === 'damage' && s.element ? { ...s, elem: s.elem * gain(s.element) } : s])),
+          base: m.base * gain('physical'),
+        };
+      }
+    }
+    return { model, critExtra };
+  };
+}
+
 /**
  * Valuation context for an input and rotation preset (default: `input.rotationId`, else greedy).
  * `reference` = common T0 so values of different presets are comparable (default: the preset's own T0).
@@ -1339,6 +1378,13 @@ export function valuationFor(
     ...(preCd ? { preCd } : {}),
     unique: input.vocation === 'paladin' ? paladinUniques(mi, model, preset, threat, build) : {},
   };
+  if (input.vocation === 'paladin') {
+    const um = paladinUniqueModel(build, character, context);
+    v.uniqueModel = (n, names) => {
+      const r = um(n, names);
+      return { ...r, model: withPlan(r.model, preset, reference) };
+    };
+  }
   if (loadout) v.weapon = loadoutParts(v, loadout);
   return v;
 }
@@ -1836,14 +1882,18 @@ function assemble(p: Prepared, best: State): BuildResult {
   const { input, wheel, v } = p;
   const vesselSlices = wheel.vesselTiles.filter((i) => isFull(wheel, best.alloc, i)).length;
   const { env, vessels, finalRev, stages } = placedBuild(p, best);
-  const wr = wheelRotation(p, stages, best.alloc, vessels);
+  const built = wheelRotation(p, stages, best.alloc, vessels);
   // D130: the table and the build's damage % use the same model (skill boost included) and rotation.
   const boost = skillBoost(wheel, best.alloc);
-  const tableModel = boost && v.boosted ? v.boosted(boost) : v.model;
+  // D149: with the modelled unique convictions (Ballistic Mastery's pierce, …) in the hits; their value leaves `other`.
+  const uniques = wheel.slices.filter((s) => s.kind === 'unique' && MODELLED_UNIQUES.has(s.tile.conviction.name) && isFull(wheel, best.alloc, s.idx));
+  const shown = uniques.length && v.uniqueModel ? v.uniqueModel(boost, new Set(uniques.map((s) => s.tile.conviction.name))) : null;
+  const tableModel = shown?.model ?? (boost && v.boosted ? v.boosted(boost) : v.model);
+  const wr = shown?.critExtra ? { ...built, critExtra: (built.critExtra ?? 0) + shown.critExtra } : built;
   const r2 = (x: number) => Math.round(x * 100) / 100 || 0;
   const plainTotal = hitTotal(rotation(v.model, NO_BONUS));
   const linear = effectOf(v, rawTotals(wheel, p.parts, best.alloc, stages, false));
-  const other = r2(otherOff(p, best.alloc, env, vessels));
+  const other = r2(otherOff(p, best.alloc, env, vessels) - (shown ? uniques.reduce((a, s) => a + p.parts.convP[s.idx].off, 0) : 0));
   const wheelEffect: GainEffect = {
     dmg: plainTotal > 0 ? r2(100 * (hitTotal(rotation(tableModel, wr)) / plainTotal - 1)) : linear.dmg,
     ehp: linear.ehp,
