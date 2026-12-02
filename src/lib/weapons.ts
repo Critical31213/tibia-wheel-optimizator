@@ -53,6 +53,14 @@ export function sanitizeWeapon(raw: unknown, vocation: Vocation): OwnedWeapon | 
 export const weaponMaxTier = (w: Weapon): number => maxTier(w.class);
 export const weaponImbueSlots = (w: Weapon): number => w.imbuementSlots ?? WEAPON_IMBUE_SLOTS;
 
+/** D150: a weapon's own tier and imbuements start from the default weapon setting (within its limits). */
+export function weaponGearSeed(w: Weapon, vocation: Vocation, def: { tier: number; imbues: readonly unknown[] } | null | undefined): NonNullable<OwnedWeapon['gear']> {
+  return {
+    tier: Math.min(def?.tier ?? 0, weaponMaxTier(w)),
+    imbues: sanitizeImbues(def?.imbues ?? [], 'weapon', vocation, weaponImbueSlots(w), undefined, weaponImbuements(w, vocation)),
+  };
+}
+
 export function parseWeaponPrefs(json: string | null, vocation: Vocation): WeaponPrefs {
   if (!json) return EMPTY_WEAPON_PREFS;
   try {

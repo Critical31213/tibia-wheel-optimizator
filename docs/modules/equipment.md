@@ -54,7 +54,9 @@ Weapon tier and imbuements per weapon (D81): an owned weapon may carry its own `
 to `maxTier(class)`, imbuements up to its `imbuementSlots`, as allowed by `weaponImbuements`). `wearBest` keeps the worn items
 (`input.wornPieces`); `equipmentWith(input, loadout)` rebuilds the effects with that weapon's settings (cached per
 weapon and hands) for valuations and the loadout ranking. Weapons without settings, the typical weapon and unowned
-suggestions use `gear.weapon` ("default for weapons without their own settings"), else the assumption.
+suggestions use `gear.weapon` ("default for weapons without their own settings"), else the assumption. D150: the
+per-weapon editor starts from that default (`weaponGearSeed`: its tier and the imbuements the weapon can take), so
+changing only the tier keeps the imbuements. Owned weapons above the character level are skipped (`ownedChoices`).
 `result.gear.effects` follows the chosen weapon.
 
 ## Effects (`src/engine/gear.ts`)

@@ -2650,9 +2650,11 @@ const fitsPlan = (w: Weapon, preset: RotationPreset | null | undefined) => !(pre
 
 function ownedChoices(input: OptimizerInput, preset?: RotationPreset | null): Omit<WeaponChoice, 'choice'>[] {
   const out: Omit<WeaponChoice, 'choice'>[] = [];
+  // D150: like equipment (D74), weapons above the character level are skipped.
+  const level = levelFor(input);
   for (const owned of input.weapons ?? []) {
     const r = ownedOptions(owned);
-    if (r && r.weapon.vocations.includes(input.vocation) && skillFits(input, r.weapon) && fitsPlan(r.weapon, preset)) out.push({ owned, ...r });
+    if (r && r.weapon.vocations.includes(input.vocation) && (r.weapon.minLevel ?? 0) <= level && skillFits(input, r.weapon) && fitsPlan(r.weapon, preset)) out.push({ owned, ...r });
   }
   return out;
 }

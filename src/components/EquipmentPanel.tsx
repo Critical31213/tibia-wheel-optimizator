@@ -26,7 +26,7 @@ import {
   type ImbueSlot,
 } from '../data/equipment';
 import { addPiece, isGearSet, MAX_PIECES, removePiece, setConsumable, toggleFood, updatePiece, type GearPrefs, type ImbueChoice } from '../lib/gear';
-import { weaponImbueSlots, weaponMaxTier, type WeaponPrefs } from '../lib/weapons';
+import { weaponGearSeed, weaponImbueSlots, weaponMaxTier, type WeaponPrefs } from '../lib/weapons';
 import type { Weapon } from '../lib/api';
 import { cx } from '../lib/labels';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
@@ -195,9 +195,10 @@ function ImbueEditor({ slot, vocation, item, weapon, count, value, onChange }: {
 }
 
 /** D81: forge tier and imbuements of one owned weapon (its own limits); unset = the default below. */
-function WeaponGearEditor({ owned, weapon, vocation, onChange }: { owned: OwnedWeapon; weapon: Weapon; vocation: Vocation; onChange: (o: OwnedWeapon) => void }) {
+function WeaponGearEditor({ owned, weapon, vocation, def, onChange }: { owned: OwnedWeapon; weapon: Weapon; vocation: Vocation; def: GearPrefs['weapon']; onChange: (o: OwnedWeapon) => void }) {
   const t = useT();
-  const g = owned.gear ?? { tier: 0, imbues: [] };
+  // D150: the first change keeps the default's imbuements (and tier) instead of starting empty.
+  const g = owned.gear ?? weaponGearSeed(weapon, vocation, def);
   const set = (patch: Partial<typeof g>) => onChange({ ...owned, gear: { ...g, ...patch } });
   const max = weaponMaxTier(weapon);
   return (
@@ -237,7 +238,7 @@ function SlotEditor({ slot, vocation, gear, weaponName, wornIndex, onGear, melee
     return (
       <div className="flex flex-col gap-3">
         <p className="text-sm text-parchment-200">{weaponName ?? t('gear.weaponAuto')}</p>
-        <OwnedWeapons vocation={vocation} meleeSkill={meleeSkill} prefs={weapons} onChange={onWeapons} gearEditor={(o, wp, change) => <WeaponGearEditor owned={o} weapon={wp} vocation={vocation} onChange={change} />} />
+        <OwnedWeapons vocation={vocation} meleeSkill={meleeSkill} prefs={weapons} onChange={onWeapons} gearEditor={(o, wp, change) => <WeaponGearEditor owned={o} weapon={wp} vocation={vocation} def={gear.weapon} onChange={change} />} />
         <details className="rounded-lg border border-ink-600 p-2" open={weapons.weapons.length === 0}>
           <summary className="cursor-pointer text-xs text-parchment-300">{t('gear.weaponDefaultTitle')}</summary>
           <div className="mt-2 flex flex-col gap-2">

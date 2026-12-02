@@ -136,6 +136,12 @@ describe('weapon choice in the optimizer (D45)', () => {
     }
   });
 
+  it('skips owned weapons above the character level (D150)', () => {
+    const w = runOptimizer({ vocation: 'paladin', points: 834, character: { level: 884 }, priority: 0, context: { mode: 'hunt' }, monster: null, alternatives: 0, weapons: [{ weaponId: 'moonsilver-bow', level: 7 }, { weaponId: 'sanguine-bow', level: 7 }] }).weapon!;
+    expect(getWeapon('moonsilver-bow')!.minLevel).toBeGreaterThan(884);
+    expect(w.ranking.map((x) => x.weaponId)).toEqual(['sanguine-bow']);
+  });
+
   it('suggests the engine perks when manual picks are worse (D56)', () => {
     const auto = runOptimizer(input({ weapons: [{ weaponId: 'sanguine-cudgel', level: 7 }] })).weapon!;
     expect(auto.better).toBeUndefined();

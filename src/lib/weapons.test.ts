@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getWeapon, SHAPING_OPTIONS, WEAPONS } from '../data/proficiency';
 import { weaponImbuements } from '../data/equipment';
 import { translator } from '../i18n';
-import { ownWeapon, parseWeaponPrefs, perkLabel, serializeWeaponPrefs, setPerk, setShaped, shapingLabel, weaponImbueSlots } from './weapons';
+import { ownWeapon, parseWeaponPrefs, perkLabel, serializeWeaponPrefs, setPerk, setShaped, shapingLabel, weaponGearSeed, weaponImbueSlots } from './weapons';
 
 const epee = getWeapon('stellar-moonsilver-epee')!;
 
@@ -47,6 +47,10 @@ describe('weapon prefs (D47)', () => {
     for (const id of ['cobra-rod', 'lion-rod', 'soulhexer', 'sanguine-rod'])
       expect(weaponImbuements(getWeapon(id)!, 'druid').map((x) => x.id), id).toEqual(['strike', 'vampirism', 'void', 'epiphany']);
     expect(read('soulhexer', 'druid', { tier: 0, imbues: mage })?.imbues.map((x) => x.id)).toEqual(['vampirism', 'void']);
+    // D150: a weapon's own setting starts from the default (Soulhexer: 2 slots, Strike blocked by nothing).
+    const def = { tier: 9, imbues: [{ id: 'strike', level: 3 }, { id: 'vampirism', level: 3 }, { id: 'void', level: 3 }] };
+    expect(weaponGearSeed(getWeapon('soulhexer')!, 'druid', def)).toEqual({ tier: 9, imbues: def.imbues.slice(0, 2) });
+    expect(weaponGearSeed(getWeapon('soulhexer')!, 'druid', null)).toEqual({ tier: 0, imbues: [] });
     // D148: "-" on tibiopedia and throwing weapons = no imbuement slots.
     for (const id of ['wand-of-vortex', 'snakebite-rod', 'spear']) expect(weaponImbueSlots(getWeapon(id)!), id).toBe(0);
     expect(weaponImbueSlots(getWeapon('soulhexer')!)).toBe(2);
