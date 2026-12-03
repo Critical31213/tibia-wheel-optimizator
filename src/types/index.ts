@@ -600,7 +600,24 @@ export interface ForcedRevelation {
 }
 
 /** D35: whether a revelation stage is reachable: now, with a (new or upgraded) Revelation Mastery gem, or not at all. */
-export type RevelationReach = { status: 'ok' } | { status: 'gem' | 'upgrade'; grade: 1 | 2 | 3 | 4 } | { status: 'impossible' };
+export type RevelationReach =
+  | { status: 'ok' }
+  | ({ status: 'gem' | 'upgrade'; grade: 1 | 2 | 3 | 4 } & ReachPoints)
+  | ({ status: 'impossible' } & ReachPoints);
+
+/** D152: fewest wheel points that reach a stage with the owned gems, and with a grade IV Revelation Mastery gem (absent: never). */
+export interface ReachPoints {
+  points?: number;
+  gemPoints?: number;
+}
+
+/** D152: fewest wheel points for the forced requirements. */
+export interface RequirementPoints {
+  /** Forced spell → points to reach its augment (with the forced augments listed before it). */
+  spells: Record<string, number>;
+  /** Index k = points to unlock k gem vessels. */
+  vessels: number[];
+}
 
 export interface RevelationOption {
   name: string;

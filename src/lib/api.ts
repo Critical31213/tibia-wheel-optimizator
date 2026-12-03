@@ -18,7 +18,7 @@ import { STANCE_SEP } from './spellPrefs';
 /** One build (main or alternative) as shown by the wheel / summary / vessels. */
 export type BuildResult = Omit<OptimizerResult, 'alternatives'>;
 
-export { getWheel, MAX_EXTRA_POINTS, optimize, pointsForLevel, revelationOptions } from '../engine';
+export { getWheel, MAX_EXTRA_POINTS, optimize, pointsForLevel, requirementPoints, revelationOptions } from '../engine';
 import { huntTargetsDefault } from '../engine';
 
 /** D107: area / chain / beam damage spells of the vocation with their community average targets (hunt) and cap. */

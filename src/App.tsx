@@ -24,7 +24,7 @@ import { usePersistentInputs } from './hooks/usePersistentInputs';
 import { usePersistentSpellPrefs } from './hooks/usePersistentSpellPrefs';
 import { useT } from './i18n';
 import { CUSTOM_ROTATION_ID } from './types';
-import { getCustomRotationSpells, getExcludableSpells, getWeapon, getForceableSpells, getMonsterById, getRotationPresets, getStanceOptions, getTargetSpells, getWheel, revelationOptions, useMonsterData } from './lib/api';
+import { getCustomRotationSpells, getExcludableSpells, getWeapon, getForceableSpells, getMonsterById, getRotationPresets, getStanceOptions, getTargetSpells, getWheel, requirementPoints, revelationOptions, useMonsterData } from './lib/api';
 import { stanceNames } from './lib/spellPrefs';
 import type { BuildResult } from './lib/api';
 import { characterOf, contextOf } from './lib/inputState';
@@ -95,6 +95,7 @@ function Optimizer({ onReset }: { onReset: () => void }) {
     () => revelationOptions({ vocation: deferred.vocation, points, gems: deferredGems, character }),
     [deferred.vocation, points, deferredGems, character],
   );
+  const requirement = useMemo(() => requirementPoints({ vocation: deferred.vocation, forcedSpells, forcedStage2 }), [deferred.vocation, forcedSpells, forcedStage2]);
   const meleeSkill = deferred.vocation === 'knight' ? deferred.meleeSkill : null;
   const gearRequest = useMemo(() => gearInput(deferredGear), [deferredGear]);
   const request = useMemo(
@@ -229,6 +230,8 @@ function Optimizer({ onReset }: { onReset: () => void }) {
               revelations={revelationReach}
               maxVessels={wheel.vessels.length}
               autoAttackDefault={AUTO_ATTACK_UPTIME[inputs.vocation]}
+              points={points}
+              requirement={requirement}
               shownVessels={current ? shown?.vessels.filter((v) => v.unlocked).length : undefined}
               value={spellPrefs}
               onChange={updateSpellPrefs}

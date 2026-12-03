@@ -3,7 +3,7 @@ import { CUSTOM_ROTATION_ID, GREEDY_ROTATION_ID, type RotationPreset, type Rotat
 import { useT } from '../i18n';
 import { MAX_CUSTOM_RATIO, MAX_CUSTOM_SPELLS, MAX_FORCED_SPELLS, MAX_SPELL_TARGETS, stanceNames } from '../lib/spellPrefs';
 import { cx, formatNumber, ROMAN } from '../lib/labels';
-import type { RevelationOption, RevelationReach } from '../types';
+import type { RequirementPoints, RevelationOption, RevelationReach } from '../types';
 
 const STAGE = ['', 'I', 'II', 'III'];
 import type { SpellPrefs } from '../lib/spellPrefs';
@@ -26,6 +26,9 @@ interface RotationPanelProps {
   maxVessels: number;
   /** D122: default share of turns with an auto-attack (%). */
   autoAttackDefault: number;
+  /** D152: wheel points of the character and what the forced spells / gem vessels need. */
+  points: number;
+  requirement: RequirementPoints;
   shownVessels?: number;
   value: SpellPrefs;
   onChange: (patch: Partial<SpellPrefs>) => void;
@@ -39,7 +42,7 @@ interface RotationPanelProps {
 const AUTO = '*';
 
 /** Rotation choice (auto / preset), the rotation the viewed build is based on, and forced spell augments. */
-export function RotationPanel({ presets, customSpells, spells, excludable, targetSpells, stanceOptions, revelations, maxVessels, shownVessels, autoAttackDefault, value, onChange, usage, stances }: RotationPanelProps) {
+export function RotationPanel({ presets, customSpells, spells, excludable, targetSpells, stanceOptions, revelations, maxVessels, shownVessels, autoAttackDefault, points, requirement, value, onChange, usage, stances }: RotationPanelProps) {
   const t = useT();
   const id = useId();
   const selected = presets.find((p) => p.id === value.rotationId);
@@ -49,8 +52,17 @@ export function RotationPanel({ presets, customSpells, spells, excludable, targe
       p.requires?.revelation && t('rotation.needsRevelation', { name: p.requires.revelation }),
       p.requires?.shield && t('rotation.needsShield'),
     ].filter(Boolean) as string[];
-  const reachNote = (r: RevelationReach) =>
-    r.status === 'ok' ? '' : r.status === 'impossible' ? t('rotation.revImpossible') : t(r.status === 'gem' ? 'rotation.revGem' : 'rotation.revUpgrade', { grade: ROMAN[r.grade] });
+  // D152: a gem that unlocks the stage now, the points it needs, the points with a grade IV RM gem.
+  const reachNote = (r: RevelationReach) => {
+    if (r.status === 'ok') return '';
+    const parts: string[] = [];
+    if (r.status !== 'impossible') parts.push(t(r.status === 'gem' ? 'rotation.revGem' : 'rotation.revUpgrade', { grade: ROMAN[r.grade] }));
+    if (r.points !== undefined) parts.push(t('rotation.revPoints', { points: formatNumber(r.points) }));
+    if (r.gemPoints !== undefined) parts.push(t('rotation.revGemPoints', { points: formatNumber(r.gemPoints) }));
+    return parts.length ? parts.join(' · ') : t('rotation.revImpossible');
+  };
+  const budget = Math.min(points, 4000);
+  const short = (need: number | undefined) => (need !== undefined && Number.isFinite(need) && need > budget ? need : undefined);
   const stanceLabel = (k: string) => (k ? stanceNames(k).join(' + ') : t('rotation.noStance'));
   const excluded = value.excludedSpells;
   const addable = spells.filter((s) => !value.forcedSpells.includes(s) && !excluded.includes(s));
@@ -217,9 +229,15 @@ export function RotationPanel({ presets, customSpells, spells, excludable, targe
             <ul className="mt-2 flex flex-col gap-1.5">
               {value.forcedSpells.map((s) => {
                 const two = value.forcedStage2.includes(s);
+                const need = short(requirement.spells[s]);
                 return (
                   <li key={s} className="flex items-center gap-2 rounded-md border border-ink-600 px-2 py-1 text-xs text-parchment-200">
                     <span className="min-w-0 flex-1 truncate">{s}</span>
+                    {need !== undefined && (
+                      <span className="shrink-0 text-[11px] text-amber-300" title={t('rotation.forcedNeed', { points: formatNumber(need), have: formatNumber(budget) })}>
+                        {t('rotation.revPoints', { points: formatNumber(need) })}
+                      </span>
+                    )}
                     <span role="group" aria-label={t('rotation.forcedStage', { name: s })} className="flex shrink-0 overflow-hidden rounded border border-ink-600">
                       {[1, 2].map((n) => (
                         <button
@@ -294,12 +312,17 @@ export function RotationPanel({ presets, customSpells, spells, excludable, targe
               {Array.from({ length: maxVessels }, (_, i) => (
                 <option key={i} value={i + 1}>
                   {i + 1}
+                  {short(requirement.vessels[i + 1]) !== undefined ? ` — ${t('rotation.revPoints', { points: formatNumber(requirement.vessels[i + 1]) })}` : ''}
                 </option>
               ))}
             </select>
           </label>
           {value.minVessels > 0 && shownVessels !== undefined && shownVessels < Math.min(value.minVessels, maxVessels) && (
-            <p className="mt-0.5 text-[11px] text-amber-300">{t('rotation.minVesselsShort', { n: shownVessels })}</p>
+            <p className="mt-0.5 text-[11px] text-amber-300">
+              {t('rotation.minVesselsShort', { n: shownVessels })}
+              {short(requirement.vessels[Math.min(value.minVessels, maxVessels)]) !== undefined &&
+                ` ${t('rotation.minVesselsAt', { n: Math.min(value.minVessels, maxVessels), points: formatNumber(requirement.vessels[Math.min(value.minVessels, maxVessels)]) })}`}
+            </p>
           )}
           <p className="mt-1 text-[11px] text-parchment-400">{t('rotation.minVesselsHint')}</p>
         </div>
