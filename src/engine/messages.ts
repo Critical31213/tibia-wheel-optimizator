@@ -35,6 +35,7 @@ export const ENGINE_MESSAGES = {
   'rationale.reachGemPoints': '{what} with a grade IV Revelation Mastery gem: from {points} points.',
   'rationale.reachNever': '{what} is out of reach even with a full wheel.',
   'rationale.vesselsShort': 'Forced {min} gem vessels: these points unlock {unlocked}; {min} need {points} points together with the augments the build must take (you have {budget}).',
+  'rationale.revelationMissed': 'Forced revelation stage not reached by this build although the points should allow it: {revelations}. Try a few more points or fewer forced augments.',
   'rationale.revelationBlocked': 'Forced revelation stage out of reach with these points and gems: {revelations}.',
   'rationale.boss': 'Boss fight: every spell counts ~1 target, so single-target damage and Avatar matter most.',
   'rationale.bossHealer': "Druid in a boss fight: healing the team (Heal Friend, Mass Healing, Nature's Embrace), its gems and Blessing of the Grove are valued on the defense side.",

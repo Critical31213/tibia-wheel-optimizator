@@ -92,8 +92,8 @@ function Optimizer({ onReset }: { onReset: () => void }) {
   const { mode } = deferred;
   const { rotationId, forcedSpells, forcedStage2, forcedRevelations, stance, customRotation, excludedSpells, targets: spellTargets, minVessels, autoAttack } = deferredPrefs;
   const revelationReach = useMemo(
-    () => revelationOptions({ vocation: deferred.vocation, points, gems: deferredGems, character }),
-    [deferred.vocation, points, deferredGems, character],
+    () => revelationOptions({ vocation: deferred.vocation, points, gems: deferredGems, character, forcedSpells, forcedStage2 }),
+    [deferred.vocation, points, deferredGems, character, forcedSpells, forcedStage2],
   );
   const requirement = useMemo(() => requirementPoints({ vocation: deferred.vocation, forcedSpells, forcedStage2 }), [deferred.vocation, forcedSpells, forcedStage2]);
   const meleeSkill = deferred.vocation === 'knight' ? deferred.meleeSkill : null;

@@ -62,4 +62,21 @@ describe('D152: points and gems that would meet a requirement', () => {
     expect(m).toHaveLength(1);
     expect(Number(m[0].params?.points)).toBeGreaterThan(225);
   });
+
+  it('D153: a forced revelation stage is checked together with the forced augments', () => {
+    const input = { vocation: 'sorcerer' as const, monster: null, priority: 0, alternatives: 0, character: { level: 1000 }, forcedSpells: ['Energy Wave', 'Death Echo'], forcedStage2: ['Energy Wave', 'Death Echo'] };
+    const bm = (points: number) => revelationOptions({ ...input, points, gems: [] })[0].stages[1];
+    expect(revelationOptions({ vocation: 'sorcerer', points: 874, gems: [] })[0].stages[1].status).toBe('ok');
+    const r = bm(874);
+    expect(r.status).toBe('impossible');
+    const need = r.status === 'ok' ? 0 : r.points!;
+    expect(bm(need).status).toBe('ok');
+    const forced = { ...input, forcedRevelations: [{ name: 'Beam Mastery', stage: 2 as const }] };
+    const short = optimize({ ...forced, points: need - 1 });
+    expect(msgs(short, 'rationale.revelationBlocked')).toHaveLength(1);
+    expect(msgs(short, 'rationale.needPoints')[0].params?.points).toBe(need);
+    const ok = optimize({ ...forced, points: need });
+    expect(ok.revelations.find((x) => x.perk.name === 'Beam Mastery')!.stage).toBeGreaterThanOrEqual(2);
+    expect(msgs(ok, 'rationale.revelationMissed')).toHaveLength(0);
+  });
 });

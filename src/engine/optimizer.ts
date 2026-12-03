@@ -988,6 +988,12 @@ function rationale(p: Prepared, best: State, stages: number[], revPoints: number
     out.push(text('rationale.revelationBlocked', { revelations: p.revBlocked.map((b) => `${b.name} ${ROMAN_STAGE[b.stage]}`).join(', ') }));
     for (const b of p.revBlocked) out.push(...reachMsgs(`${b.name} ${ROMAN_STAGE[b.stage]}`, b.reach, p.budget));
   }
+  // D153: a forced stage the build misses although it counted as reachable is still reported.
+  const missed = (input.forcedRevelations ?? []).filter((f) => {
+    const d = revelationIndex(wheel.revelations, f.name);
+    return d >= 0 && stages[d] < f.stage && !p.revBlocked.some((b) => b.name === f.name);
+  });
+  if (missed.length) out.push(text('rationale.revelationMissed', { revelations: missed.map((f) => `${f.name} ${ROMAN_STAGE[f.stage]}`).join(', ') }));
   // D152: forced gem vessels the points do not unlock.
   const unlocked = vessels.filter((x) => x.unlocked).length;
   if (p.minVessels && unlocked < p.minVessels.min) {
@@ -1690,15 +1696,20 @@ function vesselFills(wheel: EngineWheel, d: number): { alloc: Int32Array; cost: 
 }
 
 /** D35: reach of every revelation stage for the input's budget and owned gems. */
-export function revelationOptions(input: Pick<OptimizerInput, 'vocation' | 'points' | 'gems' | 'character'>): RevelationOption[] {
+export function revelationOptions(
+  input: Pick<OptimizerInput, 'vocation' | 'points' | 'gems' | 'character'> & Partial<Pick<OptimizerInput, 'forcedSpells' | 'forcedStage2'>>,
+): RevelationOption[] {
   const wheel = getEngineWheel(input.vocation);
   const budget = Math.min(wheel.definition.totalCapacity, pointsOf(input as OptimizerInput));
   const owned = input.gems ?? [];
+  // D153: with forced augments the stage must fit next to their paths (vessel fills start from those paths).
+  const seed = forcedSeed(wheel, input.forcedSpells ?? [], Infinity, input.forcedStage2).seed;
+  const combined = seed.length ? seededFills(wheel, seed) : null;
   return wheel.revelations.map((r) => {
     const d = r.domainIdx;
     const mod = wheel.supremeMods.find((m) => m.category === 'revelationMastery' && m.revelation === r.data.name);
     const gem = owned.find((g) => g.quality === 'greater' && g.supreme?.modId === mod?.id);
-    const fills = vesselFills(wheel, d);
+    const fills = combined ? [combined] : vesselFills(wheel, d);
     // Reachable when some vessel fill (RM gems placed by ownedRmOffsets) plus the domain points fit the budget.
     // D152: fewest points over every vessel fill (RM gems placed by ownedRmOffsets) plus the domain points.
     const needOf = (gems: OwnedGem[], t: number) => {
@@ -1727,6 +1738,23 @@ export function revelationOptions(input: Pick<OptimizerInput, 'vocation' | 'poin
     });
     return { name: r.data.name, stages };
   });
+}
+
+/** D153: allocations with the forced augment paths `base` filled, plus 1..8 vessels on top (cheapest vessel paths). */
+function seededFills(wheel: EngineWheel, base: readonly number[]): { alloc: Int32Array; cost: number }[] {
+  const allocOf = (seed: readonly number[]) => {
+    const a = new Int32Array(wheel.slices.length);
+    for (const i of seed) a[i] = wheel.slices[i].capacity;
+    return a;
+  };
+  const out = new Map<string, { alloc: Int32Array; cost: number }>();
+  const add = (seed: readonly number[], cost: number) => {
+    const key = [...new Set(seed)].sort((a, b) => a - b).join();
+    if (!out.has(key)) out.set(key, { alloc: allocOf(seed), cost });
+  };
+  add(base, [...new Set(base)].reduce((a, i) => a + wheel.slices[i].capacity, 0));
+  for (let k = 1; k <= wheel.vesselTiles.length; k++) for (const x of vesselSeeds(wheel, base, k, Infinity)) add(x.seed, x.used);
+  return [...out.values()];
 }
 
 /** D35: minimum stage per domain from the forced revelations reachable now; the rest are reported. */
