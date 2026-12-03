@@ -74,6 +74,7 @@ import {
   upgrades,
   modSwaps,
   vesselAssignments,
+  workshopStat,
 } from './gems';
 import { type EngineMessageKey, text } from './messages';
 import {
@@ -680,6 +681,9 @@ function statLines(wheel: EngineWheel, alloc: Int32Array, stages: number[], env:
   for (const name of uniques) lines.push(stat('stat.unique', 'Active', 'offense', { name }));
   const unlocked = vessels.filter((x) => x.unlocked).length;
   if (unlocked) lines.push(stat('stat.vessels', `${unlocked}/${vessels.length}`, 'utility'));
+  // D151: Fragment Workshop grade bonus (character-wide, not part of the wheel lines above).
+  const workshop = workshopStat(env.grades);
+  if (workshop > 0) lines.push(stat('stat.workshop', `+${workshop}`, 'utility'));
   lines.push(...gemLines.lines);
   // D82: grouped by category (offense, defense, utility), order kept within a group.
   return lines.map((l, i) => ({ l, i })).sort((a, b) => CATEGORY_ORDER[a.l.category] - CATEGORY_ORDER[b.l.category] || a.i - b.i).map((x) => x.l);

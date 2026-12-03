@@ -110,6 +110,7 @@ export const ENGINE_MESSAGES = {
   'stat.augment': '{name}',
   'stat.unique': '{name}',
   'stat.vessels': 'Gem vessels unlocked',
+  'stat.workshop': 'Fragment Workshop grades (hit points, mana, capacity each)',
   'stat.gemMod': '{name} (gems)',
 
   // Alternatives

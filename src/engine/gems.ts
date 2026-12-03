@@ -30,6 +30,7 @@ import {
   EFFECT_HP,
   EFFECT_MITIGATION,
   GEM_RESIST_CAP,
+  hpParts,
   incomingShare,
   isCappedResist,
   type Parts,
@@ -61,6 +62,16 @@ export interface GemEnv {
 
 export const modKey = (kind: ModKind, id: number) => `${kind}:${id}`;
 const kindOf = (slot: GemSlot): ModKind => (slot === 'supreme' ? 'supreme' : 'basic');
+
+/** D151: each Fragment Workshop grade step (I→II, II→III, III→IV) of a mod gives +5 hit points, mana and capacity. */
+export const WORKSHOP_STAT_PER_GRADE = 5;
+
+/** D151: hit points (= mana = capacity) from the character's mod grades, whether or not the gems are placed. */
+export function workshopStat(grades: ReadonlyMap<string, number> | undefined): number {
+  let n = 0;
+  for (const g of grades?.values() ?? []) n += Math.max(0, g - 1);
+  return n * WORKSHOP_STAT_PER_GRADE;
+}
 
 /** D27: Fragment Workshop grades belong to the character, so a mod's grade is the highest any gem shows. */
 export function modGrades(gems: readonly OwnedGem[]): Map<string, ModGrade> {
@@ -557,8 +568,9 @@ export function upgrades(env: GemEnv, vessels: VesselAssignment[]): UpgradeRecom
       return p;
     };
     const curP = atP(m.grade);
-    const nextP = sub(atP(to), curP);
-    const maxP = to === 4 ? nextP : sub(atP(4), curP);
+    // D151: every grade step also gives +5 hit points (mana and capacity have no value, D18).
+    const nextP = add(sub(atP(to), curP), hpParts(env.v, WORKSHOP_STAT_PER_GRADE));
+    const maxP = to === 4 ? nextP : add(sub(atP(4), curP), hpParts(env.v, WORKSHOP_STAT_PER_GRADE * (4 - m.grade)));
     const gain = env.blend(nextP);
     if (gain <= 1e-6) continue;
     const gainToMax = env.blend(maxP);

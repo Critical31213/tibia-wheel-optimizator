@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { OwnedGem } from '../types';
 import { getWheelData } from '../data/wheel';
 import { optimize } from './index';
+import { workshopStat } from './gems';
 
 const HUNT = { mode: 'hunt' } as const;
 /** One recommended gem per vessel, each of the vessel's quality (D28). */
@@ -153,5 +154,26 @@ describe('D72: idle mods, no supreme swaps', () => {
     const idle = v.idle?.find((x) => x.slot === 'supreme');
     expect(idle?.reasonMsg).toMatchObject({ key: 'gem.idleRm', params: { revelation: 'Avatar of Light', next: 250 } });
     expect(r.modSwaps.some((s) => s.slot === 'supreme')).toBe(false);
+  });
+});
+
+describe('D151: Fragment Workshop grade bonus', () => {
+  it('workshopStat gives +5 per grade step of each mod', () => {
+    expect(workshopStat(undefined)).toBe(0);
+    expect(workshopStat(new Map([['basic:1', 1], ['basic:2', 4], ['supreme:3', 2]]))).toBe(20);
+  });
+
+  it('shows the bonus and values every upgrade step at least by its +5 hit points', () => {
+    const sorc = { vocation: 'sorcerer' as const, points: 4000, monster: null, priority: 50, context: HUNT, alternatives: 0 };
+    const gems = fullSet(optimize(sorc));
+    const at1 = optimize({ ...sorc, gems });
+    expect(at1.stats.some((s) => s.labelMsg?.key === 'stat.workshop')).toBe(false);
+    expect(at1.upgradeRecommendations.length).toBeGreaterThan(0);
+    for (const u of at1.upgradeRecommendations) expect(u.gain).toBeGreaterThan(0);
+    const g2 = gems.map((g) => ({ ...g, basic1: g.basic1 && { ...g.basic1, grade: 2 as const } }));
+    const r = optimize({ ...sorc, gems: g2 });
+    const mods = new Set(g2.map((g) => g.basic1?.modId).filter((x) => x != null));
+    const line = r.stats.find((s) => s.labelMsg?.key === 'stat.workshop');
+    expect(line?.value).toBe(`+${5 * mods.size}`);
   });
 });

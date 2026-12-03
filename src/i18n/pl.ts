@@ -632,6 +632,7 @@ export const pl: Dictionary = {
   'engine.stat.augment': '{name}',
   'engine.stat.unique': '{name}',
   'engine.stat.vessels': 'Odblokowane naczynia na gemy',
+  'engine.stat.workshop': 'Stopnie w Fragment Workshop (każde: życie, mana, udźwig)',
   'engine.stat.gemMod': '{name} (gemy)',
   'engine.alt.revelationFocus': 'Nastawiony na {revelation}',
   'engine.alt.noRevelation': 'Bez Revelation',
