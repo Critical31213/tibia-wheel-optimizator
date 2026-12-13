@@ -79,4 +79,19 @@ describe('D152: points and gems that would meet a requirement', () => {
     expect(ok.revelations.find((x) => x.perk.name === 'Beam Mastery')!.stage).toBeGreaterThanOrEqual(2);
     expect(msgs(ok, 'rationale.revelationMissed')).toHaveLength(0);
   });
+  it('D154: a slice on the path of a forced augment can be swapped (Revelation Mastery that reaches no stage vs a gem vessel)', () => {
+    const greater = { id: 'g3', quality: 'greater' as const, basic1: { modId: 31, grade: 4 as const }, basic2: { modId: 9, grade: 1 as const }, supreme: { modId: 29, grade: 1 as const } };
+    const lesser = { id: 'g1', quality: 'lesser' as const, basic1: { modId: 31, grade: 4 as const }, basic2: null, supreme: null };
+    const regular = { id: 'g2', quality: 'regular' as const, basic1: { modId: 31, grade: 4 as const }, basic2: { modId: 14, grade: 1 as const }, supreme: null };
+    const r = optimize({
+      vocation: 'paladin', points: 849, monster: null, priority: 0, context: { mode: 'hunt' }, alternatives: 0,
+      character: { level: 899, mainSkill: 123, shielding: 108, magicLevel: 36 },
+      gems: [lesser, regular, greater],
+      forcedSpells: ['Divine Dazzle'], forcedStage2: ['Divine Dazzle'], excludedSpells: ['Divine Empowerment', 'Divine Grenade'],
+    });
+    // Divine Dazzle II is reached through QBL1 (Revelation Mastery) or QBL3 (gem vessel), both 75 points; the domain is past stage II without the mastery.
+    expect(r.allocation.QBL3).toBe(75);
+    expect(r.allocation.QBL1 ?? 0).toBe(0);
+    expect(r.revelations.find((x) => x.perk.name === 'Divine Empowerment')!.stage).toBe(2);
+  });
 });

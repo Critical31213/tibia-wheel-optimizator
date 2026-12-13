@@ -2303,14 +2303,17 @@ const EXACT_SWAPS = 24;
 function exactSwaps(p: Prepared, best: State): State {
   if (p.budget >= p.wheel.definition.totalCapacity) return best;
   const s = makeSearch(p.wheel, p.tables, p.budget, p.gemRm);
-  const start = seeded(s, p.forced.seed);
+  const start = seeded(s, []);
   const n = p.wheel.slices.length;
+  // D154: the seeded augment slices (forced or rotation cooldown) stay; the other slices of their path may be swapped.
+  const forcedAug = new Set(p.forced.seed.filter((i) => p.wheel.slices[i].kind === 'augment'));
   let bestObj = exactObjective(p, best);
   for (let round = 0; round < 3; round++) {
-    const full = best.path.filter((i) => isFull(p.wheel, best.alloc, i) && start.alloc[i] === 0);
+    const full = best.path.filter((i) => isFull(p.wheel, best.alloc, i));
     const partial = best.path.find((i) => best.alloc[i] > 0 && !isFull(p.wheel, best.alloc, i)) ?? -1;
     const cands: State[] = [];
     for (const i of full) {
+      if (forcedAug.has(i)) continue;
       for (let j = 0; j < n; j++) {
         if (best.alloc[j] > 0 || p.wheel.slices[j].capacity !== p.wheel.slices[i].capacity) continue;
         const st = replay(s, start, full.filter((x) => x !== i).concat(j), partial, partial >= 0 ? best.alloc[partial] : 0);
