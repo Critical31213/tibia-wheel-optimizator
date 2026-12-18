@@ -7,7 +7,7 @@ enter your character (level, skills), choose the fight context and the monsters 
 DPS ↔ survivability priority and add the gems you own. The optimizer recommends a wheel, gem placements
 and upgrades. You can compare a saved allocation and export the wheel currently on screen.
 
-Use Fast for a quick search, Accurate for the default search or Deep to explore more candidates.
+The app always uses Deep Search to explore more candidates.
 For hunts with known monster HP, Deep compares the main build with up to three alternatives.
 The scenario table ranks them separately and includes their planner codes. The main wheel stays selected.
 Compare direct DPS, expected charm damage, HP, EHP and life leech. The 300-second

@@ -32,7 +32,7 @@ import { gearInput } from './lib/gear';
 import { resolveMonsters } from './lib/monsters';
 import { emptyUnlockedByQuality } from './lib/vessels';
 import { SMALL_PULL_SHARE, smallPullTargets, smallPullWins } from './lib/smallPull';
-import { formatEffect, VOCATION_LABELS } from './lib/labels';
+import { VOCATION_LABELS } from './lib/labels';
 import { resetVocation } from './lib/inputStorage';
 import type { Vocation } from './types';
 import { AUTO_ATTACK_UPTIME } from './data/character';
@@ -54,7 +54,6 @@ function Optimizer({ onReset }: { onReset: () => void }) {
   const [gear, setGear] = usePersistentGear(inputs.vocation);
   const deferredGear = useDeferredValue(gear);
   const [compareCode, setCompareCode] = usePersistentCompareCode(inputs.vocation);
-  const [searchMode, setSearchMode] = useState<'fast' | 'accurate' | 'deep'>('accurate');
   const [preview, setPreview] = useState<'main' | 'small' | 'own'>('main');
   const own = useMemo(() => parseOwnWheel(compareCode), [compareCode]);
   const compareWith = own && own.vocation === inputs.vocation ? own.points : undefined;
@@ -105,8 +104,8 @@ function Optimizer({ onReset }: { onReset: () => void }) {
             gems: deferredGems,
             character,
             meleeSkill: meleeSkill ?? undefined,
-            alternatives: searchMode === 'deep' && mode === 'hunt' ? 3 : 0,
-            searchMode,
+            alternatives: mode === 'hunt' ? 3 : 0,
+            searchMode: 'deep' as const,
             rotationId: rotationId ?? undefined,
             customRotation: rotationId === CUSTOM_ROTATION_ID && customRotation.length ? customRotation : undefined,
             forcedSpells: forcedSpells.length ? forcedSpells : undefined,
@@ -125,7 +124,7 @@ function Optimizer({ onReset }: { onReset: () => void }) {
             compareWith: deferredCompare,
           }
         : null,
-    [searchMode, deferredCompare, deferred.vocation, points, deferredSpot, deferred.priority, mode, deferredGems, character, meleeSkill, rotationId, customRotation, forcedSpells, forcedStage2, forcedRevelations, minVessels, autoAttack, wheel, excludedSpells, spellTargets, stance, deferredWeapons, gearRequest, deferredGear.charms, deferredGear.consumables],
+    [deferredCompare, deferred.vocation, points, deferredSpot, deferred.priority, mode, deferredGems, character, meleeSkill, rotationId, customRotation, forcedSpells, forcedStage2, forcedRevelations, minVessels, autoAttack, wheel, excludedSpells, spellTargets, stance, deferredWeapons, gearRequest, deferredGear.charms, deferredGear.consumables],
   );
   const optimized = useOptimizer(request);
   // The shown build may lag the inputs while the worker computes; everything below follows its own vocation.
@@ -182,14 +181,6 @@ function Optimizer({ onReset }: { onReset: () => void }) {
             if (!monsters.length && Object.keys(spellPrefs.targets).length) updateSpellPrefs({ targets: {} });
           }} />
           <FightContextPanel value={context} onChange={update} priority={inputs.priority} onPriorityChange={(priority) => update({ priority })} />
-          <label className="flex items-center justify-between gap-2 border-b border-ink-700 px-4 py-3 text-xs">
-            {t('search.mode')}
-            <select className="field w-auto" value={searchMode} onChange={e => setSearchMode(e.target.value as typeof searchMode)}>
-              <option value="fast">{t('search.fast')}</option>
-              <option value="accurate">{t('search.accurate')}</option>
-              <option value="deep">Deep Search</option>
-            </select>
-          </label>
           <GemsPanel vocation={inputs.vocation} gems={gems} mods={wheel.mods} emptyVessels={emptyVessels} onChange={setGems} />
           <EquipmentPanel
             key={inputs.vocation}
@@ -219,12 +210,6 @@ function Optimizer({ onReset }: { onReset: () => void }) {
             </span>}
           >
             {!request && <a className="start-link" href="#character-heading">{t('app.start')}</a>}
-            {viewed && 'wheelEffect' in viewed && viewed.wheelEffect && (
-              <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-parchment-300">
-                <span>{t('results.damage')} <strong className="text-offense">{formatEffect(viewed.wheelEffect.dmg)}</strong></span>
-                <span>{t('results.ehp')} <strong className="text-defense">{formatEffect(viewed.wheelEffect.ehp)}</strong></span>
-              </div>
-            )}
             {small && (
               <div role="note" className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-xs text-sky-100">
                 <span className="min-w-0 flex-1">
@@ -298,7 +283,7 @@ function Optimizer({ onReset }: { onReset: () => void }) {
             <div aria-live="polite" aria-busy={optimized.busy} className={optimized.busy ? "opacity-70 transition-opacity" : "transition-opacity"}>
               {shown ? (
                 <>
-                  {searchMode === 'deep' && mode === 'hunt' && !busy && !shown.pulls && <p className="text-xs text-parchment-300">{t('pull.unavailable')}</p>}
+                  {mode === 'hunt' && !busy && !shown.pulls && <p className="text-xs text-parchment-300">{t('pull.unavailable')}</p>}
                   <ResultsPanel result={shown} />
                 </>
               ) : (
