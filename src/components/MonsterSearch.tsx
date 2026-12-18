@@ -272,7 +272,7 @@ export function MonsterSearch({ value, ready, onChange }: MonsterSearchProps) {
             {value.length === 1 ? <MonsterCard monster={value[0].monster} /> : <CombinedCard list={value} />}
           </>
         ) : (
-          <p className="rounded-xl border border-dashed border-ink-600 px-3 py-2.5 text-sm text-parchment-300">
+          <p className="text-xs text-parchment-400">
             {t('monster.generic')}
           </p>
         )}

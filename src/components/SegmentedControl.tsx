@@ -68,7 +68,7 @@ export function SegmentedControl<T extends string | number>({
             className={cx(
               'min-w-0 flex-1 rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
               size === 'sm' ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-1.5 text-xs',
-              checked ? 'bg-gold-700/45 text-gold-300 shadow-inner shadow-black/40' : 'text-parchment-300 hover:text-parchment-100',
+              checked ? 'bg-[#294353] text-[#ade6ea]' : 'text-parchment-300 hover:text-parchment-100',
             )}
           >
             {o.label}

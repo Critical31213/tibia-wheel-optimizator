@@ -96,3 +96,5 @@ export function clamp(n: number, min: number, max: number): number {
   if (Number.isNaN(n)) return min;
   return Math.min(max, Math.max(min, n));
 }
+
+export const formatEffect = (n: number) => `${n >= 0 ? '+' : '−'}${formatNumber(Math.abs(Math.round(n * 10) / 10))}%`;

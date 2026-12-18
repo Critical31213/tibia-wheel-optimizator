@@ -2,6 +2,13 @@ import type { Dictionary } from './en';
 
 /** Polish UI strings. Keys must match `en` exactly (checked by the type and by a test). */
 export const pl: Dictionary = {
+  'app.wheel': 'Koło',
+  'app.results': 'Wyniki',
+  'app.export': 'Eksport',
+  'app.busy': 'Obliczam…',
+  'app.start': 'Wpisz poziom postaci lub liczbę punktów, aby wyznaczyć build.',
+  'app.main': 'Optymalny build',
+  'app.settings': 'Ustawienia',
   'app.title': 'Optymalizator Wheel of Destiny',
   'app.subtitle': 'Wybierz profesję, punkty i cel — otrzymasz proponowany build koła w Tibii.',
   'app.wheelTitle': 'Koło – {vocation}',

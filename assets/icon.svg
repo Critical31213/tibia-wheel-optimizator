@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#9333ea"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">TW</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#e5be79">
+  <circle cx="24" cy="24" r="19" stroke-width="2"/>
+  <circle cx="24" cy="24" r="15" stroke="#997548"/>
+  <path d="M10 10l28 28M38 10L10 38"/>
+  <path fill="#21334a" stroke-width="1.5" d="M24 1l5 17 18 6-18 6-5 17-5-17-18-6 18-6Z"/>
+  <path fill="#ffe1a1" stroke="none" d="m24 3 2 19-2 2-2-2zm21 21-19 2-2-2 2-2zM24 45l-2-19 2-2 2 2zM3 24l19-2 2 2-2 2z"/>
+  <path fill="#66c9cb" d="m24 18 6 6-6 6-6-6Z"/>
 </svg>

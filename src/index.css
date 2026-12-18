@@ -1,34 +1,29 @@
 @import "tailwindcss";
 
-/* ---------------------------------------------------------------------------
- * Theme tokens — dark Tibian look (stone / leather / parchment / gold).
- * Utilities: bg-ink-900, text-parchment-200, border-gold-600, font-display …
- * ------------------------------------------------------------------------- */
 @theme {
-  --font-display: "Cinzel", ui-serif, Georgia, "Times New Roman", serif;
-
-  /* Backgrounds: near-black warm stone */
-  --color-ink-950: #0d0a07;
-  --color-ink-900: #15110c;
-  --color-ink-850: #1a1510;
-  --color-ink-800: #211a13;
-  --color-ink-700: #2d241a;
-  --color-ink-600: #3e3225;
-  --color-ink-500: #5a4a37;
-
-  /* Text: parchment */
-  --color-parchment-50: #fbf5e6;
-  --color-parchment-100: #f1e4c3;
-  --color-parchment-200: #e2d1a8;
-  --color-parchment-300: #c9b68d;
-  --color-parchment-400: #a8946c;
-
-  /* Accent: old gold */
-  --color-gold-300: #f3d27c;
-  --color-gold-400: #e4b552;
-  --color-gold-500: #c9962f;
-  --color-gold-600: #9c7222;
-  --color-gold-700: #6b4f19;
+  --font-display: "Cinzel", Georgia, serif;
+  --radius-md: 4px;
+  --radius-lg: 5px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --color-ink-950: #0c111a;
+  --color-ink-900: #141c28;
+  --color-ink-850: #192332;
+  --color-ink-800: #202c3d;
+  --color-ink-700: #273344;
+  --color-ink-600: #354357;
+  --color-ink-500: #55687e;
+  --color-parchment-50: #fff7e6;
+  --color-parchment-100: #edf0f5;
+  --color-parchment-200: #d3dae6;
+  --color-parchment-300: #bdc9da;
+  --color-parchment-400: #99abc2;
+  --color-gold-200: #fff0cc;
+  --color-gold-300: #f3d599;
+  --color-gold-400: #eabe79;
+  --color-gold-500: #ce9c54;
+  --color-gold-600: #a67b42;
+  --color-gold-700: #76572f;
 
   /* Semantic */
   --color-weak: #6cc77a;
@@ -45,10 +40,6 @@
   }
   body {
     @apply bg-ink-950 text-parchment-100 antialiased;
-    background-image:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgb(201 150 47 / 0.12), transparent 70%),
-      radial-gradient(ellipse 60% 40% at 100% 100%, rgb(90 74 55 / 0.18), transparent 70%);
-    background-attachment: fixed;
     min-height: 100vh;
   }
   :focus-visible {
@@ -61,15 +52,55 @@
 }
 
 @layer components {
-  .panel {
-    @apply rounded-2xl border border-ink-600/70 bg-ink-900/85 p-4 shadow-lg shadow-black/40 sm:p-4;
-    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 40%);
+  .masthead {
+    @apply mb-5 flex items-center justify-between gap-5 border-b border-ink-600 py-4;
+  }
+  .masthead h1 { font-size: clamp(1rem, 1.8vw, 1.45rem); }
+  .masthead a:hover { color: var(--color-gold-300); }
+  button:enabled { cursor: pointer; }
+  .panel, .settings {
+    @apply rounded-xl border border-ink-700 bg-ink-900;
+  }
+  .panel { @apply p-4 sm:p-5; }
+  .settings > .panel {
+    @apply rounded-none border-0 border-b border-ink-700 bg-transparent py-4;
   }
   .section-title {
-    @apply font-display text-sm font-semibold tracking-wider text-gold-300 uppercase;
+    @apply text-base font-semibold tracking-tight text-parchment-100;
+    scroll-margin-top: 24px;
+  }
+  .wheel-panel .section-title {
+    @apply font-display text-lg tracking-wide text-gold-300;
+  }
+  .wheel-panel { --gutter: 1rem; }
+  @media (min-width: 640px) {
+    .wheel-panel { --gutter: 1.25rem; }
+  }
+  .landscape {
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 1rem var(--gutter);
+    background: #101927 url('/twilight.png') center / 100% 100% no-repeat;
+    image-rendering: pixelated;
+    border-block: 1px solid var(--color-ink-600);
+  }
+  .landscape canvas {
+    image-rendering: auto;
+    filter: drop-shadow(0 6px 10px #030713a6);
+  }
+  .start-link {
+    @apply mb-4 block text-sm text-parchment-300 hover:text-gold-300;
+  }
+  @media (max-width: 960px) {
+    .masthead { @apply flex-wrap gap-3; }
+    .masthead h1 { @apply min-w-0 flex-1; }
+    .masthead nav { @apply order-last w-full justify-between gap-1 text-xs; }
+  }
+  @media (max-width: 520px) {
+    .wheel-panel > div:first-child { @apply flex-wrap gap-1; }
+    .wheel-panel .section-title { @apply text-base; }
   }
   .field {
-    @apply w-full rounded-lg border border-ink-600 bg-ink-950/70 px-3 py-2 text-parchment-50 placeholder:text-parchment-400/70;
+    @apply w-full rounded-lg text-sm border border-ink-600 bg-ink-950/70 px-3 py-2 text-parchment-50 placeholder:text-parchment-400;
     @apply focus:border-gold-500 focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-gold-500/40;
   }
   .sr-only-focusable:not(:focus) {

@@ -12,6 +12,9 @@ describe('D89: compare with your wheel', () => {
 
   it('the optimal wheel itself is equal', () => {
     const c = optimize({ ...base, compareWith: best.allocation }).comparison!;
+    expect(c.vessels).toEqual(best.vessels);
+    expect(c.revelations).toEqual(best.revelations);
+    expect(c.plannerCode).toBe(best.plannerCode);
     expect(c).toMatchObject({ verdict: 'equal', relative: 100, items: [], invalid: [], pointsUsed: best.pointsUsed });
   });
 
@@ -28,7 +31,9 @@ describe('D89: compare with your wheel', () => {
   });
 
   it('points on slices that are not unlocked or over capacity are ignored', () => {
-    const c = optimize({ ...base, compareWith: { QTL0: 50, QTL8: 999 } }).comparison!;
+    const c = optimize({ ...base, compareWith: { QTL0: 49, QTL8: 999 } }).comparison!;
+    expect(parseOwnWheel(c.plannerCode)?.points).toEqual(c.allocation);
+    expect(c.vessels.every((v) => !v.unlocked)).toBe(true);
     expect(c.invalid).toContain('QTL8');
     expect(c.allocation.QTL8).toBeUndefined();
   });
@@ -40,6 +45,7 @@ describe('D89: compare with your wheel', () => {
     expect(codeFromText(`${PLANNER_URL}&code=${encodeURIComponent(code)}`)).toBe(code);
     expect(parseOwnWheel(code)).toEqual({ vocation: 'sorcerer', points: best.allocation });
     expect(parseOwnWheel('K0Y2AgDP4jAQA')).toBeNull();
+    expect(parseOwnWheel('?code=%E0%A4%')).toBeNull();
     expect(parseOwnWheel('hello')).toBeNull();
     expect(parseOwnWheel('')).toBeNull();
   });

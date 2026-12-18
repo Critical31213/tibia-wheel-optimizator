@@ -145,12 +145,13 @@ export function CharacterPanel({ vocation, value, max, onChange }: CharacterPane
           ))}
         </div>
         {vocation === 'knight' && (
-          <div className="mt-2 flex items-center justify-between gap-2">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <span id={`${skillId}-melee`} className="text-xs text-parchment-300">
               {t('character.meleeSkill')}
             </span>
             <SegmentedControl<MeleeSkill | ''>
               size="sm"
+              className="min-w-48"
               labelledBy={`${skillId}-melee`}
               value={value.meleeSkill ?? ''}
               onChange={(s) => onChange({ meleeSkill: s || null })}

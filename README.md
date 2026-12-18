@@ -6,9 +6,8 @@ Created in [T3 Code](https://t3.codes).
 
 A static web app that suggests how to spend **Wheel of Destiny** promotion points in Tibia. Pick a vocation,
 enter your character (level, skills), choose the fight context and the monsters of your hunting spot, set a
-DPS ↔ survivability priority, add the gems you own, and get a complete build plus two alternatives: which
-slices to fill and in which order, where to put your gems, which gems to look for, why, and a code that opens
-the build in the official planner.
+DPS ↔ survivability priority and add the gems you own. The optimizer recommends a wheel, gem placements
+and upgrades. You can compare a saved allocation and export the wheel currently on screen.
 
 ## Features
 
@@ -28,7 +27,7 @@ the build in the official planner.
   the shield rotation).
 - **Defense as effective HP.** HP, mitigation, dodge and resistances are compared as % effective HP
   (EHP = HP / (1 − mitigation)); capacity and max mana have no value (potions and mana leech are assumed).
-- **Damage model.** Spell damage comes from per-spell formulas fitted offline on the a public damage-calculator API, run through a rotation (cooldowns, crit, augments, flat bonus).
+- **Damage model.** Spell damage comes from per-spell formulas fitted offline on a public damage-calculator API, run through a rotation (cooldowns, crit, augments, flat bonus).
 - **Rotations.** Per-vocation rotation presets (community); by default the optimizer picks the best one for the
   spot and build, or you choose one. Revelation spells (Divine Grenade, Executioner's Throw, Twin Bursts,
   Spiritual Outburst; Avatars on bosses) join the rotation while their revelation is active. Boss mode also tries
@@ -40,13 +39,13 @@ the build in the official planner.
   count only in boss fights.
 - **Hunting spot.** Search 2006 monsters and add up to 10 with relative weights. Builds adapt to the weighted
   elemental weaknesses, resistances and damage types of the whole spot.
-- **Alternatives.** Best build plus 2 distinct alternatives (revelation focus, Avatar focus in boss mode, more
-  defensive / offensive), each with its trade-off and score relative to the best build.
+- **Preview and compare.** Paste a planner link or code to evaluate its point allocation with your current
+  gems, rotation and gear. Hunt mode can also suggest a different wheel for smaller pulls.
 - **Planner export.** Every build (gems included) has a code for the official Wheel of Destiny planner:
   copy the code, copy a planner link, or open the planner directly.
 - **Priority slider.** 0 = maximum DPS, 100 = maximum survivability.
 - **PL / EN interface.** Includes the optimizer's explanations. Game terms stay English.
-- SVG wheel with the fill order, stats, revelations, convictions, spell usage per context, and a rationale.
+- Interactive canvas wheel with damage and effective HP estimates, revelations, convictions and spell usage.
 - Live recompute. Inputs and context are saved in localStorage and the URL (shareable links); gems are saved
   per vocation in localStorage. Dark Tibian theme, works from 360 px, no backend.
 
@@ -157,7 +156,7 @@ src/integration.test.ts      end-to-end tests
 - Hunt target counts are community averages; the mitigation constants come from a few in-game
   data points.
 - Some legacy monsters have incomplete damage or resistance data on the source site.
-- The UI is functional, not polished; polishing is postponed until the functionality is accepted.
+- The optimizer screens rotations and refines promising allocations. It can miss the global optimum.
 
 ## License
 

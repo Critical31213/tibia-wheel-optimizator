@@ -36,7 +36,7 @@ export function VocationPicker({ value, onChange }: VocationPickerProps) {
         role="radiogroup"
         aria-labelledby="vocation-heading"
         onKeyDown={onKeyDown}
-        className="grid grid-cols-3 gap-2 sm:grid-cols-5"
+        className="grid grid-cols-5 gap-1"
       >
         {VOCATIONS.map((v, i) => {
           const checked = v === value;
@@ -53,9 +53,9 @@ export function VocationPicker({ value, onChange }: VocationPickerProps) {
               title={t(`vocation.blurb.${v}`)}
               onClick={() => onChange(v)}
               className={cx(
-                'flex flex-col items-center gap-1 rounded-xl border px-1 py-2.5 text-xs font-medium transition-colors',
+                'flex flex-col items-center gap-1 min-w-0 rounded-md border py-2 text-[10px] sm:text-xs font-medium transition-colors',
                 checked
-                  ? 'border-gold-500 bg-gold-700/30 text-gold-300 shadow-inner shadow-black/40'
+                  ? 'border-[#639fa9] bg-[#294353] text-[#ade6ea]'
                   : 'border-ink-600 bg-ink-950/50 text-parchment-300 hover:border-gold-700 hover:text-parchment-100',
               )}
             >

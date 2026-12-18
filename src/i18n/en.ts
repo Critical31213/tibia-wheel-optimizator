@@ -8,6 +8,13 @@ const engineEn = Object.fromEntries(Object.entries(ENGINE_MESSAGES).map(([k, v])
 >;
 
 export const en = {
+  'app.wheel': 'Wheel',
+  'app.results': 'Results',
+  'app.export': 'Export',
+  'app.busy': 'Calculating…',
+  'app.start': 'Enter a level or point budget to calculate your build.',
+  'app.main': 'Optimized build',
+  'app.settings': 'Settings',
   'app.title': 'Wheel of Destiny Optimizer',
   'app.subtitle': 'Pick a vocation, your points and a target — get a suggested Tibia wheel build.',
   'app.wheelTitle': '{vocation} wheel',

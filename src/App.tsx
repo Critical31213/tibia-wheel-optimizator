@@ -32,7 +32,7 @@ import { gearInput } from './lib/gear';
 import { resolveMonsters } from './lib/monsters';
 import { emptyUnlockedByQuality } from './lib/vessels';
 import { SMALL_PULL_SHARE, smallPullTargets, smallPullWins } from './lib/smallPull';
-import { VOCATION_LABELS } from './lib/labels';
+import { formatEffect, VOCATION_LABELS } from './lib/labels';
 import { resetVocation } from './lib/inputStorage';
 import type { Vocation } from './types';
 import { AUTO_ATTACK_UPTIME } from './data/character';
@@ -54,8 +54,7 @@ function Optimizer({ onReset }: { onReset: () => void }) {
   const [gear, setGear] = usePersistentGear(inputs.vocation);
   const deferredGear = useDeferredValue(gear);
   const [compareCode, setCompareCode] = usePersistentCompareCode(inputs.vocation);
-  const [showOwn, setShowOwn] = useState(false);
-  const [showSmall, setShowSmall] = useState(false);
+  const [preview, setPreview] = useState<'main' | 'small' | 'own'>('main');
   const own = useMemo(() => parseOwnWheel(compareCode), [compareCode]);
   const compareWith = own && own.vocation === inputs.vocation ? own.points : undefined;
   const deferredCompare = useDeferredValue(compareWith);
@@ -64,12 +63,6 @@ function Optimizer({ onReset }: { onReset: () => void }) {
   const customSpells = useMemo(() => getCustomRotationSpells(inputs.vocation), [inputs.vocation]);
   const excludable = useMemo(() => getExcludableSpells(inputs.vocation), [inputs.vocation]);
   const targetSpells = useMemo(() => getTargetSpells(inputs.vocation), [inputs.vocation]);
-  // D107: clearing the spot restores the community averages.
-  const [spotSize, setSpotSize] = useState(inputs.monsters.length);
-  if (spotSize !== inputs.monsters.length) {
-    setSpotSize(inputs.monsters.length);
-    if (!inputs.monsters.length && Object.keys(spellPrefs.targets).length) updateSpellPrefs({ targets: {} });
-  }
   const stanceOptions = useMemo(() => getStanceOptions(inputs.vocation), [inputs.vocation]);
   const monstersReady = useMonsterData();
   const deferred = useDeferredValue(inputs);
@@ -149,22 +142,43 @@ function Optimizer({ onReset }: { onReset: () => void }) {
   );
   const smallPull = useOptimizer(smallRequest);
   const small = smallRequest && smallPull.input?.compareWith === shown?.allocation && smallPullWins(smallPull.result) ? smallPull.result : null;
-  const previewSmall = showSmall && !!small;
+  const busy = optimized.busy || inputs !== deferred || compareWith !== deferredCompare ||
+    gems !== deferredGems || gear !== deferredGear || weaponPrefs !== deferredWeapons || spellPrefs !== deferredPrefs;
+  const comparison = current && compareWith && optimized.input?.compareWith === compareWith ? shown?.comparison : undefined;
+  const previewSmall = preview === 'small' && !!small;
+  const previewOwn = preview === 'own' && !!comparison;
+  const viewed = previewSmall ? small : previewOwn ? comparison : shown;
   const emptyVessels = useMemo(() => (shown && current ? emptyUnlockedByQuality(shown.vessels) : null), [shown, current]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-5 sm:py-8">
-      <header className="relative mb-4 pt-8 text-center sm:mb-6 sm:pt-0">
-        <LanguageSwitch className="absolute top-0 right-0 w-20" />
-        <h1 className="font-display text-2xl font-bold tracking-wide text-gold-300 sm:px-24 sm:text-3xl">{t('app.title')}</h1>
-        <p className="mt-1 text-sm text-parchment-300">{t('app.subtitle')}</p>
+    <div className="mx-auto max-w-[1240px] px-3 pb-8 sm:px-6">
+      <header className="masthead">
+        <h1 className="flex items-center gap-3 font-display font-bold text-parchment-50">
+          <img width="40" height="40" src="./favicon.svg" alt="" />
+          {t('app.title')}
+        </h1>
+        <nav className="flex gap-5 text-sm font-medium text-parchment-200">
+          <a href="#vocation-heading">{t('app.settings')}</a>
+          <a href="#wheel-heading">{t('app.wheel')}</a>
+          <a href="#rotation-heading">{t('rotation.title')}</a>
+          <a href="#results-heading">{t('app.results')}</a>
+          {shown && <a href="#export-heading">{t('app.export')}</a>}
+        </nav>
+        <LanguageSwitch className="w-20" />
       </header>
 
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start lg:gap-5">
-        <div className="flex flex-col gap-3">
-          <VocationPicker value={inputs.vocation} onChange={(vocation) => update({ vocation })} />
+      <div className="grid gap-4 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-6">
+        <div className="settings min-w-0">
+          <VocationPicker value={inputs.vocation} onChange={(vocation) => {
+            setPreview('main');
+            update({ vocation });
+          }} />
           <CharacterPanel vocation={inputs.vocation} value={inputs} max={maxPoints} onChange={update} />
-          <MonsterSearch value={spot} ready={monstersReady} onChange={(monsters) => update({ monsters })} />
+          <MonsterSearch value={spot} ready={monstersReady} onChange={(monsters) => {
+            update({ monsters });
+            // Clearing a spot restores community averages, switching vocations preserves them.
+            if (!monsters.length && Object.keys(spellPrefs.targets).length) updateSpellPrefs({ targets: {} });
+          }} />
           <FightContextPanel value={context} onChange={update} priority={inputs.priority} onPriorityChange={(priority) => update({ priority })} />
           <GemsPanel vocation={inputs.vocation} gems={gems} mods={wheel.mods} emptyVessels={emptyVessels} onChange={setGems} />
           <EquipmentPanel
@@ -179,20 +193,27 @@ function Optimizer({ onReset }: { onReset: () => void }) {
             onWeapons={setWeaponPrefs}
             charmPicks={current ? shown?.charms : undefined}
           />
-          <ResetButton vocation={inputs.vocation} onReset={onReset} />
-          <DebugCopy input={request} />
+          <div className="space-y-2 py-4">
+            <ResetButton vocation={inputs.vocation} onReset={onReset} />
+            <DebugCopy input={request} />
+          </div>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-4">
           <Panel
             title={t('app.wheelTitle', { vocation: VOCATION_LABELS[resultVocation] })}
             headingId="wheel-heading"
+            className="wheel-panel"
+            aside={<span role="status" className="text-sm font-medium tabular-nums text-gold-300">
+              {busy ? t('app.busy') : t('wheel.pointsUsed', { n: viewed?.pointsUsed ?? 0 })}
+            </span>}
           >
-            {gems.length === 0 && (
-              <p role="note" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-                {t('app.noGems')}{' '}
-                <a href="#gems-heading" className="font-medium text-gold-300 underline hover:text-gold-200">{t('app.noGemsLink')}</a>
-              </p>
+            {!request && <a className="start-link" href="#character-heading">{t('app.start')}</a>}
+            {viewed && 'wheelEffect' in viewed && viewed.wheelEffect && (
+              <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-parchment-300">
+                <span>{t('results.damage')} <strong className="text-offense">{formatEffect(viewed.wheelEffect.dmg)}</strong></span>
+                <span>{t('results.ehp')} <strong className="text-defense">{formatEffect(viewed.wheelEffect.ehp)}</strong></span>
+              </div>
             )}
             {small && (
               <div role="note" className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-xs text-sky-100">
@@ -203,21 +224,27 @@ function Optimizer({ onReset }: { onReset: () => void }) {
                     dmg: Math.round(small.comparison!.effect.dmg * 10) / 10,
                   })}
                 </span>
-                <button type="button" onClick={() => setShowSmall(!previewSmall)} className="rounded-md border border-sky-400/50 px-2 py-0.5 font-medium text-sky-100 hover:bg-sky-500/20">
+                <button type="button" onClick={() => setPreview(previewSmall ? 'main' : 'small')} className="rounded-md border border-sky-400/50 px-2 py-0.5 font-medium text-sky-100 hover:bg-sky-500/20">
                   {t(previewSmall ? 'smallPull.back' : 'smallPull.preview')}
                 </button>
               </div>
             )}
             {previewSmall && <p className="mb-2 text-center text-xs font-medium text-sky-200">{t('smallPull.previewTitle')}</p>}
-            {showOwn && current && shown?.comparison && (
+            {previewOwn && (
               <p className="mb-2 text-center text-xs font-medium text-gold-300">{t('compare.ownWheel')}</p>
             )}
             <WheelChart
               wheel={resultWheel}
-              result={previewSmall ? small : showOwn && current && shown?.comparison ? shown.comparison : shown}
-              vessels={previewSmall ? small!.vessels : shown?.vessels}
+              result={viewed}
+              vessels={viewed?.vessels}
               mods={resultWheel.mods}
             />
+            {shown && gems.length === 0 && (
+              <p role="note" className="mt-3 border-t border-ink-600 pt-3 text-xs text-parchment-300">
+                {t('app.noGems')}{' '}
+                <a href="#gems-heading" className="font-medium text-gold-300 underline hover:text-gold-200">{t('app.noGemsLink')}</a>
+              </p>
+            )}
           </Panel>
           <Panel title={t('rotation.title')} headingId="rotation-heading">
             <RotationPanel
@@ -251,7 +278,7 @@ function Optimizer({ onReset }: { onReset: () => void }) {
               />
             </Panel>
           )}
-          <Panel title={t('app.summaryTitle')} headingId="results-heading">
+          <Panel title={t(previewOwn || previewSmall ? 'app.main' : 'app.summaryTitle')} headingId="results-heading">
             {shown && !gearRequest && (
               <p role="note" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
                 {t(inputs.vocation === 'monk' ? 'app.noGearMonk' : 'app.noGear')}{' '}
@@ -270,18 +297,26 @@ function Optimizer({ onReset }: { onReset: () => void }) {
             <Panel title={t('compare.title')} headingId="compare-heading">
               <ComparePanel
                 code={compareCode}
-                onCode={(c) => setCompareCode(() => c)}
+                onCode={(c) => {
+                  setPreview('main');
+                  setCompareCode(() => c);
+                }}
                 own={own}
                 vocation={inputs.vocation}
-                comparison={current && compareWith ? shown.comparison : undefined}
-                showOwn={showOwn}
-                onShowOwn={setShowOwn}
+                comparison={comparison}
+                showOwn={previewOwn}
+                onShowOwn={(on) => setPreview(on ? 'own' : 'main')}
               />
             </Panel>
           )}
           {shown && (
             <Panel title={t('export.title')} headingId="export-heading">
-              <ExportPanel key={(previewSmall ? small!.plannerCode : shown.plannerCode) ?? ''} code={previewSmall ? small!.plannerCode : shown.plannerCode} />
+              {busy ? <p role="status">{t('app.busy')}</p> : (
+                <>
+                  <p className="mb-2 text-sm text-gold-300">{t(previewOwn ? 'compare.ownWheel' : previewSmall ? 'smallPull.previewTitle' : 'app.main')}</p>
+                  <ExportPanel key={viewed?.plannerCode} code={viewed?.plannerCode} />
+                </>
+              )}
             </Panel>
           )}
           {shown && (

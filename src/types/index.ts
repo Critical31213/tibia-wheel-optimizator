@@ -715,6 +715,8 @@ export interface ComparisonItem {
 
 /** D89: the player's wheel valued with the same rotation, stances, gear and gems as the optimal build. */
 export interface WheelComparison {
+  vessels: VesselAssignment[];
+  plannerCode: string;
   allocation: Record<SliceId, number>;
   pointsUsed: number;
   revelations: ActivatedRevelation[];

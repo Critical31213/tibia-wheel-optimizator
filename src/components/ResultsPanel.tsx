@@ -1,7 +1,7 @@
 import type { PerkCategory } from '../types';
 import type { BuildResult } from '../lib/api';
 import { engineText, useT } from '../i18n';
-import { cx, formatNumber } from '../lib/labels';
+import { cx, formatEffect, formatNumber } from '../lib/labels';
 import { groupConvictions } from '../lib/vessels';
 
 const CATEGORY_TEXT: Record<PerkCategory, string> = {
@@ -10,14 +10,12 @@ const CATEGORY_TEXT: Record<PerkCategory, string> = {
   utility: 'text-utility',
 };
 
-const pct = (n: number) => `${n >= 0 ? '+' : '−'}${formatNumber(Math.abs(Math.round(n * 10) / 10))}%`;
-
 /** D58: what the wheel adds, as one number. */
 function EffectTile({ label, value, color }: { label: string; value: number; color: string }) {
   return (
     <div className="rounded-lg border border-ink-700 bg-ink-950/50 px-3 py-2">
       <p className="text-xs text-parchment-300">{label}</p>
-      <p className={cx('text-xl font-semibold tabular-nums', color)}>{pct(value)}</p>
+      <p className={cx('text-xl font-semibold tabular-nums', color)}>{formatEffect(value)}</p>
     </div>
   );
 }

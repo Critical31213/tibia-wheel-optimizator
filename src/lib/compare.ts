@@ -14,7 +14,12 @@ export const MAX_COMPARE_CODE = 300;
 export function codeFromText(text: string): string {
   const s = text.trim();
   const m = /[?&]code=([^&#\s]+)/.exec(s);
-  return m ? decodeURIComponent(m[1]) : s;
+  if (!m) return s;
+  try {
+    return decodeURIComponent(m[1]);
+  } catch {
+    return ''; // Incomplete percent escape while typing or pasting a link.
+  }
 }
 
 /** Own wheel from a code / link; null when it is not a planner code. */

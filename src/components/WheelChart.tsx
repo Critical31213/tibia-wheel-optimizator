@@ -338,74 +338,75 @@ export function WheelChart({ wheel, result, vessels, mods }: WheelChartProps) {
 
   return (
     <div>
-      <div className="relative mx-auto aspect-square w-full max-w-[522px]">
-        <canvas
-          ref={canvas}
-          width={SIZE}
-          height={SIZE}
-          role="img"
-          aria-label={t('wheel.aria')}
-          className={cx('size-full touch-manipulation', hover && 'cursor-pointer')}
-          onPointerMove={onMove}
-          onPointerDown={onMove}
-          onPointerLeave={() => setHover(null)}
-        />
-        {failed && <p className="absolute inset-0 grid place-items-center text-xs text-parchment-400">{t('wheel.imagesFailed')}</p>}
+      <div className="landscape">
+        <div className="relative mx-auto aspect-square w-full max-w-[522px]">
+          <canvas
+            ref={canvas}
+            width={SIZE}
+            height={SIZE}
+            role="img"
+            aria-label={t('wheel.aria')}
+            className={cx('size-full touch-manipulation', hover && 'cursor-pointer')}
+            onPointerMove={onMove}
+            onPointerDown={onMove}
+            onPointerLeave={() => setHover(null)}
+          />
+          {failed && <p className="absolute inset-0 grid place-items-center text-xs text-parchment-400">{t('wheel.imagesFailed')}</p>}
 
-        {anchor && (tile || cornerHover) && (
-          <div
-            role="tooltip"
-            className="pointer-events-none absolute z-10 w-56 rounded-lg border border-gold-700 bg-ink-850/95 p-2.5 text-xs shadow-xl shadow-black/60"
-            style={{
-              left: `${Math.min(78, Math.max(22, (anchor.x / SIZE) * 100))}%`,
-              top: `${(anchor.y / SIZE) * 100}%`,
-              transform: `translate(-50%, ${anchor.y > C ? 'calc(-100% - 18px)' : '18px'})`,
-            }}
-          >
-            {tile ? (
-              <>
-                <p className="font-semibold text-parchment-50">{tile.slice.conviction.name}</p>
-                <p className="mt-0.5 text-parchment-300">{tile.slice.conviction.description}</p>
-                <p className="mt-1.5 flex justify-between gap-2 text-parchment-200">
-                  <span style={{ color: DOMAIN_COLORS[tile.slice.domain].text }}>
-                    {t(`domain.${tile.slice.domain}`)} · {t('wheel.ring', { ring: tile.slice.ring })}
-                  </span>
-                  <span className="tabular-nums">
-                    {tile.points}/{tile.slice.capacity}
-                  </span>
-                </p>
-                <p className="mt-0.5 text-parchment-400">
-                  {t(`category.${tile.slice.conviction.category}`)} · {tile.slice.dedicationLabel}
-                </p>
-              </>
-            ) : (
-              cornerHover && (
+          {anchor && (tile || cornerHover) && (
+            <div
+              role="tooltip"
+              className="pointer-events-none absolute z-10 w-56 rounded-lg border border-gold-700 bg-ink-850/95 p-2.5 text-xs shadow-xl shadow-black/60"
+              style={{
+                left: `clamp(7rem, ${(anchor.x / SIZE) * 100}%, 100% - 7rem)`,
+                top: `${(anchor.y / SIZE) * 100}%`,
+                transform: `translate(-50%, ${anchor.y > C ? 'calc(-100% - 18px)' : '18px'})`,
+              }}
+            >
+              {tile ? (
                 <>
-                  <p className="font-semibold" style={{ color: DOMAIN_COLORS[cornerHover.domain].text }}>
-                    {revOf(cornerHover.domain)?.name}
-                  </p>
-                  <p className="mt-0.5 text-parchment-300">{revOf(cornerHover.domain)?.description}</p>
+                  <p className="font-semibold text-parchment-50">{tile.slice.conviction.name}</p>
+                  <p className="mt-0.5 text-parchment-300">{tile.slice.conviction.description}</p>
                   <p className="mt-1.5 flex justify-between gap-2 text-parchment-200">
-                    <span>
-                      {t('results.stage', { stage: cornerHover.stage, total: 3 })}
-                      {cornerHover.stage < 3 && t('results.nextStage', { points: formatNumber(THRESHOLDS[cornerHover.stage + 1]) })}
+                    <span style={{ color: DOMAIN_COLORS[tile.slice.domain].text }}>
+                      {t(`domain.${tile.slice.domain}`)} · {t('wheel.ring', { ring: tile.slice.ring })}
                     </span>
-                    <span className="tabular-nums">{t('wheel.revelationPts', { n: formatNumber(cornerHover.revelation?.domainPoints ?? 0) })}</span>
+                    <span className="tabular-nums">
+                      {tile.points}/{tile.slice.capacity}
+                    </span>
+                  </p>
+                  <p className="mt-0.5 text-parchment-400">
+                    {t(`category.${tile.slice.conviction.category}`)} · {tile.slice.dedicationLabel}
                   </p>
                 </>
-              )
-            )}
-          </div>
-        )}
-        <ul className="sr-only">
-          {tiles.map((x) => (
-            <li key={x.slice.id}>
-              {t('wheel.sliceAria', { domain: t(`domain.${x.slice.domain}`), ring: x.slice.ring, name: x.slice.conviction.name, points: x.points, capacity: x.slice.capacity })}
-            </li>
-          ))}
-        </ul>
+              ) : (
+                cornerHover && (
+                  <>
+                    <p className="font-semibold" style={{ color: DOMAIN_COLORS[cornerHover.domain].text }}>
+                      {revOf(cornerHover.domain)?.name}
+                    </p>
+                    <p className="mt-0.5 text-parchment-300">{revOf(cornerHover.domain)?.description}</p>
+                    <p className="mt-1.5 flex justify-between gap-2 text-parchment-200">
+                      <span>
+                        {t('results.stage', { stage: cornerHover.stage, total: 3 })}
+                        {cornerHover.stage < 3 && t('results.nextStage', { points: formatNumber(THRESHOLDS[cornerHover.stage + 1]) })}
+                      </span>
+                      <span className="tabular-nums">{t('wheel.revelationPts', { n: formatNumber(cornerHover.revelation?.domainPoints ?? 0) })}</span>
+                    </p>
+                  </>
+                )
+              )}
+            </div>
+          )}
+          <ul className="sr-only">
+            {tiles.map((x) => (
+              <li key={x.slice.id}>
+                {t('wheel.sliceAria', { domain: t(`domain.${x.slice.domain}`), ring: x.slice.ring, name: x.slice.conviction.name, points: x.points, capacity: x.slice.capacity })}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-
       {vessels && vessels.length > 0 && <VesselGems vocation={wheel.vocation} vessels={vessels} mods={mods} />}
 
       {result && result.revelations.length > 0 && (
@@ -440,7 +441,7 @@ export function WheelChart({ wheel, result, vessels, mods }: WheelChartProps) {
       )}
 
       <p className="mt-2 text-xs text-parchment-400">
-        {t('wheel.pointsUsed', { n: formatNumber(result?.pointsUsed ?? 0) })} · {t('wheel.hint')} {t('wheel.credit')}
+        {t('wheel.hint')} {t('wheel.credit')}
       </p>
     </div>
   );

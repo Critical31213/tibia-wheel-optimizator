@@ -2580,7 +2580,7 @@ function compareWheel(p: Prepared, best: BuildResult, own: Readonly<Record<strin
   const { st: o, invalid } = stateOf(wheel, own);
   // D129: stages with the placed Revelation Mastery gems, as the main result shows them.
   const stB = best.revelations.map((r) => r.stage);
-  const stO = placedBuild(p, o).stages;
+  const { stages: stO, finalRev, vessels } = placedBuild(p, o);
   const wB = rawTotals(wheel, parts, b.alloc, stB, false);
   const wO = rawTotals(wheel, parts, o.alloc, stO, false);
   const diff = sub(wB, wO);
@@ -2639,11 +2639,12 @@ function compareWheel(p: Prepared, best: BuildResult, own: Readonly<Record<strin
   wheel.slices.forEach((s, i) => {
     if (o.alloc[i] > 0) allocation[s.slice.id] = o.alloc[i];
   });
-  const rm = p.gemRm[o.vessels];
   return {
+    vessels,
+    plannerCode: plannerCodeFor(p.input.vocation, allocation, vessels),
     allocation,
     pointsUsed: o.used,
-    revelations: wheel.revelations.map((r, d) => ({ perk: r.perk, stage: stO[d], domainPoints: o.slicesRev[d] + rm[d] })),
+    revelations: wheel.revelations.map((r, d) => ({ perk: r.perk, stage: stO[d], domainPoints: finalRev[d] })),
     score,
     effect: effectOf(v, diff),
     relative,

@@ -1,6 +1,7 @@
 /** Serialisation of the user's inputs (URL query string + localStorage). Pure. */
 import { MELEE_SKILLS, VOCATIONS } from '../types';
 import type { CharacterStats, FightContext, FightMode, MeleeSkill, Vocation } from '../types';
+import { pointsForLevel, MAX_EXTRA_POINTS } from '../engine/points';
 import { clamp, snapPriority } from './labels';
 
 export interface MonsterEntry {
@@ -50,7 +51,7 @@ export const contextOf = (s: Pick<InputState, 'mode'>): FightContext => ({ mode:
 export const MAX_POINTS = 4000;
 export const MAX_LEVEL = 5000;
 export const MAX_SKILL = 200;
-export const MAX_SCROLLS = 1000;
+export const MAX_SCROLLS = MAX_EXTRA_POINTS;
 export const MAX_MONSTERS = 10;
 export const MIN_WEIGHT = 0.1;
 export const MAX_WEIGHT = 99999;
@@ -172,7 +173,7 @@ export function fromQuery(search: string): Partial<InputState> {
   const get = (k: keyof typeof KEYS) => q.get(KEYS[k]) ?? undefined;
   const opt = (k: keyof typeof KEYS) => q.get(KEYS[k]) ?? empty;
   const m = q.get(KEYS.monsters) ?? (empty === null ? '' : undefined);
-  return sanitize({
+  const state = sanitize({
     vocation: get('vocation'),
     points: get('points'),
     level: opt('level'),
@@ -185,6 +186,12 @@ export function fromQuery(search: string): Partial<InputState> {
     monsters: m === undefined ? undefined : decodeMonsters(m),
     mode: get('mode'),
   });
+  // A level-only link must not inherit the previous character's point budget.
+  if (state.level != null && state.points === undefined) {
+    state.scrolls ??= 0;
+    state.points = Math.min(MAX_POINTS, pointsForLevel(state.level, state.scrolls));
+  }
+  return state;
 }
 
 /** Drops monster ids that do not exist in the dataset (stale link / storage). */

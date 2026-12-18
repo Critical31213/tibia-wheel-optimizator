@@ -206,7 +206,7 @@ export function RotationPanel({ presets, customSpells, spells, excludable, targe
         </div>
       )}
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 sm:divide-x sm:divide-ink-700">
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:divide-x sm:divide-ink-700">
         <div>
           <label htmlFor={`${id}-fs`} className="block text-xs text-parchment-300">
             {t('rotation.forced')}

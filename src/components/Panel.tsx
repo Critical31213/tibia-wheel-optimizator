@@ -14,7 +14,7 @@ interface PanelProps {
   children: ReactNode;
 }
 
-/** Bordered card with a small-caps heading. Used for every section. */
+/** Shared section heading, help and actions. */
 export function Panel({ title, step, headingId, aside, className, children }: PanelProps) {
   const t = useT();
   const key = headingId && `help.${headingId.replace(/-heading$/, '')}`;
@@ -27,9 +27,9 @@ export function Panel({ title, step, headingId, aside, className, children }: Pa
             {step !== undefined && (
               <span
                 aria-hidden="true"
-                className="grid size-6 place-items-center rounded-full border border-gold-600 bg-ink-950 text-xs text-gold-300"
+                className="font-mono text-sm text-gold-400"
               >
-                {step}
+                {String(step).padStart(2, '0')}
               </span>
             )}
             {title}

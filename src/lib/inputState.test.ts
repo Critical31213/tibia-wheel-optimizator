@@ -13,6 +13,14 @@ import {
   withKnownMonsters,
 } from './inputState';
 
+describe('linked point budget', () => {
+  it('derives points only when the link has no manual budget', () => {
+    expect(fromQuery('?lv=650&sc=20')).toMatchObject({ points: 620 });
+    expect(fromQuery('?lv=5000')).toMatchObject({ points: 4000, scrolls: 0 });
+    expect(fromQuery('?lv=650&p=0')).toMatchObject({ points: 0 });
+  });
+});
+
 describe('melee skill (D51)', () => {
   it('round-trips for knights only', () => {
     expect(fromQuery(toQuery({ ...DEFAULT_INPUTS, meleeSkill: 'club' })).meleeSkill).toBe('club');
