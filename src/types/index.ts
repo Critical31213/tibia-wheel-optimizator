@@ -382,6 +382,7 @@ export interface WeightedMonster {
 // ---------------------------------------------------------------------------
 
 export interface OptimizerInput {
+  searchMode?: 'fast' | 'accurate' | 'deep';
   vocation: Vocation;
   /** D89: the player's own wheel (points per slice) to compare with the optimal build. */
   compareWith?: Record<SliceId, number>;
@@ -639,7 +640,31 @@ export interface ActivatedRevelation {
   domainPoints: number;
 }
 
+export interface CombatMetrics {
+  hp: number;
+  mitigation: number;
+  ehp: number | null;
+  dps: number;
+  charmDps: number;
+  lifePerSecond: number;
+  simulation: { seconds: number; damage: number; idle: number; casts: { name: string; count: number }[] };
+}
+
+export interface PullSummary {
+  samples: number;
+  wins: number;
+  ties: number;
+  seconds: number;
+  small: number;
+  large: number;
+  mean: number;
+  loss: number;
+}
+
 export interface OptimizerResult {
+  pulls?: PullSummary;
+  pullOptions?: { label: string; labelMsg?: EngineMessage; code?: string; summary: PullSummary }[];
+  combat?: { empty: CombatMetrics; built: CombatMetrics };
   /** D93: charms assigned to the spot's creatures (when the player entered charms). */
   charms?: CharmResult[];
   /** Points invested per slice (only slices with > 0 points). */
@@ -715,6 +740,7 @@ export interface ComparisonItem {
 
 /** D89: the player's wheel valued with the same rotation, stances, gear and gems as the optimal build. */
 export interface WheelComparison {
+  combat: CombatMetrics;
   vessels: VesselAssignment[];
   plannerCode: string;
   allocation: Record<SliceId, number>;

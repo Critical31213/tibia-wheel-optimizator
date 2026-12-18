@@ -1,3 +1,5 @@
+import { PullResults } from './PullResults';
+import { CombatTable } from './CombatTable';
 import type { PerkCategory } from '../types';
 import type { BuildResult } from '../lib/api';
 import { engineText, useT } from '../i18n';
@@ -47,6 +49,8 @@ export function ResultsPanel({ result }: ResultsPanelProps) {
         {t('results.vsEmpty')} {t('results.pointsUsed', { used: formatNumber(result.pointsUsed), total: formatNumber(result.pointsTotal) })}
       </p>
 
+      <PullResults result={result} />
+      {result.combat && <CombatTable before={result.combat.empty} after={result.combat.built} />}
       {result.convictions.length > 0 && (
         <>
           <SubHeading>{t('results.convictions')}</SubHeading>

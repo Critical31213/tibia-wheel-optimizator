@@ -6,7 +6,7 @@ Provide the app with a static, searchable dataset of Tibia monsters: hitpoints,
 experience, elemental damage modifiers (how much damage the monster *takes* per
 element), damage types it *deals*, an estimated max damage, image and source
 link. The data is scraped **offline** from [tibiopedia.pl](https://tibiopedia.pl)
-and committed as JSON (see decision D2 in `WORKLOG.md`).
+and committed as JSON (see decision D2 in [the archive](../history/decisions.md)).
 
 Wheel of Destiny data (official planner facts, spell metadata) is documented separately in
 [`wheel-data.md`](wheel-data.md).
@@ -195,14 +195,3 @@ elements by `damageShares` when present, else equally. Creatures not found on th
 - `scripts/` is not part of any `tsconfig` project, so `tsc -b` does not
   type-check the scraper (tsx runs it without type checking).
 - No boss/category flag is stored, because `Monster` has no such field.
-
-## Work log
-
-- 2026-11-18 — Investigated tibiopedia.pl (cookie-gated language splash,
-  `/monsters/all` list, `#monsterDetail` structure). Wrote cheerio-based
-  scraper with cache/retries/delay, scraped the full list of included
-  sections, wrote search API + helpers, tests and this document.
-- 2026-11-18 — (resumed after interruption) Completed the scrape: 2006
-  monsters (≈2000 pages fetched at 2 workers / 400 ms, all cached). Added
-  parsing of legacy text-only attack lists, ignored `agony`, treated HP 0 as
-  unknown. Fixed Grim Reaper spot check (death 20). Tests 20/20, `tsc -b` clean.

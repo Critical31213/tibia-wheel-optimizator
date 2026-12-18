@@ -226,10 +226,28 @@ Optional `input.gear` (owned items per slot, D75): `wearBest` picks the set for 
 The own wheel is turned into a search state (`stateOf`: slices placed in unlock order; points on slices that are
 not unlocked or over capacity are dropped and listed in `invalid`) and valued with the build's plan: the same
 rotation, stances, gear and owned gems placed optimally. Wheel values exclude the rotation base
-(`rawTotals(..., false)`): `relative` = own / optimal in %, `score` / `effect` = optimal − own. Verdict: `equal`
+(`rawTotals(..., false)`): `relative` = own / suggested in %, `score` = suggested − own. The displayed damage and EHP gains use the own build as the denominator. Verdict: `equal`
 (within 0.5 %), `close` (within 5 %), `worse`, or `better` (the beam missed it). `items` are the differences:
 slices (dedication + conviction), revelation stages and the vessel state, each with its gain, largest first;
 `reasons` name the top gains and losses and a points mismatch.
+
+### Deep hunt scenarios
+
+`pulls.ts` compares candidate rotations over three consecutive packs per scenario.
+The grid crosses pack size (6/8/12/16/20), area coverage (50/75/100%), travel (2/6/10 s)
+and allied damage (0/1/3 times the main empty-wheel DPS). All scenarios have equal weight.
+Travel advances cooldowns without adding cast demand. Divine Grenade lands on the first
+turn boundary at or after three seconds. A pending blast cannot follow the player to a new pack.
+
+Each monster uses the spot's weighted mean HP and each attack uses the rotation's
+average damage per target. Secondary targets rotate. Excess damage is discarded.
+Ally and charm damage scale with the surviving share of the pack and coverage.
+The simulation does not reproduce positioning, individual resists or random crit streaks.
+
+The priority slider blends main time / candidate time with candidate EHP / main EHP.
+Builds within 0.5% of the best score share a tie. The table ranks by mean percentage
+shortfall from each scenario leader and groups results within 0.5 percentage points.
+Times exclude travel. A trial exceeding 300 turns per pack for any candidate is omitted for all.
 
 ## 4. Gems (`gems.ts`)
 
@@ -298,20 +316,22 @@ slices (dedication + conviction), revelation stages and the vessel state, each w
 ## Gain effects (D55)
 
 Gem recommendations, upgrades (`effect`, `effectToMax`), weapon picks and reshapes carry `effect: GainEffect`
-(`effectOf` in `gems.ts`): `dmg` = the unblended `Parts.off` (% damage per turn), `ehp` = `Parts.def / threat` (% effective HP).
+(`effectOf` in `gems.ts`): `dmg` = the unblended `Parts.off` (% damage per turn), `ehp` = `Parts.def / threat` (weighted defense including sustain).
 The blended `gain` / `delta` stays the ranking value. Replacement gems subtract the weakest placed gem's effect;
 re-optimized Revelation Mastery gems add the regular basics' effect to the with/without wheel difference
 (`objectiveParts`). Weapons use `loadoutValuer` (unblended `loadoutScorer`).
 
-D58: `BuildResult.wheelEffect` = what the wheel and its gems add over an empty wheel. `offenseScore` / `defenseScore` (share
-of the full-wheel maximum) stay for alternatives only. D130: `dmg` is the exact gain of the rotation damage table: the built
-rotation (`wheelRotation`, on `v.boosted(skill)` = the model with the skill boost slices' main skill / magic level) over the
-same model without wheel bonuses, charm procs left out (`hitTotal`); the table and the spell list use the same boosted model.
-D149: with a built Ballistic Mastery / Positional Tactics that model is `v.uniqueModel`, so their damage is in the hits
-and the 30 s window, and their value leaves `other`.
-`other` = offense the build value counts outside that table (`otherOff`: mana leech and the other unique convictions, augments of
-non-rotation spells, passive revelations / avatars, gem momentum and mana leech), shown as a separate line. `ehp` stays
-`effectOf(v, rawTotals(..., withBase = false))`. The search itself still ranks with the additive part tables.
+The build, empty wheel and comparison use the same rotation evaluator. Each applies its own
+skill boosts, unique convictions, revelation stages and earned cooldown reductions.
+`wheelEffect` reports relative changes in direct damage and EHP against the empty wheel.
+`combat.ts` reports charm damage separately and estimates life leech before overhealing.
+EHP divides HP by the remaining damage fraction for the selected damage mix. It excludes
+healing and dodge. Search rankings still include indirect benefits and sustain.
+
+The 300-second simulation schedules spells in two-second turns with cooldowns and expected
+critical damage. Its damage excludes charm procs. It cannot infer movement or pull timing
+from a Hunt Analyzer report. Compare measured damage over elapsed time separately from the
+client's hourly rate and any manually estimated active time.
 
 D60: after a full beam search, `improveSwaps` tries 1-for-1 swaps of a full slice for an empty slice of the same
 capacity (rebuilt with `replay`, must stay connected) and keeps strict improvements (up to 4 rounds). Fixes e.g. a

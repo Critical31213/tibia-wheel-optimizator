@@ -1,0 +1,20 @@
+{
+  "weapon": {"weaponId":"sanguine-bow","level":7,"perks":[0,2,2,1,0,0,0],"shaped":[{"level":1,"replaces":0,"option":"autoSkillScaling"}]},
+  "setup": {
+    "fire": {"fixedCharms":{"burning-book":"freeze","rage-squid":"poison"}},
+    "root": {"autoCharms":true,"stances":["Divine Defiance"]},
+    "nimmersatt": {"autoCharms":true}
+  },
+  "wheels": {
+    "fire": "P1Y2BgSJl2goGBwZshBUgaeYMIIwYUIP__vzzff3kRjf-oAAA",
+    "root": "P1Y2AAAyMGhhSGFG8jI28GBiAJFEnxZoAB-f__5fn-y4togBhsSf9hAAA",
+    "nimmersatt": "P1Y2BgYDACYgbvFAYYE0ykeAOJE9NATPn__-X5_qtxyv5HBQA"
+  },
+  "sessions": [
+    {"spot":"fire","levelAfter":871,"hp":10731,"displayedML":43,"displayedDistance":207,"report":"Session: 01:15h\nRaw XP/h: 7,365,886\nDamage: 5,599,843\nDamage/h: 7,336,909\nHealing: 883,139\nHealing/h: 1,157,125"},
+    {"spot":"fire","levelAfter":872,"hp":10743,"displayedML":43,"displayedDistance":207,"report":"Session: 00:50h\nRaw XP/h: 8,892,845\nDamage: 4,187,587\nDamage/h: 7,380,048\nHealing: 706,579\nHealing/h: 1,245,449"},
+    {"spot":"fire","levelAfter":868,"excludeReason":"Possible break or mixed session","hp":10695,"displayedML":43,"displayedDistance":200,"report":"Session: 02:06h\nRaw XP/h: 2,902,691\nDamage: 4,542,701\nDamage/h: 2,545,141\nHealing: 800,384\nHealing/h: 448,469"},
+    {"spot":"root","levelAfter":869,"hp":10407,"displayedML":42,"displayedDistance":147,"report":"Session: 01:17h\nRaw XP/h: 7,096,199\nDamage: 5,750,052\nDamage/h: 8,192,659\nHealing: 1,350,991\nHealing/h: 1,925,338"},
+    {"spot":"nimmersatt","levelAfter":870,"hp":10169,"displayedML":38,"displayedDistance":203,"report":"Session: 00:38h\nRaw XP/h: 8,109,847\nDamage: 4,988,798\nDamage/h: 8,178,767\nHealing: 894,626\nHealing/h: 1,466,673","partyMinutes":35,"partyPersonalDamage":4983420}
+  ]
+}

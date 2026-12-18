@@ -1,3 +1,4 @@
+import { comparePulls, type PullPlan } from './pulls';
 /**
  * Beam search over complete slice fills (directed unlock graph) with revelation look-ahead (incl. owned
  * Revelation Mastery gems), greedy completion with a partially filled last slice, gem placement,
@@ -40,6 +41,7 @@ import type {
   WeaponReshape,
   WeaponResult,
 } from '../types';
+import { combatMetrics, gainPct } from './combat';
 import { CUSTOM_ROTATION_ID } from '../types';
 import { ammoFor, shapedPerk, shapingId, shapingOptions, weaponsFor, type Ammo, type Perk as ProfPerk, type Weapon } from '../data/proficiency';
 import { choosePerks, loadoutCharacter, loadoutOf, loadoutParts, ownedOptions, type Loadout } from './proficiency';
@@ -627,7 +629,7 @@ function stat(key: EngineMessageKey, value: string, category: StatLine['category
   return { label: t.text, labelMsg: t.msg, value, category };
 }
 
-function statLines(wheel: EngineWheel, alloc: Int32Array, stages: number[], env: GemEnv, vessels: OptimizerResult['vessels']): StatLine[] {
+function statLines(wheel: EngineWheel, alloc: Int32Array, stages: number[], env: GemEnv, vessels: OptimizerResult['vessels']) {
   let hp = 0;
   let mana = 0;
   let cap = 0;
@@ -688,7 +690,8 @@ function statLines(wheel: EngineWheel, alloc: Int32Array, stages: number[], env:
   if (workshop > 0) lines.push(stat('stat.workshop', `+${workshop}`, 'utility'));
   lines.push(...gemLines.lines);
   // D82: grouped by category (offense, defense, utility), order kept within a group.
-  return lines.map((l, i) => ({ l, i })).sort((a, b) => CATEGORY_ORDER[a.l.category] - CATEGORY_ORDER[b.l.category] || a.i - b.i).map((x) => x.l);
+  const stats = lines.map((l, i) => ({ l, i })).sort((a, b) => CATEGORY_ORDER[a.l.category] - CATEGORY_ORDER[b.l.category] || a.i - b.i).map((x) => x.l);
+  return { stats, hp, life, multiplier: mit * 0.075 + (gemLines.mitMult ?? 0) };
 }
 
 const CATEGORY_ORDER: Record<StatLine['category'], number> = { offense: 0, defense: 1, utility: 2 };
@@ -2046,27 +2049,52 @@ function otherOff(p: Prepared, alloc: ArrayLike<number>, env: GemEnv, vessels: r
   return off;
 }
 
-function assemble(p: Prepared, best: State): BuildResult {
-  const { input, wheel, v } = p;
-  const vesselSlices = wheel.vesselTiles.filter((i) => isFull(wheel, best.alloc, i)).length;
+// A plan may assume a wheel cooldown cut while screening. Only actual tiles grant it in a finished build.
+function withoutAssumedCuts(model: SpellModel, cuts: ValuationContext['preCd']): SpellModel {
+  if (!cuts?.size) return model;
+  const spells = new Map(model.spells);
+  for (const [name, cut] of cuts) {
+    const spell = spells.get(name);
+    if (spell) spells.set(name, { ...spell, cd: Math.max(0, (spell.cd ?? 0) - cut) });
+  }
+  return { ...model, spells };
+}
+
+function evaluateRotation(p: Prepared, best: State) {
+  const { wheel, v } = p;
   const { env, vessels, finalRev, stages } = placedBuild(p, best);
-  const built = wheelRotation(p, stages, best.alloc, vessels);
+  const built = wheelRotation(v.preCd ? { ...p, v: { ...v, preCd: undefined } } : p, stages, best.alloc, vessels);
   // D130: the table and the build's damage % use the same model (skill boost included) and rotation.
   const boost = skillBoost(wheel, best.alloc);
   // D149: with the modelled unique convictions (Ballistic Mastery's pierce, …) in the hits; their value leaves `other`.
   const uniques = wheel.slices.filter((s) => s.kind === 'unique' && MODELLED_UNIQUES.has(s.tile.conviction.name) && isFull(wheel, best.alloc, s.idx));
   const shown = uniques.length && v.uniqueModel ? v.uniqueModel(boost, new Set(uniques.map((s) => s.tile.conviction.name))) : null;
-  const tableModel = shown?.model ?? (boost && v.boosted ? v.boosted(boost) : v.model);
+  const tableModel = withoutAssumedCuts(shown?.model ?? (boost && v.boosted ? v.boosted(boost) : v.model), v.preCd);
   const wr = shown?.critExtra ? { ...built, critExtra: (built.critExtra ?? 0) + shown.critExtra } : built;
-  const r2 = (x: number) => Math.round(x * 100) / 100 || 0;
-  const plainTotal = hitTotal(rotation(v.model, NO_BONUS));
-  const linear = effectOf(v, rawTotals(wheel, p.parts, best.alloc, stages, false));
-  const other = r2(otherOff(p, best.alloc, env, vessels) - (shown ? uniques.reduce((a, s) => a + p.parts.convP[s.idx].off, 0) : 0));
+  const other = otherOff(p, best.alloc, env, vessels) - (shown ? uniques.reduce((a, s) => a + p.parts.convP[s.idx].off, 0) : 0);
+  return { env, vessels, finalRev, stages, tableModel, wr, other, rot: rotation(tableModel, wr) };
+}
+
+function evaluateBuild(p: Prepared, state: State) {
+  const result = evaluateRotation(p, state);
+  const { env, vessels, tableModel, wr, rot, stages, other } = result;
+  const { stats, hp, life, multiplier } = statLines(p.wheel, state.alloc, stages, env, vessels);
+  const baseHp = p.v.hp + workshopStat(env.grades);
+  const plain = withoutAssumedCuts(p.v.model, p.v.preCd);
+  const empty = combatMetrics(p.v, plain, NO_BONUS, rotation(plain, NO_BONUS), baseHp, 0, 0);
+  const built = combatMetrics(env.v, tableModel, wr, rot, baseHp + hp, multiplier, life);
   const wheelEffect: GainEffect = {
-    dmg: plainTotal > 0 ? r2(100 * (hitTotal(rotation(tableModel, wr)) / plainTotal - 1)) : linear.dmg,
-    ehp: linear.ehp,
-    ...(other > 0 ? { other } : {}),
+    dmg: gainPct(built.dps, empty.dps),
+    ehp: gainPct(built.ehp ?? 0, empty.ehp ?? 0),
+    ...(other > 0 ? { other: Math.round(other * 100) / 100 } : {}),
   };
+  return { ...result, stats, combat: { empty, built }, wheelEffect };
+}
+
+function assemble(p: Prepared, best: State): BuildResult {
+  const { input, wheel, v } = p;
+  const vesselSlices = wheel.vesselTiles.filter((i) => isFull(wheel, best.alloc, i)).length;
+  const { env, vessels, finalRev, stages, wr, tableModel, stats, combat, wheelEffect } = evaluateBuild(p, best);
 
   const allocation: Record<string, number> = {};
   wheel.slices.forEach((s, i) => {
@@ -2089,7 +2117,8 @@ function assemble(p: Prepared, best: State): BuildResult {
     domainPoints,
     revelations,
     convictions: namedConvictions(wheel, best.alloc, best.path),
-    stats: statLines(wheel, best.alloc, stages, env, vessels),
+    stats,
+    combat,
     offenseScore: norm(got.off, max.off),
     defenseScore: norm(got.def, max.def),
     wheelEffect,
@@ -2218,6 +2247,14 @@ function alternatives(p: Prepared, plans: Prepared[], main: State, count: number
   }
   const mainResult = assemble(p, main);
   const out: AlternativeBuild[] = [];
+  const deep = p.input.searchMode === 'deep' && p.v.model.context.mode === 'hunt';
+  const profiles = new Map<BuildResult, PullPlan>();
+  function track(build: BuildResult, q: Prepared, state: State) {
+    if (!deep || !build.combat?.built.ehp) return;
+    const { tableModel, wr, rot } = evaluateRotation(q, state);
+    profiles.set(build, { model: tableModel, wr, rot, ehp: build.combat.built.ehp });
+  }
+  track(mainResult, p, main);
   const revNameOf = (stages: number[], st: State, all: boolean) => {
     const altTop = topDomain(stages, DOMAIN_ORDER.map((_, d) => st.domainPts[d]));
     if (altTop < 0) return '';
@@ -2230,6 +2267,7 @@ function alternatives(p: Prepared, plans: Prepared[], main: State, count: number
   for (const [k, { c, st, plan }] of found.entries()) {
     const qa = c.priority === prio ? plan.p : prepare(p.input, c.priority, plan.p);
     const result = assemble(qa, st);
+    track(result, qa, st);
     const clash = shortNames.some((n, j) => j !== k && n === shortNames[k] && found[j].c.kind === 'revelationFocus');
     const revName = clash ? revNameOf(gridStages(p, st), st, true) : shortNames[k];
     const label =
@@ -2248,6 +2286,15 @@ function alternatives(p: Prepared, plans: Prepared[], main: State, count: number
     });
     out.push({ label: label.text, labelMsg: label.msg, tradeoff: tradeoff.text, tradeoffMsg: tradeoff.msg, relativeScore, result });
   }
+  if (out.length && profiles.size === out.length + 1) {
+    const rows = comparePulls([...profiles.values()], clampPriority(p.input.priority), mainResult.combat!.empty.dps);
+    if (rows.length) {
+      mainResult.pulls = rows[0];
+      mainResult.pullOptions = out.map(({ label, labelMsg, result }, i) => ({
+        label, labelMsg, code: result.plannerCode, summary: rows[i + 1],
+      }));
+    }
+  }
   return { ...mainResult, alternatives: out.sort((a, b) => b.relativeScore - a.relativeScore) };
 }
 
@@ -2261,13 +2308,10 @@ function alternatives(p: Prepared, plans: Prepared[], main: State, count: number
  * instead of the additive parts; the other offense and the defense stay as the parts value them.
  */
 function exactObjective(p: Prepared, st: State): number {
-  const parts = objectiveParts(p, st);
-  const { env, vessels, stages } = placedBuild(p, st);
-  const wr = wheelRotation(p, stages, st.alloc, vessels);
-  const boost = skillBoost(p.wheel, st.alloc);
-  const model = boost && p.v.boosted ? p.v.boosted(boost) : p.v.model;
-  const gain = (100 * (hitTotal(rotation(model, wr)) - hitTotal(rotation(p.v.model, NO_BONUS)))) / Math.max(1, p.v.model.total);
-  return p.blend({ ...parts, off: p.parts.baseP.off + gain + otherOff(p, st.alloc, env, vessels) }) - FORCED_PENALTY * vesselShort(p, st);
+  const { stages, rot, other } = evaluateRotation(p, st);
+  const parts = rawTotals(p.wheel, p.parts, st.alloc, stages);
+  const gain = (100 * (rot.total - rotation(p.v.model, NO_BONUS).total)) / Math.max(1, p.v.model.total);
+  return p.blend({ ...parts, off: p.parts.baseP.off + gain + other }) - FORCED_PENALTY * vesselShort(p, st);
 }
 
 function refine(p: Prepared, best: State): State {
@@ -2580,9 +2624,13 @@ function compareWheel(p: Prepared, best: BuildResult, own: Readonly<Record<strin
   const { st: o, invalid } = stateOf(wheel, own);
   // D129: stages with the placed Revelation Mastery gems, as the main result shows them.
   const stB = best.revelations.map((r) => r.stage);
-  const { stages: stO, finalRev, vessels } = placedBuild(p, o);
+  const { stages: stO, finalRev, vessels, combat: { built: ownCombat }, wheelEffect } = evaluateBuild(p, o);
+  const bestCombat = best.combat!.built;
   const wB = rawTotals(wheel, parts, b.alloc, stB, false);
   const wO = rawTotals(wheel, parts, o.alloc, stO, false);
+  // Rank with the same direct damage plus indirect utility on both sides.
+  wB.off = best.wheelEffect!.dmg + (best.wheelEffect!.other ?? 0);
+  wO.off = wheelEffect.dmg + (wheelEffect.other ?? 0);
   const diff = sub(wB, wO);
   const score = blend(diff);
   const relative = Math.round((100 * blend(wO)) / Math.max(1e-9, blend(wB)));
@@ -2646,7 +2694,11 @@ function compareWheel(p: Prepared, best: BuildResult, own: Readonly<Record<strin
     pointsUsed: o.used,
     revelations: wheel.revelations.map((r, d) => ({ perk: r.perk, stage: stO[d], domainPoints: finalRev[d] })),
     score,
-    effect: effectOf(v, diff),
+    combat: ownCombat,
+    effect: {
+      dmg: gainPct(bestCombat.dps, ownCombat.dps),
+      ehp: gainPct(bestCombat.ehp ?? 0, ownCombat.ehp ?? 0),
+    },
     relative,
     verdict,
     items,
@@ -2783,8 +2835,25 @@ function bestBuild(input: OptimizerInput): { p: Prepared; plans: Prepared[]; mai
     const top = screened[0];
     finalists = screened.filter((x, i) => i === 0 || (i === 1 && x.rank === top.rank && x.short === top.short && x.obj >= top.obj - 0.02 * Math.abs(top.obj))).map((x) => x.q);
   }
+  if (input.searchMode === 'fast') {
+    for (const q of finalists) consider(q, searchPlan(q, LIGHT_SEARCH));
+    return { p, plans, main: best ?? runSearch(p, p.tables, LIGHT_SEARCH) };
+  }
   for (const q of finalists) consider(q, searchPlan(q));
   let main = exactSwaps(p, withoutRevelationSpells(p, pureDamageCheck(p, refine(p, best ?? runSearch(p)))));
+  if (input.searchMode === 'deep') {
+    // Keep the normal winner. Test all rotations with a wider beam and refine each independently.
+    const deep = { width: BEAM_WIDTH * 3, complete: COMPLETE_TOP * 2 };
+    for (const q of plans) {
+      const candidate = exactSwaps(q, refine(q, searchPlan(q, deep)));
+      const rank = planRank(q, candidate);
+      if (!rank || rank < planRank(p, main) || vesselShort(q, candidate) > vesselShort(p, main)) continue;
+      if (exactObjective(q, candidate) > exactObjective(p, main) + 1e-9) {
+        p = q;
+        main = candidate;
+      }
+    }
+  }
   // D45: perks and weapon re-chosen with the build's rotation (stages, augments); kept when the re-searched build is better.
   const again = rechooseWeapon(p, main, plans.length > 1);
   if (again) ({ p, main } = again);

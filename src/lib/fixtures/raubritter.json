@@ -1,0 +1,38 @@
+{
+  "source": "User-provided screenshots, possibly different moments",
+  "report": "Session: 01:00h\nRaw XP Gain: 12,768 k\nRaw XP/h: 12,698 k\nDamage: 15,073 k\nDamage/h: 14,992 k\nHealing: 2,900,477\nHealing/h: 2,884,887\nKilled Monsters:\n281x raubritter chastener\n485x raubritter marksman\n641x raubritter skirmisher",
+  "character": {
+    "vocation": "paladin",
+    "level": 1196,
+    "displayed": {
+      "distance": 224,
+      "magicLevel": 47,
+      "hitPoints": 12049,
+      "lifeLeechPct": 50,
+      "manaLeechPct": 16,
+      "critChancePct": 10,
+      "critExtraPct": 58
+    }
+  },
+  "weapon": {
+    "id": "moonsilver-bow",
+    "level": 6,
+    "critExtraPct": 8,
+    "autoSkillPct": 10,
+    "etherealBarrageBasePct": 4,
+    "attackBonus": 2,
+    "spellDistancePct": 12,
+    "physicalPiercePct": 9
+  },
+  "wheel": {
+    "points": 1175,
+    "divineGrenade": 3,
+    "divineEmpowerment": 2,
+    "giftOfLife": 1,
+    "bonusHp": 1100,
+    "vesselHp": 100,
+    "mitigationMultiplierPct": 15,
+    "vesselMitigationMultiplierPct": 80,
+    "vessels": 5
+  }
+}

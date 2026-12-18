@@ -1,8 +1,6 @@
-# WORKLOG — Tibia Wheel of Destiny Optimizer
+# Historical decisions D1–D154
 
-Architectural and modelling decisions (newest on top since D36) and open issues.
-
-## Decisions (ADR-style, short)
+Later entries can supersede earlier ones. See [architecture](../../ARCHITECTURE.md) for current behavior.
 
 | # | Date | Decision | Reason |
 |---|------|----------|--------|
@@ -160,16 +158,3 @@ Architectural and modelling decisions (newest on top since D36) and open issues.
 | D38 | 2026-11-19 | Revelation reach pays for vessels: an RM gem counts only in an unlocked greater vessel (the 3rd vessel at the earliest), so reach adds the cheapest fill that unlocks enough vessel nodes (nodes on that path count toward the domain). The forced-stage penalty is graded per missing stage, so the search sees progress; before, low-valued revelations (e.g. druid Blessing of the Grove III at 1000 points) were not reached although marked reachable. | Clarify the RM-gem reach. A sweep (all vocations, revelations, stages, with and without an RM gem, at the fewest reachable points) found no misses. |
 | D37 | 2026-11-19 | Third-party notices: THIRD_PARTY_NOTICES.md lists every source with its license (incl. the MIT notice of reused formulas/data); the build ships it plus all bundled package licenses as `third-party-licenses.txt` (footer link). `src/legal.test.ts` fails when a script or app file uses an unlisted host or a runtime package has a non-permissive license. | Keep attribution legally complete and prevent unlisted sources. |
 | D36 | 2026-11-19 | The alternative-builds panel is removed; the app requests no alternatives (faster). The engine API still supports them. | Section not needed. |
-
-## Open issues
-
-- Healing formulas are approximate (community healing formulas); verify against in-game values.
-- Cooldowns of the 2026 spells are approximate (community rotation presets).
-- Armor is not modelled; base mitigation assumes default equipment per vocation.
-- UI polish postponed (D15); no DOM/component tests (jsdom + Testing Library).
-- No alternatives near a full wheel (no room for a ≥ 10 % different build).
-- Some legacy monsters lack damage types / max damage.
-- At priority 50 the RP 500–800 hunt build still goes into the Gift of Life domain after D29 (cheap HP/mitigation slices on the way decide it); Divine Grenade wins at priority ≤ 20.
-- Paladin mitigation: shield defense 50 confirmed (Gnome Shield); the quiver factor (0.877) still comes from a single data pair.
-- Monk at priority 50 picks Virtue of Sustain (healing +63 % → ~23 % EHP via K.HEAL_EHP); same open offense/defense exchange-rate question as RP Gift of Life. Virtue of Harmony uses the Ascetic probe (+1 pp base bonus → ×1.0478 spender damage).
-- Rotation preset notes are English-only data strings (not translated in PL).

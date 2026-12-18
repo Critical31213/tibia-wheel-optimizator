@@ -7,7 +7,7 @@ license texts of all bundled packages as `third-party-licenses.txt`.
 
 ## Standalone preview
 
-The interactive snapshot in `docs/tibia-wheel-preview.html` uses Preact 10.27.2 (MIT) and fflate (MIT).
+The interactive snapshot in `docs/history/tibia-wheel-preview.html` uses Preact 10.27.2 (MIT) and fflate (MIT).
 It embeds WebP conversions of the credited wheel graphics. License texts are included in the snapshot.
 The preview uses manual gem entry and omits screenshot import and proficiency icons.
 

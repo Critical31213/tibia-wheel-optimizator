@@ -320,11 +320,14 @@ export function charmModel(vocation: Vocation, level: number, context: FightCont
 }
 
 /** D93: charm damage per turn: every spell hit on a creature rolls the charm; auto attacks only on the main target. */
-function withCharms(model: SpellModel, r: RotationResult): RotationResult {
+function withCharms(model: SpellModel, r: RotationResult, input: RotationInput): RotationResult {
   const c = model.charms;
   if (!c || (!c.perHit && !c.carnage)) return r;
-  let hits = 1;
-  for (const [n, x] of r.rates) hits += x.rate * (model.spells.get(n)?.targets ?? 1);
+  let hits = model.autoShare ?? 1;
+  for (const [n, x] of r.rates) {
+    const spell = model.spells.get(n)!;
+    hits += x.rate * targetsAt(model, spell, input.stages[spell.stageDomain] ?? 0, input.mods?.get(n)?.extraTargets);
+  }
   const procs = hits * c.perHit;
   const total = (r.total + procs) * (1 + c.carnage);
   return { ...r, total, charms: total - r.total };
@@ -834,7 +837,7 @@ function waterFill(items: (Cand & { ratio: number; alts: Cand[] })[], budget: nu
 
 /** Rotation of the model's plan: preset schedule, or greedy (highest damage per cast first, capped at 1 / cooldown). */
 export function rotation(model: SpellModel, r: RotationInput): RotationResult {
-  return withCharms(model, model.plan.preset ? presetRotation(model, r) : greedyRotation(model, r));
+  return withCharms(model, model.plan.preset ? presetRotation(model, r) : greedyRotation(model, r), r);
 }
 
 function greedyRotation(model: SpellModel, r: RotationInput): RotationResult {

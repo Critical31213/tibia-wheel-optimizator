@@ -1,3 +1,4 @@
+import { HuntImport } from './HuntImport';
 import { useId, useMemo, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { ATTACK_ELEMENTS } from '../types';
@@ -182,6 +183,7 @@ export function MonsterSearch({ value, ready, onChange }: MonsterSearchProps) {
       }
     >
       <div className="relative">
+        {ready && <HuntImport onApply={(entries) => { setOpen(false); setQuery(''); onChange(entries); }} />}
         <label htmlFor={`${id}-input`} className="sr-only">
           {t('monster.searchLabel')}
         </label>

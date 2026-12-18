@@ -1,3 +1,5 @@
+import { CombatTable } from './CombatTable';
+import type { CombatMetrics } from '../types';
 import { useId } from 'react';
 import type { ComparisonItem, Vocation, WheelComparison } from '../types';
 import { engineText, useT } from '../i18n';
@@ -22,6 +24,7 @@ interface ComparePanelProps {
   vocation: Vocation;
   /** Comparison of the shown build (undefined while computing or without a valid code). */
   comparison?: WheelComparison;
+  built?: CombatMetrics;
   showOwn: boolean;
   onShowOwn: (v: boolean) => void;
 }
@@ -46,7 +49,7 @@ function ItemRow({ item }: { item: ComparisonItem }) {
 }
 
 /** D89: the player's own wheel (planner code) compared with the optimal build. */
-export function ComparePanel({ code, onCode, own, vocation, comparison, showOwn, onShowOwn }: ComparePanelProps) {
+export function ComparePanel({ code, onCode, own, vocation, comparison, built, showOwn, onShowOwn }: ComparePanelProps) {
   const t = useT();
   const id = useId();
   const status = !code.trim()
@@ -98,6 +101,8 @@ export function ComparePanel({ code, onCode, own, vocation, comparison, showOwn,
             {t('compare.showOwn')}
           </label>
 
+          {built && <CombatTable before={comparison.combat} after={built} own />}
+          <p className="mt-3 text-xs text-parchment-400">{t('combat.ranking')}</p>
           {better.length > 0 && (
             <>
               <h3 className="mt-3 mb-1 text-xs font-semibold tracking-wider text-parchment-400 uppercase">{t('compare.betterTitle')}</h3>
