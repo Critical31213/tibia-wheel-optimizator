@@ -5,6 +5,12 @@ dependency must be listed here with its license before it is used (a test checks
 scripts and the licenses of runtime dependencies). The built site ships this file together with the
 license texts of all bundled packages as `third-party-licenses.txt`.
 
+## Standalone preview
+
+The interactive snapshot in `docs/tibia-wheel-preview.html` uses Preact 10.27.2 (MIT) and fflate (MIT).
+It embeds WebP conversions of the credited wheel graphics. License texts are included in the snapshot.
+The preview uses manual gem entry and omits screenshot import and proficiency icons.
+
 ## Tibia and the Wheel of Destiny — CipSoft GmbH
 
 Tibia is a registered trademark of CipSoft GmbH. Game names, texts and the Wheel of Destiny layout are
