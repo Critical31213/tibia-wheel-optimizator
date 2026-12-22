@@ -65,6 +65,8 @@ export interface Monster {
   /** Display name, e.g. "Dragon Lord". */
   name: string;
   hitpoints?: number;
+  /** D157: wiki page the hit points come from (TibiaWiki, or TibiaWiki BR when only it has a value); undefined = `sourceUrl`. */
+  hitpointsSourceUrl?: string;
   experience?: number;
   /**
    * Percentage of damage the monster TAKES from each element.

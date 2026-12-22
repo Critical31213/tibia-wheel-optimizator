@@ -37,6 +37,10 @@ describe('monsters.json shape', () => {
         }
       }
       if (m.hitpoints !== undefined) expect(m.hitpoints, `${m.id}.hitpoints`).toBeGreaterThan(0);
+      if (m.hitpointsSourceUrl !== undefined) {
+        expect(m.hitpointsSourceUrl, m.id).toMatch(/^https:\/\/(tibia\.fandom\.com|www\.tibiawiki\.com\.br)\/wiki\/\S+$/);
+        expect(m.hitpoints, `${m.id}.hitpoints`).toBeDefined();
+      }
       expect(typeof m.elementModifiers).toBe('object');
       for (const [k, v] of Object.entries(m.elementModifiers)) {
         expect(ELEMENTS, `${m.id} modifier key`).toContain(k);
@@ -50,6 +54,21 @@ describe('monsters.json shape', () => {
       if (m.imageUrl !== undefined) expect(m.imageUrl).toMatch(/^https:\/\//);
       expect(m.sourceUrl).toMatch(/^https:\/\/tibiopedia\.pl\/monsters\//);
     }
+  });
+
+  it('completes hit points from the wikis (D157)', () => {
+    const m = getMonsterById('chagorz')!;
+    expect(m.hitpoints).toBe(600000);
+    expect(m.hitpointsSourceUrl).toBe('https://tibia.fandom.com/wiki/Chagorz');
+    // Replaced: both wikis have 45000, tibiopedia.pl 12600.
+    expect(getMonsterById('mawhawk')!.hitpoints).toBe(45000);
+    // Only TibiaWiki BR has a value.
+    expect(getMonsterById('brother-chill')!.hitpointsSourceUrl).toBe('https://www.tibiawiki.com.br/wiki/Brother_Chill');
+    // The wikis disagree with each other: the tibiopedia.pl value stays.
+    expect(getMonsterById('abyssador')!.hitpoints).toBe(300000);
+    // The wiki only has "30000+" here: no guess.
+    expect(getMonsterById('planestrider')!.hitpoints).toBeUndefined();
+    expect(getMonsterById('dragon')!.hitpointsSourceUrl).toBeUndefined();
   });
 
   it('is sorted by name', () => {

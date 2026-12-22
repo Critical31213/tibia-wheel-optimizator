@@ -78,7 +78,9 @@ protections, the offensive charm values (chances, damage, caps), the skill food 
 imbuement values were checked against TibiaWiki, and the item augments (spell, effect, value) and the monk items'
 mantra are read from its item infoboxes through the MediaWiki API (`scripts/import-item-augments.mjs`), the creatures of each hunting place are
 read from its `CreatureList` (`scripts/import-hunting-spots.mjs`), and the elements and maximum damage of each
-creature's attacks are read from its infobox (`scripts/import-monster-damage.mjs`)
+creature's attacks are read from its infobox (`scripts/import-monster-damage.mjs`), as are hit points that are
+missing on tibiopedia.pl or wrong there according to both wikis (`scripts/import-monster-hp.mjs`; those monsters link
+the wiki page in the data)
 (https://tibia.fandom.com). Only individual facts (numbers) are used; no wiki text is copied. TibiaWiki text is
 licensed under CC BY-SA.
 
@@ -91,7 +93,8 @@ Only the kill counts are used, summed over the worlds and turned into shares; th
 ## TibiaWiki BR
 
 The rank 0 and rank 10 values of weapon proficiency perk shaping options come from TibiaWiki BR
-(https://www.tibiawiki.com.br), through TibiaPal's export. Only the numbers and effect names are used; no wiki
+(https://www.tibiawiki.com.br), through TibiaPal's export. Monster hit points are read from its creature infoboxes
+through the MediaWiki API (`scripts/import-monster-hp.mjs`). Only the numbers and effect names are used; no wiki
 text is copied. TibiaWiki BR text is licensed under CC BY-SA.
 
 ## Bundled software
