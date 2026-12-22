@@ -2075,6 +2075,25 @@ function evaluateRotation(p: Prepared, best: State) {
   return { env, vessels, finalRev, stages, tableModel, wr, other, rot: rotation(tableModel, wr) };
 }
 
+/** D160: life leech (pp) of the placed owned gems' supreme mods. */
+function gemLifeLeech(wheel: EngineWheel, vessels: readonly VesselAssignment[]): number {
+  return vessels.reduce((total, vs) => {
+    const ref = vs.source === 'owned' && vs.gem && activeSlots(vs.gem.quality, vs.quality).includes('supreme') ? vs.gem.supreme : null;
+    const m = ref && wheel.supremeMods.find((x) => x.id === ref.modId);
+    return m && m.category === 'effect' && /life leech/i.test(m.name) ? total + (m.values[ref.grade - 1] ?? 0) : total;
+  }, 0);
+}
+
+/** D160: life leech (pp) the wheel's augments add to single spells. */
+function augmentLifeLeech(wheel: EngineWheel, alloc: ArrayLike<number>): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const [spell, effects] of wheelEffectsFor(wheel, alloc)) {
+    const pct = effects.reduce((a, e) => a + (e.kind === 'leech' ? e.amount : 0), 0);
+    if (pct > 0) out.set(spell, pct);
+  }
+  return out;
+}
+
 function evaluateBuild(p: Prepared, state: State) {
   const result = evaluateRotation(p, state);
   const { env, vessels, tableModel, wr, rot, stages, other } = result;
@@ -2082,7 +2101,7 @@ function evaluateBuild(p: Prepared, state: State) {
   const baseHp = p.v.hp + workshopStat(env.grades);
   const plain = withoutAssumedCuts(p.v.model, p.v.preCd);
   const empty = combatMetrics(p.v, plain, NO_BONUS, rotation(plain, NO_BONUS), baseHp, 0, 0);
-  const built = combatMetrics(env.v, tableModel, wr, rot, baseHp + hp, multiplier, life);
+  const built = combatMetrics(env.v, tableModel, wr, rot, baseHp + hp, multiplier, life + gemLifeLeech(p.wheel, vessels), augmentLifeLeech(p.wheel, state.alloc));
   const wheelEffect: GainEffect = {
     dmg: gainPct(built.dps, empty.dps),
     ehp: gainPct(built.ehp ?? 0, empty.ehp ?? 0),
@@ -2201,10 +2220,12 @@ function bestPlan(plans: Prepared[], st: State): { p: Prepared; obj: number } {
 
 /**
  * Alternatives to `main`. A candidate that beats the main build on the main objective (the beam is heuristic)
- * is promoted to main in place; alternatives too close to the new main are dropped.
+ * is promoted to main in place; alternatives too close to the new main are dropped. D158: compared by the exact
+ * objective, as `refine` and `exactSwaps` chose the main build; the additive one could demote it to a weaker wheel.
+ * Returns the final plan and state with the result.
  */
-function alternatives(p: Prepared, plans: Prepared[], main: State, count: number): OptimizerResult {
-  if (count <= 0 || p.budget < 100) return { ...assemble(p, main), alternatives: [] };
+function alternatives(p: Prepared, plans: Prepared[], main: State, count: number): { p: Prepared; main: State; result: OptimizerResult } {
+  if (count <= 0 || p.budget < 100) return { p, main, result: { ...assemble(p, main), alternatives: [] } };
   const prio = clampPriority(p.input.priority);
   const stages = gridStages(p, main);
   const pts = DOMAIN_ORDER.map((_, d) => main.domainPts[d]);
@@ -2228,14 +2249,15 @@ function alternatives(p: Prepared, plans: Prepared[], main: State, count: number
 
   const minDiff = Math.max(50, Math.round(0.1 * p.budget));
   const base = p;
-  let mainObj = objective(p, main);
+  let mainObj = exactObjective(p, main);
   let found: { c: AltCandidate; st: State; plan: { p: Prepared; obj: number } }[] = [];
   for (const c of cands) {
     if (found.length >= count) break;
     const q = c.priority === prio ? base : prepare(base.input, c.priority, base);
     const st = runSearch(base, c.revScale.every((x) => x === 1) ? q.tables : forceTables(blendTables(q.parts, q.blend, c.revScale), q.minStages, q.minVessels), LIGHT_SEARCH);
-    const plan = bestPlan(plans, st);
-    if (plan.obj > mainObj + 1e-9) {
+    const q0 = bestPlan(plans, st).p;
+    const plan = { p: q0, obj: exactObjective(q0, st) };
+    if (plan.obj > mainObj + 1e-9 && planRank(plan.p, st) >= planRank(p, main)) {
       main = st;
       p = plan.p;
       mainObj = plan.obj;
@@ -2276,7 +2298,7 @@ function alternatives(p: Prepared, plans: Prepared[], main: State, count: number
         : c.kind === 'revelationFocus'
           ? revName ? text('alt.revelationFocus', { revelation: revName }) : text('alt.noRevelation')
           : text(c.kind === 'defensive' ? 'alt.defensive' : 'alt.offensive');
-    const relativeScore = mainObj > 0 ? Math.round((1000 * plan.obj) / mainObj) / 10 : 100;
+    const relativeScore = mainObj > 0 ? Math.min(100, Math.round((1000 * plan.obj) / mainObj) / 10) : 100;
     const revList = result.revelations.filter((r) => r.stage > 0).map((r) => `${r.perk.name} ${r.stage}`).join(', ') || '-';
     const tradeoff = text('alt.tradeoff', {
       offense: signed(result.offenseScore - mainResult.offenseScore),
@@ -2295,7 +2317,7 @@ function alternatives(p: Prepared, plans: Prepared[], main: State, count: number
       }));
     }
   }
-  return { ...mainResult, alternatives: out.sort((a, b) => b.relativeScore - a.relativeScore) };
+  return { p, main, result: { ...mainResult, alternatives: out.sort((a, b) => b.relativeScore - a.relativeScore) } };
 }
 
 /**
@@ -2511,10 +2533,11 @@ interface Solved {
 function solve(dressed: OptimizerInput, picks: readonly CharmAssign[]): Solved {
   const charmed = picks.length ? { ...dressed, charmPicks: [...picks] } : dressed;
   const input = charmed.gems?.length ? { ...charmed, gems: withSharedGrades(charmed.gems) } : charmed;
-  const { p, plans, main } = bestBuild(input);
+  const build = bestBuild(input);
   const n = Math.max(0, Math.min(5, Math.floor(input.alternatives ?? DEFAULT_ALTERNATIVES)));
   const count = Number.isFinite(n) ? n : DEFAULT_ALTERNATIVES;
-  const result = alternatives(p, plans, main, count);
+  // D158: a promoted alternative brings its own plan; everything below values that build.
+  const { p, main, result } = alternatives(build.p, build.plans, build.main, count);
   result.gemRecommendations = withRmReoptimized(input, p, main, result.gemRecommendations);
   if (input.compareWith) result.comparison = compareWheel(p, result, input.compareWith);
   const weapon = weaponResult(p, main);

@@ -92,7 +92,7 @@ Every source yields `Parts = { off, def, util }`. They are blended as `score = w
   - Plan baseline (D69): the cooldown cuts of a plan's taken rotation augments (`preCd`) are applied to its model (`stanceBuilder`), and `augmentParts` / `augmentMods` drop those augments' cooldown effects, so freed turns are not counted twice.
   - Custom rotation (D70): `presetById(vocation, 'custom', customRotation)` builds a preset from the user's spells and casts per cycle (`customPreset`, sanitized against `getCustomRotationSpells`); Spiritual Outburst is a slot alternative of Sweeping Takedown; an empty list means auto.
   - Preset cooldown needs (D65, `presetCooldownNeeds`): a spell with ratio r of ratio sum R must have cooldown turns ≤ R/r. Otherwise the cheapest augment stage that fits is added to the plan's forced seed (`planForced`). Out of budget: manual plan kept and reported; in auto mode `planRank` puts it below fully playable plans. No augment fits: reported, cast on cooldown.
-  - Greedy plan: spells filled by per-cast damage within cooldowns; Avatars count only in boss mode.
+  - Greedy plan: spells filled by per-cast damage within cooldowns; Avatars count only in boss mode. D159: Harmony spenders get at most the builders' rate / 5 (4 in Virtue of Harmony), as in the presets.
   - Auto-attack fills the remaining turns. Weapon vocations use g(L) + 0.5·0.085·skill·attack; mages use g(L). Paladin auto-attack hits 6 targets in hunt (bow, diamond arrows; storm arrows 5.3, D59) and 1 in boss (crossbow). D122: the auto-attack damage is × the share of turns with an auto-attack (`AUTO_ATTACK_UPTIME`: knight 60 %, paladin 100 %, monk 40 %, sorcerer / druid 10 %; `input.autoAttackPct` overrides it), also in the weapon loadout (`SpellModel.autoShare`).
   - `result.rotation` = `{presetId, auto, spells[{name, ratio (casts/min), share %, fromRevelation}]}` for the main build and each alternative.
 - **`off` unit:** `100 · ΔT / Tref`. Tref is shared by every plan (the best preset without a revelation requirement, no wheel bonuses), so plans are comparable; `model.baseOff` is each plan's own T0 offset vs Tref.
@@ -201,7 +201,7 @@ Optional `input.gear` (owned items per slot, D75): `wearBest` picks the set for 
    Acceptance and scoring:
    - An alternative is accepted only if it differs by at least `max(50, 0.1 · budget)` points (Σ|Δ| / 2) from the main build and from every alternative already accepted.
    - Each alternative picks its own best plan. `rationale.rotationAuto`, `rotationManual` and `rotationRequires` explain the rotation.
-   - `relativeScore = 100 · objective(alt) / objective(main)`, under the main valuation. If any candidate search beats the main build (the beam is heuristic; seen up to 106 %), it is promoted to main in the same pass (alternatives too close to it are dropped), so `relativeScore ≤ 100`. Alternatives are sorted by `relativeScore` (desc).
+   - `relativeScore = 100 · exactObjective(alt) / exactObjective(main)` (D158), capped at 100. If any candidate search beats the main build on the exact objective with a rotation at least as playable (`planRank`), it is promoted to main in the same pass (alternatives too close to it are dropped), so `relativeScore ≤ 100`. Alternatives are sorted by `relativeScore` (desc).
    - The `alt.revelationFocus` label names every revelation at the alternative's highest stage (`A + B focus`); if two focus alternatives would still share a label, each lists all its active revelations (highest stage first).
    - `tradeoffMsg` (`alt.tradeoff`) lists the offense and defense deltas and the revelations.
 6. **Planner code.** `encodePlannerCode` (strict) of the allocation (`gridForSliceId`) plus the owned vessel gems (D23).
@@ -324,7 +324,8 @@ re-optimized Revelation Mastery gems add the regular basics' effect to the with/
 The build, empty wheel and comparison use the same rotation evaluator. Each applies its own
 skill boosts, unique convictions, revelation stages and earned cooldown reductions.
 `wheelEffect` reports relative changes in direct damage and EHP against the empty wheel.
-`combat.ts` reports charm damage separately and estimates life leech before overhealing.
+`combat.ts` reports charm damage separately and estimates life leech before overhealing:
+imbuements, wheel slices, placed Life Leech gems and augment life leech of single spells (D160).
 EHP divides HP by the remaining damage fraction for the selected damage mix. It excludes
 healing and dodge. Search rankings still include indirect benefits and sustain.
 
