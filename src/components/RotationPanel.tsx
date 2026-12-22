@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { CUSTOM_ROTATION_ID, GREEDY_ROTATION_ID, type RotationPreset, type RotationSpell, type RotationUsage } from '../types';
 import { useT } from '../i18n';
 import { MAX_CUSTOM_RATIO, MAX_CUSTOM_SPELLS, MAX_FORCED_SPELLS, MAX_SPELL_TARGETS, stanceNames } from '../lib/spellPrefs';
-import { cx, formatNumber, ROMAN } from '../lib/labels';
+import { cx, formatFixed, formatNumber, ROMAN } from '../lib/labels';
 import type { RequirementPoints, RevelationOption, RevelationReach } from '../types';
 
 const STAGE = ['', 'I', 'II', 'III'];
@@ -147,7 +147,7 @@ export function RotationPanel({ presets, customSpells, spells, excludable, stanc
             ))}
           </ul>
         )}
-        <p className="mt-1 text-[11px] text-parchment-400">{t('rotation.excludedHint')}</p>
+        <p className="mt-1 text-xs text-parchment-400">{t('rotation.excludedHint')}</p>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4">
@@ -178,7 +178,7 @@ export function RotationPanel({ presets, customSpells, spells, excludable, stanc
                   <li key={s} className="flex items-center gap-2 rounded-md border border-ink-600 px-2 py-1 text-xs text-parchment-200">
                     <span className="min-w-0 flex-1 truncate">{s}</span>
                     {need !== undefined && (
-                      <span className="shrink-0 text-[11px] text-amber-300" title={t('rotation.forcedNeed', { points: formatNumber(need), have: formatNumber(budget) })}>
+                      <span className="shrink-0 text-xs text-amber-300" title={t('rotation.forcedNeed', { points: formatNumber(need), have: formatNumber(budget) })}>
                         {t('rotation.revPoints', { points: formatNumber(need) })}
                       </span>
                     )}
@@ -189,7 +189,7 @@ export function RotationPanel({ presets, customSpells, spells, excludable, stanc
                           type="button"
                           aria-pressed={two === (n === 2)}
                           onClick={() => onChange({ forcedStage2: n === 2 ? [...value.forcedStage2.filter((x) => x !== s), s] : value.forcedStage2.filter((x) => x !== s) })}
-                          className={cx('px-1.5 py-0.5', two === (n === 2) ? 'bg-gold-700/50 text-gold-200' : 'text-parchment-400 hover:text-parchment-100')}
+                          className={cx('px-1.5 py-0.5', two === (n === 2) ? 'bg-select-700 text-select-200' : 'text-parchment-400 hover:text-parchment-100')}
                         >
                           {STAGE[n]}
                         </button>
@@ -208,7 +208,7 @@ export function RotationPanel({ presets, customSpells, spells, excludable, stanc
               })}
             </ul>
           )}
-          <p className="mt-1 text-[11px] text-parchment-400">{t('rotation.forcedHint')}</p>
+          <p className="mt-1 text-xs text-parchment-400">{t('rotation.forcedHint')}</p>
         </div>
 
         <div>
@@ -239,12 +239,12 @@ export function RotationPanel({ presets, customSpells, spells, excludable, stanc
                       ))}
                     </select>
                   </label>
-                  {note && <p className="mt-0.5 text-[11px] text-amber-300">{STAGE[cur]}: {note}</p>}
+                  {note && <p className="mt-0.5 text-xs text-amber-300">{STAGE[cur]}: {note}</p>}
                 </li>
               );
             })}
           </ul>
-          <p className="mt-1 text-[11px] text-parchment-400">{t('rotation.forcedRevHint')}</p>
+          <p className="mt-1 text-xs text-parchment-400">{t('rotation.forcedRevHint')}</p>
           <label className="mt-3 flex items-center gap-2 text-xs">
             <span className="min-w-0 flex-1 truncate text-parchment-300">{t('rotation.minVessels')}</span>
             <select
@@ -262,13 +262,13 @@ export function RotationPanel({ presets, customSpells, spells, excludable, stanc
             </select>
           </label>
           {value.minVessels > 0 && shownVessels !== undefined && shownVessels < Math.min(value.minVessels, maxVessels) && (
-            <p className="mt-0.5 text-[11px] text-amber-300">
+            <p className="mt-0.5 text-xs text-amber-300">
               {t('rotation.minVesselsShort', { n: shownVessels })}
               {short(requirement.vessels[Math.min(value.minVessels, maxVessels)]) !== undefined &&
                 ` ${t('rotation.minVesselsAt', { n: Math.min(value.minVessels, maxVessels), points: formatNumber(requirement.vessels[Math.min(value.minVessels, maxVessels)]) })}`}
             </p>
           )}
-          <p className="mt-1 text-[11px] text-parchment-400">{t('rotation.minVesselsHint')}</p>
+          <p className="mt-1 text-xs text-parchment-400">{t('rotation.minVesselsHint')}</p>
         </div>
       </div>
     </div>
@@ -327,7 +327,7 @@ export function RotationUsagePanel({ presets, targetSpells, autoAttackDefault, v
         ))}
       </ul>
       {usage.spells.some((s) => s.fromRevelation) && (
-        <p className="mt-1 text-[11px] text-parchment-400">★ {t('rotation.fromRevelation')}</p>
+        <p className="mt-1 text-xs text-parchment-400">★ {t('rotation.fromRevelation')}</p>
       )}
       {usage.window && (
         <RotationDamage
@@ -369,7 +369,7 @@ function RotationDamage({ usage, window: w, targets, auto }: { usage: RotationUs
   const reset = (name: string) => targets?.onChange(Object.fromEntries(Object.entries(targets.value).filter(([n]) => n !== name)));
   const targetCell = (name: string, shown: number) => {
     const spec = targets?.spells.find((x) => x.name === name);
-    if (!targets || !spec) return shown.toFixed(1);
+    if (!targets || !spec) return formatFixed(shown, 1);
     return (
       <span className="inline-flex items-center justify-end gap-0.5">
         <TargetInput
@@ -418,7 +418,7 @@ function RotationDamage({ usage, window: w, targets, auto }: { usage: RotationUs
             {rows.map((s) => (
               <tr key={s.name} className="border-t border-ink-700">
                 <td className="px-1.5 py-0.5">{s.name}</td>
-                <td className={cell}>{s.damage!.casts.toFixed(1)}</td>
+                <td className={cell}>{formatFixed(s.damage!.casts, 1)}</td>
                 <td className={cell}>{targetCell(s.name, s.damage!.targets)}</td>
                 <td className={cell}>{s.damage!.minHit !== undefined ? num(s.damage!.minHit) : '—'}</td>
                 <td className={cell}>{s.damage!.maxHit !== undefined ? num(s.damage!.maxHit) : '—'}</td>
@@ -461,11 +461,11 @@ function RotationDamage({ usage, window: w, targets, auto }: { usage: RotationUs
           </tbody>
         </table>
       </div>
-      <p className="mt-1 text-[11px] text-parchment-400">{t('rotation.damageNote')}</p>
-      {auto && <p className="mt-1 text-[11px] text-parchment-400">{t('rotation.autoAttackHint', { n: auto.def })}</p>}
-      {editable && <p className="mt-1 text-[11px] text-parchment-400">{t('rotation.targetsHint')}</p>}
+      <p className="mt-1 text-xs text-parchment-400">{t('rotation.damageNote')}</p>
+      {auto && <p className="mt-1 text-xs text-parchment-400">{t('rotation.autoAttackHint', { n: auto.def })}</p>}
+      {editable && <p className="mt-1 text-xs text-parchment-400">{t('rotation.targetsHint')}</p>}
       {custom > 0 && (
-        <button type="button" onClick={() => targets!.onChange({})} className="mt-1 text-[11px] text-gold-300 hover:text-gold-200">
+        <button type="button" onClick={() => targets!.onChange({})} className="mt-1 text-xs text-gold-300 hover:text-gold-200">
           {t('rotation.targetsResetAll')}
         </button>
       )}
@@ -540,7 +540,7 @@ function CustomRotationEditor({ spells, value, onChange }: { spells: string[]; v
     onChange(value.map((x) => (x.name === name ? { ...x, ratio: Math.max(1, Math.min(MAX_CUSTOM_RATIO, Math.round(ratio) || 1)) } : x)));
   return (
     <div className="mt-2 rounded border border-ink-700 p-2">
-      <p className="text-[11px] text-parchment-400">{t('rotation.customHint')}</p>
+      <p className="text-xs text-parchment-400">{t('rotation.customHint')}</p>
       {value.length > 0 && (
         <ul className="mt-1 space-y-1">
           {value.map((x) => (
@@ -579,7 +579,7 @@ function CustomRotationEditor({ spells, value, onChange }: { spells: string[]; v
           </option>
         ))}
       </select>
-      {!value.length && <p className="mt-1 text-[11px] text-parchment-400">{t('rotation.customEmpty')}</p>}
+      {!value.length && <p className="mt-1 text-xs text-parchment-400">{t('rotation.customEmpty')}</p>}
     </div>
   );
 }

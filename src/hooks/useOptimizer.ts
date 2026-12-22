@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { optimize, type BuildResult } from '../lib/api';
+import { optimize } from '../lib/api';
 import type { OptimizerInput, OptimizerResult } from '../types';
 import type { OptimizeRequest } from '../workers/optimize.worker';
 
 type Reply = { id: number; result?: OptimizerResult; error?: string };
 interface Finished {
-  result: BuildResult;
+  result: OptimizerResult;
   input: OptimizerInput;
 }
 export interface Optimized {
   /** Newest finished result and the input that produced it. */
-  result: BuildResult | null;
+  result: OptimizerResult | null;
   input: OptimizerInput | null;
   /** A newer input is being computed. */
   busy: boolean;

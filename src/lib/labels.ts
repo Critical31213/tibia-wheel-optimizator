@@ -83,8 +83,26 @@ export const QUALITY_COLORS: Record<GemQuality, string> = {
 
 export const ROMAN: Record<ModGrade, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
 
+let numberLocale = 'en-US';
+
+/** Number format of the interface language (set by the language provider). */
+export function setNumberLang(lang: 'en' | 'pl'): void {
+  numberLocale = lang === 'pl' ? 'pl-PL' : 'en-US';
+}
+
 export function formatNumber(n: number): string {
-  return n.toLocaleString('en-US');
+  // Polish leaves four-digit numbers ungrouped by default.
+  return n.toLocaleString(numberLocale, { useGrouping: 'always' });
+}
+
+/** Fixed number of decimals in the interface language. */
+export function formatFixed(n: number, digits: number): string {
+  return n.toLocaleString(numberLocale, { useGrouping: 'always', minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+/** Engine texts carry decimal points; shows them in the interface language. */
+export function localDecimals(s: string): string {
+  return numberLocale === 'pl-PL' ? s.replace(/(\d)\.(?=\d)/g, '$1,') : s;
 }
 
 /** Tiny `clsx` replacement. */

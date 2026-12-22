@@ -356,7 +356,7 @@ export function WheelChart({ wheel, result, vessels, mods }: WheelChartProps) {
           {anchor && (tile || cornerHover) && (
             <div
               role="tooltip"
-              className="pointer-events-none absolute z-10 w-56 rounded-lg border border-gold-700 bg-ink-850/95 p-2.5 text-xs shadow-xl shadow-black/60"
+              className="pointer-events-none absolute z-10 w-56 rounded-lg border border-ink-500 bg-ink-850/95 p-2.5 text-xs shadow-xl shadow-black/60"
               style={{
                 left: `clamp(7rem, ${(anchor.x / SIZE) * 100}%, 100% - 7rem)`,
                 top: `${(anchor.y / SIZE) * 100}%`,
@@ -430,7 +430,7 @@ export function WheelChart({ wheel, result, vessels, mods }: WheelChartProps) {
                     ))}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[11px] text-parchment-400">
+                <p className="mt-0.5 text-xs text-parchment-400">
                   {t('wheel.revelationPts', { n: formatNumber(r.domainPoints) })}
                   {next !== undefined && t('results.nextStage', { points: formatNumber(next) })}
                 </p>

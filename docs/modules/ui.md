@@ -15,9 +15,22 @@
 
 - The left column holds the settings. `Panel` takes `collapse` for sections that close to a summary line; `App` owns their state, so `goTo` can open one from a link elsewhere on the page.
 - The wheel panel comes first on the right. `ExportActions` copies the code of the viewed wheel; the code field appears only when copying fails.
-- `Tabs` shows the details below the wheel: gems (`VesselsPanel`), calculations (`RotationUsagePanel`, `ResultsPanel`, `SpellUsagePanel`), weapon (only with owned weapons) and compare.
+- `Tabs` shows the details below the wheel: gems (`VesselsPanel`), calculations (`ResultsPanel`, `SpellUsagePanel`), weapon (only with owned weapons) and compare.
 - Exception: custom targets and the auto-attack share are edited in the damage table of the calculations tab.
 - Below the `lg` breakpoint one column shows at a time. The bottom bar switches between them and copies the code.
+
+## Calculations and previews (D156)
+
+- `ResultsPanel` shows conclusions first and keeps full tables in closed `Disclosure` sections.
+- `AlternativesPanel` compares each alternative with the main wheel. The scenario conclusion treats a mean loss within 0.5 percentage points as a tie.
+- `App` holds one `preview` state: main wheel, smaller pull, own wheel or an alternative (`alt:` plus its planner code). The chart, the vessels and the export follow the viewed wheel; the calculations always describe the main one.
+- `formatNumber` and `formatFixed` use the interface language, set by `I18nProvider`. `localDecimals` converts engine texts.
+
+## Visual rules (D156)
+
+- The wheel is the only ornate element. Separate sections with dividers instead of nested frames.
+- Gold is for actions and values. The `select` color tokens are for the selected state.
+- Use sentence case for labels, and `text-xs` as the smallest size except for badges in equipment slots and the profession picker.
 
 Keep interface text in both dictionaries under `src/i18n`. Test PL and EN, mobile widths, keyboard navigation,
 profession changes during computation, an empty budget and a planner code round trip.

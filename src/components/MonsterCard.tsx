@@ -37,9 +37,9 @@ export function MonsterCard({ monster }: { monster: Monster }) {
     .sort((a, b) => b.percent - a.percent);
 
   return (
-    <div className="rounded-xl border border-ink-600 bg-ink-950/50 p-3">
+    <div className="border-t border-ink-700 pt-3">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="font-display text-base text-parchment-50">{monster.name}</h3>
+        <h3 className="text-sm font-semibold text-parchment-50">{monster.name}</h3>
         {monster.sourceUrl && (
           <a href={monster.sourceUrl} target="_blank" rel="noreferrer" className="text-xs text-gold-400 hover:underline">
             {t('card.source')}

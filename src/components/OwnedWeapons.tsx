@@ -108,7 +108,7 @@ function WeaponSearch({ vocation, meleeSkill, owned, onAdd }: WeaponSearchProps)
               onMouseEnter={() => setActive(i)}
               className={cx(
                 'flex cursor-pointer items-center justify-between gap-2 px-3 py-1.5 text-sm',
-                i === active ? 'bg-gold-700/35 text-parchment-50' : 'text-parchment-200',
+                i === active ? 'bg-select-700 text-parchment-50' : 'text-parchment-200',
               )}
             >
               <span className="truncate">{w.name}</span>
@@ -141,7 +141,7 @@ export function WeaponElement({ weapon: w }: { weapon: Weapon }) {
     ? t('weapons.elementSplit', { main: el(main), a: w.attack, element: el(w.elementAttack.element), b: w.elementAttack.value })
     : el(main);
   return (
-    <p title={t('weapons.elementTip')} className={cx('text-xs whitespace-nowrap', main === 'physical' && !w.elementAttack ? 'text-parchment-400' : 'text-gold-300')}>
+    <p title={t('weapons.elementTip')} className={cx('text-xs whitespace-nowrap', main === 'physical' && !w.elementAttack ? 'text-parchment-400' : 'text-parchment-200')}>
       {text}
     </p>
   );
@@ -176,13 +176,13 @@ function PerkGrid({ owned, weapon, onChange }: PerkGridProps) {
           const shape = shaped.find((x) => x.level === i + 1);
           return (
             <li key={i} className={cx('flex shrink-0 flex-col items-center gap-1', locked && 'opacity-35')}>
-              <span className="text-[10px] tabular-nums text-parchment-400">{i + 1}</span>
+              <span className="text-xs tabular-nums text-parchment-400">{i + 1}</span>
               <div className="flex flex-1 flex-col justify-center gap-1">
               {level.map((p, k) => {
                 const label = `${t('weapons.levelN', { n: i + 1 })}: ${perkLabel(t, p)}${shape?.replaces === k ? ' ✦' : ''}`;
                 const picked = choice === k;
                 const mark = shape?.replaces === k && (
-                  <span aria-hidden="true" className="absolute -left-1 -top-1 text-[10px] leading-none text-gold-300">✦</span>
+                  <span aria-hidden="true" className="absolute -left-1 -top-1 text-xs leading-none text-gold-300">✦</span>
                 );
                 const fixed = level.length === 1 || locked;
                 return (
@@ -195,7 +195,7 @@ function PerkGrid({ owned, weapon, onChange }: PerkGridProps) {
                       onClick={() => !fixed && onChange(setPerk(owned, i, picked ? null : k))}
                       className={cx(
                         'relative rounded-md border p-0.5',
-                        picked && !fixed ? 'border-gold-400 bg-gold-700/30' : 'border-ink-600',
+                        picked && !fixed ? 'border-select-400 bg-select-700' : 'border-ink-600',
                         !fixed && !picked && 'hover:border-gold-600',
                         fixed && 'cursor-default',
                       )}
@@ -294,7 +294,7 @@ function ShapeEditor({ owned, weapon, vocation, onChange }: { owned: OwnedWeapon
                     aria-pressed={repl === k}
                     aria-label={perkLabel(t, p)}
                     onClick={() => setReplaces(k)}
-                    className={cx('rounded border p-px', repl === k ? 'border-gold-400' : 'border-transparent opacity-60 hover:opacity-100')}
+                    className={cx('rounded border p-px', repl === k ? 'border-select-400' : 'border-transparent opacity-60 hover:opacity-100')}
                   >
                     <PerkIcon perk={p} size={16} />
                   </button>
@@ -336,7 +336,7 @@ function WeaponCard({ owned, vocation, meleeSkill, onChange, onRemove, gearEdito
           <WeaponMeta weapon={weapon} />
           <WeaponElement weapon={weapon} />
           {vocation === 'knight' && meleeSkill && weapon.type !== meleeSkill && (
-            <p className="text-[11px] text-resist">{t('weapons.otherSkill', { skill: t(`skill.${meleeSkill}`) })}</p>
+            <p className="text-xs text-resist">{t('weapons.otherSkill', { skill: t(`skill.${meleeSkill}`) })}</p>
           )}
         </div>
         <label htmlFor={`${id}-level`} className="sr-only">
@@ -389,7 +389,7 @@ export function OwnedWeapons({ vocation, meleeSkill, prefs, onChange, gearEditor
 
   return (
     <section aria-labelledby="weapons-heading" className="flex flex-col gap-3">
-      <h3 id="weapons-heading" className="flex items-center justify-between text-sm font-medium text-gold-300">
+      <h3 id="weapons-heading" className="flex items-center justify-between text-sm font-semibold text-parchment-50">
         {t('weapons.title')}
         {prefs.weapons.length > 0 && <span className="text-xs font-normal text-parchment-400">{t('weapons.count', { n: prefs.weapons.length })}</span>}
       </h3>

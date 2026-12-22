@@ -67,7 +67,7 @@ export function CharacterPanel({ vocation, value, max, onChange }: CharacterPane
   };
 
   return (
-    <Panel title={t('character.title')} step={2} headingId="character-heading">
+    <Panel title={t('character.title')} headingId="character-heading">
       <div className="grid grid-cols-3 gap-2">
         <label className="flex flex-col gap-1 text-xs text-parchment-300">
           {t('points.level')}
@@ -114,7 +114,7 @@ export function CharacterPanel({ vocation, value, max, onChange }: CharacterPane
         </label>
       </div>
       {levelPoints !== null && value.level !== null && (
-        <p id="points-help" className="mt-1 text-[11px] text-parchment-400">
+        <p id="points-help" className="mt-1 text-xs text-parchment-400">
           {t('points.levelEquals', { level: formatNumber(value.level), points: formatNumber(levelPoints) })}
           {levelPoints > max && t('points.capped')}
           {Math.min(levelPoints, max) !== value.points && t('character.override')}
@@ -145,13 +145,11 @@ export function CharacterPanel({ vocation, value, max, onChange }: CharacterPane
           ))}
         </div>
         {vocation === 'knight' && (
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="mt-3 flex flex-col gap-1">
             <span id={`${skillId}-melee`} className="text-xs text-parchment-300">
               {t('character.meleeSkill')}
             </span>
             <SegmentedControl<MeleeSkill | ''>
-              size="sm"
-              className="min-w-48"
               labelledBy={`${skillId}-melee`}
               value={value.meleeSkill ?? ''}
               onChange={(s) => onChange({ meleeSkill: s || null })}
@@ -161,9 +159,9 @@ export function CharacterPanel({ vocation, value, max, onChange }: CharacterPane
                   value: s,
                   title: t(`skill.${s}`),
                   label: (
-                    <span className="flex items-center gap-1">
-                      <PerkIcon perk={{ kind: 'skill', skill: s }} size={20} />
-                      <span className="sr-only sm:not-sr-only">{t(`skill.${s}`)}</span>
+                    <span className="flex items-center justify-center gap-1">
+                      <span className="hidden sm:inline"><PerkIcon perk={{ kind: 'skill', skill: s }} size={20} /></span>
+                      <span>{t(`skill.${s}`)}</span>
                     </span>
                   ),
                 })),

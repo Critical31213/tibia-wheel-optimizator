@@ -38,7 +38,7 @@ function ItemRow({ item }: { item: ComparisonItem }) {
         ? t('compare.count', { own: item.own, best: item.best })
         : t('compare.points', { own: item.own, best: item.best });
   return (
-    <li className="flex items-center gap-2 rounded-lg border border-ink-700 px-2.5 py-1.5 text-sm">
+    <li className="flex items-center gap-2 py-1.5 text-sm">
       <span className="min-w-0 flex-1">
         <span className="block truncate text-parchment-100">{item.kind === 'vessels' ? t('compare.vessels.global') : item.name}</span>
         <span className="text-xs text-parchment-400">{values}</span>
@@ -101,12 +101,12 @@ export function ComparePanel({ code, onCode, own, vocation, comparison, built, s
             {t('compare.showOwn')}
           </label>
 
-          {built && <CombatTable before={comparison.combat} after={built} own />}
+          {built && <div className="mt-3"><CombatTable before={comparison.combat} after={built} own /></div>}
           <p className="mt-3 text-xs text-parchment-400">{t('combat.ranking')}</p>
           {better.length > 0 && (
             <>
-              <h3 className="mt-3 mb-1 text-xs font-semibold tracking-wider text-parchment-400 uppercase">{t('compare.betterTitle')}</h3>
-              <ul className="space-y-1">
+              <h3 className="mt-3 mb-1 text-sm font-semibold text-parchment-50">{t('compare.betterTitle')}</h3>
+              <ul className="divide-y divide-ink-700">
                 {better.slice(0, 8).map((x) => (
                   <ItemRow key={x.kind + x.id} item={x} />
                 ))}
@@ -115,15 +115,15 @@ export function ComparePanel({ code, onCode, own, vocation, comparison, built, s
           )}
           {worse.length > 0 && (
             <>
-              <h3 className="mt-3 mb-1 text-xs font-semibold tracking-wider text-parchment-400 uppercase">{t('compare.worseTitle')}</h3>
-              <ul className="space-y-1">
+              <h3 className="mt-3 mb-1 text-sm font-semibold text-parchment-50">{t('compare.worseTitle')}</h3>
+              <ul className="divide-y divide-ink-700">
                 {worse.slice(0, 8).map((x) => (
                   <ItemRow key={x.kind + x.id} item={x} />
                 ))}
               </ul>
             </>
           )}
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-parchment-200 marker:text-gold-500">
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-parchment-200 marker:text-parchment-400">
             {comparison.reasons.slice(1).map((r, i) => (
               <li key={r}>{engineText(t, comparison.reasonMsgs[i + 1], r)}</li>
             ))}

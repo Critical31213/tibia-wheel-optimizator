@@ -25,6 +25,16 @@
   --color-gold-600: #a67b42;
   --color-gold-700: #76572f;
 
+  /* Selected state; gold is for actions and values. */
+  --color-select-200: #ade6ea;
+  --color-select-400: #639fa9;
+  --color-select-700: #294353;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45;
+
   /* Semantic */
   --color-weak: #6cc77a;
   --color-resist: #ec7b70;
@@ -66,11 +76,11 @@
     @apply rounded-none border-0 border-b border-ink-700 bg-transparent py-4;
   }
   .section-title {
-    @apply text-base font-semibold tracking-tight text-parchment-100;
+    @apply text-lg font-semibold tracking-tight text-parchment-50;
     scroll-margin-top: 24px;
   }
   .wheel-panel .section-title {
-    @apply font-display text-lg tracking-wide text-gold-300;
+    @apply font-display text-xl tracking-wide text-parchment-50;
   }
   .wheel-panel { --gutter: 1rem; }
   @media (min-width: 640px) {

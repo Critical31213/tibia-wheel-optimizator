@@ -54,8 +54,8 @@ export function ConsumablesEditor({ vocation, meleeSkill, value, onChange, onTog
         if (!opts.length) return null;
         return (
           <fieldset key={kind} className="flex flex-col gap-1.5">
-            <legend className="mb-1 text-xs uppercase tracking-wide text-parchment-400">{t(`food.${kind}`)}</legend>
-            {kind === 'food' && <p className="-mt-1 text-[11px] text-parchment-500">{t('food.foodHint')}</p>}
+            <legend className="mb-1 text-sm font-semibold text-parchment-50">{t(`food.${kind}`)}</legend>
+            {kind === 'food' && <p className="-mt-1 text-xs text-parchment-500">{t('food.foodHint')}</p>}
             {[null, ...opts].map((c) => {
               const on = c ? chosen.includes(c.id) : !chosen.length;
               return (
@@ -64,10 +64,10 @@ export function ConsumablesEditor({ vocation, meleeSkill, value, onChange, onTog
                   type="button"
                   aria-pressed={on}
                   onClick={() => (c && kind === 'food' ? onToggleFood(c.id) : onChange(kind, c?.id ?? null))}
-                  className={cx('flex items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-left', on ? 'border-gold-500 bg-gold-700/25' : 'border-ink-700 hover:border-gold-700')}
+                  className={cx('flex items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-left', on ? 'border-select-400 bg-select-700/60' : 'border-ink-700 hover:border-ink-500')}
                 >
                   <span className={cx('text-xs', on ? 'text-parchment-50' : 'text-parchment-300')}>{c ? c.name : t('food.none')}</span>
-                  {c && <span className="text-[11px] text-parchment-400">{effectText(t, c)}</span>}
+                  {c && <span className="text-xs text-parchment-400">{effectText(t, c)}</span>}
                 </button>
               );
             })}
@@ -75,7 +75,7 @@ export function ConsumablesEditor({ vocation, meleeSkill, value, onChange, onTog
         );
       })}
       <p className="text-xs text-parchment-200" aria-live="polite">{parts.length ? t('food.total', { v: parts.join(', ') }) : t('food.totalNone')}</p>
-      <p className="text-[11px] text-parchment-400">{t('food.note')}</p>
+      <p className="text-xs text-parchment-400">{t('food.note')}</p>
     </div>
   );
 }

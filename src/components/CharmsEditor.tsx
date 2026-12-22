@@ -1,7 +1,7 @@
 import type { CharmResult, OwnedCharm } from '../types';
 import { useT, type TFunction } from '../i18n';
 import { CHARMS, getCharm, type CharmDef, type CharmStage } from '../data/charms';
-import { cx } from '../lib/labels';
+import { cx, formatFixed } from '../lib/labels';
 
 const STAGES: readonly CharmStage[] = [1, 2, 3];
 const ROMAN = ['', 'I', 'II', 'III'];
@@ -50,7 +50,7 @@ export function CharmsEditor({ value, onChange, picks }: CharmsEditorProps) {
     <div className="flex flex-col gap-3 text-sm">
       <p className="text-xs text-parchment-300">{t('charm.hint')}</p>
       {value.length > 0 && (
-        <div className="rounded-lg border border-gold-700/60 bg-ink-950/60 p-2" aria-live="polite">
+        <div className="rounded-lg bg-ink-950/60 p-2" aria-live="polite">
           <p className="text-xs text-parchment-300">{t('charm.picked')}</p>
           {picks?.length ? (
             <ul className="mt-1 space-y-0.5">
@@ -59,7 +59,7 @@ export function CharmsEditor({ value, onChange, picks }: CharmsEditorProps) {
                   <span className="text-parchment-100">
                     {p.monsterName} → <span className="text-gold-300">{getCharm(p.id)?.name} {ROMAN[p.stage]}</span>
                   </span>
-                  <span className="tabular-nums text-offense">+{p.gain.toFixed(1)}%</span>
+                  <span className="tabular-nums text-offense">+{formatFixed(p.gain, 1)}%</span>
                 </li>
               ))}
             </ul>
@@ -72,10 +72,10 @@ export function CharmsEditor({ value, onChange, picks }: CharmsEditorProps) {
         {CHARMS.map((c) => {
           const cur = stageOf(c.id);
           return (
-            <li key={c.id} className={cx('flex items-center gap-2 rounded-md border px-2 py-1.5', cur ? 'border-gold-700/70 bg-ink-950/60' : 'border-ink-700')}>
+            <li key={c.id} className={cx('flex items-center gap-2 rounded-md border px-2 py-1.5', cur ? 'border-select-400/60 bg-ink-950/60' : 'border-ink-700')}>
               <div className="min-w-0 flex-1">
                 <p className={cx('text-xs', cur ? 'text-parchment-50' : 'text-parchment-300')}>{c.name}</p>
-                <p className="text-[11px] leading-snug text-parchment-400">{effectText(t, c, (cur || 3) as CharmStage)}</p>
+                <p className="text-xs leading-snug text-parchment-400">{effectText(t, c, (cur || 3) as CharmStage)}</p>
               </div>
               <span role="group" aria-label={t('charm.stage', { name: c.name })} className="flex shrink-0 overflow-hidden rounded border border-ink-600 text-xs">
                 {([0, ...STAGES] as const).map((s) => (
@@ -84,7 +84,7 @@ export function CharmsEditor({ value, onChange, picks }: CharmsEditorProps) {
                     type="button"
                     aria-pressed={cur === s}
                     onClick={() => set(c, s)}
-                    className={cx('min-w-7 px-1.5 py-0.5', cur === s ? 'bg-gold-700/50 text-gold-200' : 'text-parchment-400 hover:text-parchment-100')}
+                    className={cx('min-w-7 px-1.5 py-0.5', cur === s ? 'bg-select-700 text-select-200' : 'text-parchment-400 hover:text-parchment-100')}
                   >
                     {s ? ROMAN[s] : '—'}
                   </button>
@@ -94,7 +94,7 @@ export function CharmsEditor({ value, onChange, picks }: CharmsEditorProps) {
           );
         })}
       </ul>
-      <p className="text-[11px] text-parchment-400">{t('charm.note')}</p>
+      <p className="text-xs text-parchment-400">{t('charm.note')}</p>
     </div>
   );
 }

@@ -20,7 +20,7 @@ export function DebugCopy({ input }: { input: unknown }) {
         {state === 'copied' ? t('debug.copied') : t('debug.copy')}
       </button>
       {state === 'manual' && (
-        <textarea readOnly value={json} rows={4} onFocus={(e) => e.currentTarget.select()} className="field mt-1 font-mono text-[10px]" aria-label={t('debug.copy')} />
+        <textarea readOnly value={json} rows={4} onFocus={(e) => e.currentTarget.select()} className="field mt-1 font-mono text-xs" aria-label={t('debug.copy')} />
       )}
     </div>
   );

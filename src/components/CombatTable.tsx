@@ -14,15 +14,15 @@ export function CombatTable({ before, after, own = false }: { before: CombatMetr
     ['EHP', m => m.ehp],
     ['Life Leech/s', m => m.lifePerSecond],
   ];
-  const fmt = (n: number | null) => n === null ? '—' : formatNumber(Math.round(n * 100) / 100);
+  const fmt = (n: number | null) => n === null ? '—' : formatNumber(Math.abs(n) >= 100 ? Math.round(n) : Math.round(n * 10) / 10);
   return (
-    <div className="my-3 text-xs">
+    <div className="text-xs">
       <div className="overflow-x-auto">
         <table className="w-full text-right tabular-nums">
           <thead className="text-parchment-300"><tr>
             <th className="text-left">{t('combat.model')}</th>
-            <th>{t(own ? 'combat.own' : 'combat.empty')}</th>
-            <th>{t('combat.build')}</th><th>Δ</th>
+            <th className="pl-2">{t(own ? 'combat.own' : 'combat.empty')}</th>
+            <th className="pl-2">{t('combat.build')}</th><th className="pl-2">Δ</th>
           </tr></thead>
           <tbody>{rows.map(([name, get]) => {
             const a = get(before);
@@ -31,7 +31,7 @@ export function CombatTable({ before, after, own = false }: { before: CombatMetr
             return <tr key={name} className="border-t border-ink-700">
               <th className="py-2 text-left font-normal">{name}</th>
               <td className="pl-2">{fmt(a)}</td><td className="pl-2">{fmt(b)}</td>
-              <td className="pl-2 text-gold-300">{delta && delta >= 0.005 ? '+' : ''}{fmt(delta)}</td>
+              <td className="pl-2 text-gold-300">{delta && delta >= 0.05 ? '+' : ''}{fmt(delta)}</td>
             </tr>;
           })}</tbody>
         </table>

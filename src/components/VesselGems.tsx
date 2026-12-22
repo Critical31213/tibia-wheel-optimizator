@@ -56,7 +56,7 @@ export function VesselGems({ vocation, vessels, mods }: { vocation: Vocation; ve
             <span
               aria-hidden="true"
               className={cx(
-                'pointer-events-none absolute bottom-full z-30 mb-1 hidden w-max max-w-60 rounded-md border border-gold-700 bg-ink-850/95 px-2 py-1.5 text-[11px] leading-snug shadow-lg shadow-black/60 group-focus-within/gem:block group-hover/gem:block',
+                'pointer-events-none absolute bottom-full z-30 mb-1 hidden w-max max-w-60 rounded-md border border-ink-500 bg-ink-850/95 px-2 py-1.5 text-xs leading-snug shadow-lg shadow-black/60 group-focus-within/gem:block group-hover/gem:block',
                 i < 2 ? 'left-0' : i >= vessels.length - 2 ? 'right-0' : 'left-1/2 -translate-x-1/2',
               )}
             >

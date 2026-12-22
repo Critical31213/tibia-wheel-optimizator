@@ -17,7 +17,8 @@ import { parseOwnWheel } from './lib/compare';
 import { RotationPanel, RotationUsagePanel } from './components/RotationPanel';
 import { SegmentedControl } from './components/SegmentedControl';
 import { Tabs, type TabItem } from './components/Tabs';
-import { SpellUsagePanel, VesselsPanel } from './components/VesselsPanel';
+import { SpellUsagePanel } from './components/SpellUsagePanel';
+import { VesselsPanel } from './components/VesselsPanel';
 import { VocationPicker } from './components/VocationPicker';
 import { WeaponResultPanel } from './components/WeaponResultPanel';
 import { WheelChart } from './components/WheelChart';
@@ -25,11 +26,10 @@ import { usePersistentCompareCode, usePersistentGear, usePersistentGems, usePers
 import { gemFromRecommendation, setModGrade, updateGem } from './lib/gems';
 import { usePersistentInputs } from './hooks/usePersistentInputs';
 import { usePersistentSpellPrefs } from './hooks/usePersistentSpellPrefs';
-import { useT } from './i18n';
+import { engineText, useT } from './i18n';
 import { CUSTOM_ROTATION_ID } from './types';
 import { getCustomRotationSpells, getExcludableSpells, getWeapon, getForceableSpells, getMonsterById, getRotationPresets, getStanceOptions, getTargetSpells, getWheel, requirementPoints, revelationOptions, useMonsterData } from './lib/api';
 import { EMPTY_SPELL_PREFS, stanceNames } from './lib/spellPrefs';
-import type { BuildResult } from './lib/api';
 import { characterOf, contextOf } from './lib/inputState';
 import { gearInput } from './lib/gear';
 import { resolveMonsters } from './lib/monsters';
@@ -37,7 +37,7 @@ import { emptyUnlockedByQuality } from './lib/vessels';
 import { SMALL_PULL_SHARE, smallPullTargets, smallPullWins } from './lib/smallPull';
 import { cx, VOCATION_LABELS } from './lib/labels';
 import { resetVocation } from './lib/inputStorage';
-import type { Vocation } from './types';
+import type { OptimizerResult, Vocation } from './types';
 import { AUTO_ATTACK_UPTIME } from './data/character';
 
 /** D101: a reset remounts the optimizer, so every per-vocation hook reads its (now empty) storage again. */
@@ -46,6 +46,8 @@ export default function App() {
   return <Optimizer key={epoch} onReset={() => setEpoch((e) => e + 1)} />;
 }
 
+/** Wheel on the chart: `alt:` is followed by the planner code of an alternative. */
+type Preview = 'main' | 'small' | 'own' | `alt:${string}`;
 type Section = 'rotation' | 'gems' | 'gear';
 type Tab = 'gems' | 'build' | 'weapon' | 'compare';
 
@@ -60,7 +62,7 @@ function Optimizer({ onReset }: { onReset: () => void }) {
   const [gear, setGear] = usePersistentGear(inputs.vocation);
   const deferredGear = useDeferredValue(gear);
   const [compareCode, setCompareCode] = usePersistentCompareCode(inputs.vocation);
-  const [preview, setPreview] = useState<'main' | 'small' | 'own'>('main');
+  const [preview, setPreview] = useState<Preview>('main');
   const [sections, setSections] = useState<Record<Section, boolean>>({ rotation: false, gems: false, gear: false });
   const [tab, setTab] = useState<Tab>('gems');
   // Below the two-column breakpoint one side shows at a time.
@@ -141,7 +143,7 @@ function Optimizer({ onReset }: { onReset: () => void }) {
   const resultVocation = optimized.input?.vocation ?? deferred.vocation;
   const current = resultVocation === inputs.vocation;
   const resultWheel = useMemo(() => getWheel(resultVocation), [resultVocation]);
-  const shown: BuildResult | null = request ? optimized.result : null;
+  const shown: OptimizerResult | null = request ? optimized.result : null;
   const weaponName = (current && shown?.weapon && getWeapon(shown.weapon.best.weaponId)?.name) || null;
   // D135: the build for a smaller pull, with the shown build valued in the same pull.
   const smallRequest = useMemo(
@@ -158,7 +160,17 @@ function Optimizer({ onReset }: { onReset: () => void }) {
   const comparison = current && compareWith && optimized.input?.compareWith === compareWith ? shown?.comparison : undefined;
   const previewSmall = preview === 'small' && !!small;
   const previewOwn = preview === 'own' && !!comparison;
-  const viewed = previewSmall ? small : previewOwn ? comparison : shown;
+  const previewAlt = shown?.alternatives?.find((a) => preview === `alt:${a.result.plannerCode}`);
+  const viewed = previewSmall ? small : previewOwn ? comparison : (previewAlt?.result ?? shown);
+  const previewTitle = previewSmall
+    ? t('smallPull.previewTitle')
+    : previewOwn
+      ? t('compare.ownWheel')
+      : previewAlt && t('alternatives.preview', { name: engineText(t, previewAlt.labelMsg, previewAlt.label) });
+  const viewAlternative = (code: string | null) => {
+    flushSync(() => setPreview(code ? `alt:${code}` : 'main'));
+    if (code) document.getElementById('wheel-heading')?.scrollIntoView();
+  };
   const emptyVessels = useMemo(() => (shown && current ? emptyUnlockedByQuality(shown.vessels) : null), [shown, current]);
 
   /** Shows a settings section: switches the narrow-screen view, opens the section and scrolls to it. */
@@ -208,17 +220,13 @@ function Optimizer({ onReset }: { onReset: () => void }) {
       help: t('help.results'),
       content: (
         <>
-          {(previewOwn || previewSmall) && <p className="mb-2 text-sm text-gold-300">{t('app.main')}</p>}
-          {!gearRequest && (
-            <p role="note" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-              {t(inputs.vocation === 'monk' ? 'app.noGearMonk' : 'app.noGear')}{' '}
-              <button type="button" onClick={() => goTo('gear')} className="text-link">{t('app.noGearLink')}</button>
-            </p>
-          )}
+          {previewTitle && <p className="mb-2 text-sm text-parchment-300">{t('app.numbersOfMain')}</p>}
           <div aria-live="polite" aria-busy={optimized.busy} className={cx('transition-opacity', optimized.busy && 'opacity-70')}>
-            {mode === 'hunt' && !busy && !shown.pulls && <p className="mb-2 text-xs text-parchment-300">{t('pull.unavailable')}</p>}
-            {current && shown.rotation && (
-              <div className="mb-4 border-b border-ink-700 pb-4">
+            <ResultsPanel
+              result={shown}
+              viewed={previewAlt?.result.plannerCode}
+              onView={viewAlternative}
+              rotation={current && shown.rotation && (
                 <RotationUsagePanel
                   presets={presets}
                   targetSpells={inputs.mode === 'hunt' ? targetSpells : []}
@@ -228,10 +236,10 @@ function Optimizer({ onReset }: { onReset: () => void }) {
                   usage={shown.rotation}
                   stances={shown.stances}
                 />
-              </div>
-            )}
-            <ResultsPanel result={shown} />
+              )}
+            />
             <SpellUsagePanel spells={shown.spells} />
+            {mode === 'hunt' && !busy && !shown.pulls && <p className="mt-2 text-xs text-parchment-300">{t('pull.unavailable')}</p>}
           </div>
         </>
       ),
@@ -298,7 +306,7 @@ function Optimizer({ onReset }: { onReset: () => void }) {
             if (!monsters.length && Object.keys(spellPrefs.targets).length) updateSpellPrefs({ targets: {} });
           }} />
           <FightContextPanel value={context} onChange={update} priority={inputs.priority} onPriorityChange={(priority) => update({ priority })} />
-          <Panel title={t('rotation.title')} step={5} headingId="rotation-heading" collapse={collapse('rotation', t(rotationChanged ? 'section.changed' : 'section.auto'))}>
+          <Panel title={t('rotation.title')} headingId="rotation-heading" collapse={collapse('rotation', t(rotationChanged ? 'section.changed' : 'section.auto'))}>
             <RotationPanel
               presets={presets}
               customSpells={customSpells}
@@ -345,7 +353,13 @@ function Optimizer({ onReset }: { onReset: () => void }) {
           >
             {!request && <button type="button" className="start-link text-left" onClick={() => goTo('character')}>{t('app.start')}</button>}
             {shown && <div className="mb-4"><ExportActions code={viewed?.plannerCode} busy={busy} /></div>}
-            {small && (
+            {previewTitle && (
+              <div role="note" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-select-700 px-3 py-2 text-sm text-select-200">
+                {previewTitle}
+                <button type="button" onClick={() => setPreview('main')} className="font-medium underline hover:text-parchment-50">{t('smallPull.back')}</button>
+              </div>
+            )}
+            {small && !previewTitle && (
               <div role="note" className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-xs text-sky-100">
                 <span className="min-w-0 flex-1">
                   {t('smallPull.note', {
@@ -354,14 +368,10 @@ function Optimizer({ onReset }: { onReset: () => void }) {
                     dmg: Math.round(small.comparison!.effect.dmg * 10) / 10,
                   })}
                 </span>
-                <button type="button" onClick={() => setPreview(previewSmall ? 'main' : 'small')} className="rounded-md border border-sky-400/50 px-2 py-0.5 font-medium text-sky-100 hover:bg-sky-500/20">
-                  {t(previewSmall ? 'smallPull.back' : 'smallPull.preview')}
+                <button type="button" onClick={() => setPreview('small')} className="rounded-md border border-sky-400/50 px-2 py-0.5 font-medium text-sky-100 hover:bg-sky-500/20">
+                  {t('smallPull.preview')}
                 </button>
               </div>
-            )}
-            {previewSmall && <p className="mb-2 text-center text-xs font-medium text-sky-200">{t('smallPull.previewTitle')}</p>}
-            {previewOwn && (
-              <p className="mb-2 text-center text-xs font-medium text-gold-300">{t('compare.ownWheel')}</p>
             )}
             <WheelChart
               wheel={resultWheel}
@@ -369,11 +379,18 @@ function Optimizer({ onReset }: { onReset: () => void }) {
               vessels={viewed?.vessels}
               mods={resultWheel.mods}
             />
-            {shown && gems.length === 0 && (
-              <p role="note" className="mt-3 border-t border-ink-600 pt-3 text-xs text-parchment-300">
-                {t('app.noGems')}{' '}
-                <button type="button" onClick={() => goTo('gems')} className="text-link">{t('app.noGemsLink')}</button>
-              </p>
+            {shown && (gems.length === 0 || !gearRequest) && (
+              <div role="note" className="mt-3 border-t border-ink-600 pt-3 text-sm text-parchment-200">
+                <p>{t('app.missing')}</p>
+                <ul className="mt-1 space-y-1">
+                  {gems.length === 0 && (
+                    <li>{t('app.noGems')} <button type="button" onClick={() => goTo('gems')} className="text-link">{t('app.noGemsLink')}</button></li>
+                  )}
+                  {!gearRequest && (
+                    <li>{t(inputs.vocation === 'monk' ? 'app.noGearMonk' : 'app.noGear')} <button type="button" onClick={() => goTo('gear')} className="text-link">{t('app.noGearLink')}</button></li>
+                  )}
+                </ul>
+              </div>
             )}
           </Panel>
           {tabs && <Tabs items={tabs} value={tab} onChange={setTab} label={t('app.details')} />}

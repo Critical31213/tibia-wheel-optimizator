@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { I18nContext } from './context';
 import { initialLang, LANG_STORAGE_KEY, translator } from './lang';
 import type { Lang } from './lang';
+import { setNumberLang } from '../lib/labels';
 
 /** Holds the UI language; persists it and keeps `<html lang>` in sync. */
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -17,6 +18,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
   }, [lang]);
 
-  const value = useMemo(() => ({ lang, setLang, t: translator(lang) }), [lang]);
+  const value = useMemo(() => {
+    // Before the children render, so their numbers use the new language too.
+    setNumberLang(lang);
+    return { lang, setLang, t: translator(lang) };
+  }, [lang]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

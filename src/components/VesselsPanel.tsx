@@ -1,18 +1,18 @@
-import { useId, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import type { GemRecommendation, VesselAssignment, ModDefinition, ModGrade, ModSwapRecommendation, OwnedGem, UpgradeRecommendation, Vocation } from '../types';
 import type { BuildResult } from '../lib/api';
 import { engineText, useT } from '../i18n';
 import { findMod, slotKind, slotsForQuality } from '../lib/gems';
 import { recommendationsByQuality } from '../lib/vessels';
-import { cx, formatNumber, gemName, ROMAN } from '../lib/labels';
+import { cx, gemName, ROMAN } from '../lib/labels';
 import { Gain } from './Gain';
 import { GemIcon } from './GemIcon';
 
 function SubHeading({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="mt-5 mb-2 flex items-center justify-between gap-2 first:mt-0">
-      <h3 className="text-xs font-semibold tracking-wider text-parchment-400 uppercase">{children}</h3>
+      <h3 className="text-sm font-semibold text-parchment-50">{children}</h3>
       {aside}
     </div>
   );
@@ -25,7 +25,7 @@ function ModChip({ name, grade, idle }: { name: string; grade: ModGrade; idle?: 
   return (
     <li
       title={idle}
-      className={cx('rounded-full border px-2 py-0.5 text-[11px]', idle ? 'border-amber-700/70 bg-amber-950/30 text-parchment-400' : 'border-ink-600 bg-ink-950/60 text-parchment-200')}
+      className={cx('rounded-full border px-2 py-0.5 text-xs', idle ? 'border-amber-700/70 bg-amber-950/30 text-parchment-400' : 'border-ink-600 bg-ink-950/60 text-parchment-200')}
     >
       {name} <span className={idle ? 'text-parchment-400' : 'text-gold-300'}>{ROMAN[grade]}</span>
       {idle && <span className="ml-1 text-amber-300">· {t('vessels.idle')}</span>}
@@ -49,7 +49,7 @@ function GemMods({ gem, mods, idle }: { gem: OwnedGem; mods: ModDefinition[]; id
         ))}
       </ul>
       {refs.some((r) => why.has(r.slot)) && (
-        <ul className="mt-1 space-y-0.5 text-[11px] text-amber-300/90">
+        <ul className="mt-1 space-y-0.5 text-xs text-amber-300/90">
           {refs.flatMap(({ slot, name }) => (why.has(slot) ? [<li key={slot}>{name}: {why.get(slot)}</li>] : []))}
         </ul>
       )}
@@ -83,11 +83,11 @@ export function VesselsPanel({ vocation, result, mods, onAddGem, onUpgrade, onSw
       ) : (
         <>
           {unlocked.length > 0 && (
-            <ul className="divide-y divide-ink-700 rounded-lg border border-ink-700">
+            <ul className="divide-y divide-ink-700">
               {unlocked.map((v) => {
                 const owned = v.gem && v.source === 'owned' ? v.gem : null;
                 return (
-                  <li key={v.vesselId} className="px-3 py-1.5">
+                  <li key={v.vesselId} className="py-1.5">
                     <div className="flex items-center gap-2 text-sm">
                       <GemIcon quality={v.quality} />
                       <span className="text-parchment-100">{t('vessels.vesselN', { n: v.vesselId + 1 })}</span>
@@ -108,9 +108,9 @@ export function VesselsPanel({ vocation, result, mods, onAddGem, onUpgrade, onSw
       {recs.length === 0 ? (
         <Empty>{t('recs.none')}</Empty>
       ) : (
-        <ol className="divide-y divide-ink-700 rounded-lg border border-ink-700">
+        <ol className="divide-y divide-ink-700">
           {recs.map((r, i) => (
-            <li key={i} className="px-3 py-2">
+            <li key={i} className="py-2">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span role="img" aria-label={gemName(vocation, r.quality)} title={gemName(vocation, r.quality)} className="shrink-0">
                   <GemIcon quality={r.quality} />
@@ -150,9 +150,9 @@ export function VesselsPanel({ vocation, result, mods, onAddGem, onUpgrade, onSw
       ) : (
         <>
           <SubHeading>{t('upgrades.title')}</SubHeading>
-          <ol className="divide-y divide-ink-700 rounded-lg border border-ink-700">
+          <ol className="divide-y divide-ink-700">
           {result.upgradeRecommendations.map((u) => (
-            <li key={`${u.kind}-${u.modId}`} className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 text-sm">
+            <li key={`${u.kind}-${u.modId}`} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1.5 text-sm">
               <span className="min-w-0 flex-1 basis-full text-parchment-200 sm:basis-0">
                 {u.name}
                 <span className="text-parchment-400"> · {t('upgrades.gems', { n: u.gems })}</span>
@@ -162,7 +162,7 @@ export function VesselsPanel({ vocation, result, mods, onAddGem, onUpgrade, onSw
               </span>
               <Gain effect={u.effect} score={u.gain} />
               {u.gainToMax !== undefined && u.toGrade < 4 && (
-                <span className="hidden shrink-0 items-center gap-1 text-[11px] text-parchment-400 sm:inline-flex">
+                <span className="hidden shrink-0 items-center gap-1 text-xs text-parchment-400 sm:inline-flex">
                   {t('upgrades.toMax')}
                   <Gain effect={u.effectToMax} score={u.gainToMax} className="opacity-75" />
                 </span>
@@ -182,9 +182,9 @@ export function VesselsPanel({ vocation, result, mods, onAddGem, onUpgrade, onSw
         <>
           <SubHeading>{t('swaps.title')}</SubHeading>
           <p className="mb-1 text-xs text-parchment-400">{t('swaps.note')}</p>
-          <ol className="divide-y divide-ink-700 rounded-lg border border-ink-700">
+          <ol className="divide-y divide-ink-700">
           {result.modSwaps.map((s) => (
-            <li key={`${s.gemId}-${s.slot}`} className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 text-sm">
+            <li key={`${s.gemId}-${s.slot}`} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1.5 text-sm">
               <GemIcon quality={s.quality} />
               <span className="shrink-0 text-xs text-parchment-400">
                 {t('vessels.vesselN', { n: s.vesselId + 1 })} · {t(`slot.${s.slot}`)}
@@ -207,57 +207,5 @@ export function VesselsPanel({ vocation, result, mods, onAddGem, onUpgrade, onSw
         </>
       )}
     </div>
-  );
-}
-
-/** How the spells of the build count in this fight, collapsed by default. */
-export function SpellUsagePanel({ spells }: { spells: BuildResult['spells'] }) {
-  const t = useT();
-  const spellsId = useId();
-  const [spellsOpen, setSpellsOpen] = useState(false);
-  return (
-    <>
-      <SubHeading
-        aside={
-          spells.length > 0 && (
-            <button
-              type="button"
-              aria-expanded={spellsOpen}
-              aria-controls={spellsId}
-              onClick={() => setSpellsOpen((o) => !o)}
-              className="text-xs text-gold-400 hover:underline"
-            >
-              {spellsOpen ? t('common.hide') : `${t('common.show')} (${spells.length})`}
-            </button>
-          )
-        }
-      >
-        {t('spells.title')}
-      </SubHeading>
-      {spells.length === 0 ? (
-        <Empty>{t('spells.none')}</Empty>
-      ) : (
-        <ul id={spellsId} hidden={!spellsOpen} className="divide-y divide-ink-700 rounded-lg border border-ink-700">
-          {spells.map((s) => (
-            <li key={s.name} className="px-3 py-1.5 text-sm">
-              <div className="flex items-center gap-2">
-                <span aria-hidden="true" className={s.useful ? 'text-weak' : 'text-resist'}>
-                  {s.useful ? '✓' : '✗'}
-                </span>
-                <span className="sr-only">{s.useful ? t('spells.useful') : t('spells.notUseful')}:</span>
-                <span className="min-w-0 flex-1 truncate text-parchment-100">{s.name}</span>
-                {s.share !== undefined && s.share > 0 && (
-                  <span className="shrink-0 text-xs tabular-nums text-gold-300">{t('spells.share', { share: formatNumber(Math.round(s.share)) })}</span>
-                )}
-                <span className="shrink-0 text-xs tabular-nums text-parchment-300">
-                  {t('spells.targets', { n: formatNumber(Math.round(s.expectedTargets * 10) / 10) })}
-                </span>
-              </div>
-              {s.reason && <p className="mt-0.5 pl-5 text-xs text-parchment-400">{engineText(t, s.reasonMsg, s.reason)}</p>}
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
   );
 }

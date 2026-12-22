@@ -120,7 +120,7 @@ export function GemImport({ gems, mods, active, onChange, onFlag }: GemImportPro
 
   return (
     <div
-      className={`mb-3 rounded-lg border p-2.5 transition-colors ${dragging ? 'border-dashed border-gold-500 bg-gold-700/15' : 'border-ink-700 bg-ink-950/40'}`}
+      className={`mb-3 rounded-lg ${dragging ? 'bg-gold-700/15 outline-2 outline-offset-4 outline-dashed outline-gold-500' : ''}`}
       data-dragging={dragging || undefined}
     >
       <div className="flex items-center gap-2">

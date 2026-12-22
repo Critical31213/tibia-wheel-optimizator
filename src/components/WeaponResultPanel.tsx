@@ -54,7 +54,7 @@ function PickPerks({ pick, owned }: { pick: WeaponPick; owned?: OwnedWeapon }) {
         return (
           <li key={i}>
             <Tip text={label} align={i < 2 ? 'start' : i >= n - 2 ? 'end' : 'center'}>
-              <span tabIndex={0} aria-label={label} className={cx('relative block rounded-md border p-0.5', manual ? 'border-gold-400' : 'border-ink-600')}>
+              <span tabIndex={0} aria-label={label} className={cx('relative block rounded-md border p-0.5', manual ? 'border-select-400' : 'border-ink-600')}>
                 <PerkIcon perk={p} size={24} />
                 {p.kind === 'alphaStrike' && <span aria-hidden="true" className="absolute -right-1 -top-1 text-[9px] leading-none text-weak">solo</span>}
               </span>
@@ -127,8 +127,8 @@ export function WeaponResultPanel({ result, owned, suggest, busy, onSuggestChang
     <div className="flex flex-col gap-4">
       {best && (
         <section aria-label={t('weaponResult.best')}>
-          <h3 className="text-xs uppercase tracking-wide text-parchment-400">{t('weaponResult.best')}</h3>
-          <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm font-medium text-gold-300">
+          <h3 className="text-sm font-semibold text-parchment-50">{t('weaponResult.best')}</h3>
+          <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm font-medium text-parchment-50">
             {best.name} <WeaponMeta weapon={best} />
           </p>
           <WeaponElement weapon={best} />
@@ -149,7 +149,7 @@ export function WeaponResultPanel({ result, owned, suggest, busy, onSuggestChang
 
       {others.length > 0 && (
         <section aria-label={t('weaponResult.ranking')}>
-          <h3 className="mb-1 text-xs uppercase tracking-wide text-parchment-400">{t('weaponResult.ranking')}</h3>
+          <h3 className="mb-1 text-sm font-semibold text-parchment-50">{t('weaponResult.ranking')}</h3>
           <ul className="flex flex-col gap-1">
             {others.map((p) => (
               <li key={p.weaponId} className="flex items-baseline justify-between gap-2 text-sm">
@@ -166,7 +166,7 @@ export function WeaponResultPanel({ result, owned, suggest, busy, onSuggestChang
 
       {result.reshapes.length > 0 && (
         <section aria-label={t('weaponResult.reshapes')}>
-          <h3 className="mb-1 text-xs uppercase tracking-wide text-parchment-400">{t('weaponResult.reshapes')}</h3>
+          <h3 className="mb-1 text-sm font-semibold text-parchment-50">{t('weaponResult.reshapes')}</h3>
           <ul className="flex flex-col gap-1.5">
             {result.reshapes.map((r) => {
               const o = getShapingOption(r.option);
@@ -199,7 +199,7 @@ export function WeaponResultPanel({ result, owned, suggest, busy, onSuggestChang
         <summary id={suggestId} className="cursor-pointer text-sm text-gold-400 hover:underline">
           {t('weaponResult.suggest')}
         </summary>
-        <p className="mt-1 text-[11px] text-parchment-400">{t('weaponResult.suggestHint')}</p>
+        <p className="mt-1 text-xs text-parchment-400">{t('weaponResult.suggestHint')}</p>
         {!result.suggestions ? (
           <p className="mt-1 text-xs text-parchment-300">{busy ? t('weaponResult.computing') : ''}</p>
         ) : result.suggestions.length === 0 ? (

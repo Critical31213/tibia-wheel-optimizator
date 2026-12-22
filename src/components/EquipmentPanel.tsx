@@ -28,7 +28,7 @@ import {
 import { addPiece, isGearSet, MAX_PIECES, removePiece, setConsumable, toggleFood, updatePiece, type GearPrefs, type ImbueChoice } from '../lib/gear';
 import { weaponGearSeed, weaponImbueSlots, weaponMaxTier, type WeaponPrefs } from '../lib/weapons';
 import type { Weapon } from '../lib/api';
-import { cx } from '../lib/labels';
+import { cx, formatFixed } from '../lib/labels';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { OwnedWeapons } from './OwnedWeapons';
 import { Panel, type Collapse } from './Panel';
@@ -106,7 +106,7 @@ function ItemPicker({ slot, vocation, owned, onPick }: { slot: GearSlot; vocatio
               <button
                 type="button"
                 onClick={() => onPick(i)}
-                className="flex w-full flex-col px-3 py-1 text-left text-sm text-parchment-200 hover:bg-gold-700/25"
+                className="flex w-full flex-col px-3 py-1 text-left text-sm text-parchment-200 hover:bg-ink-700"
               >
                 <span className="flex w-full items-baseline justify-between gap-2">
                   <span className="truncate">{i.name}</span>
@@ -278,12 +278,12 @@ function OwnedPieces({ slot, vocation, gear, wornIndex, onGear }: { slot: GearSl
             const bonus = itemBonusText(t, item);
             const worn = list.length > 1 && i === wornIndex;
             return (
-              <li key={i} className={cx('flex flex-col gap-2 rounded-xl border p-2.5', worn ? 'border-gold-600 bg-gold-700/10' : 'border-ink-600 bg-ink-950/50')}>
+              <li key={i} className={cx('flex flex-col gap-2 rounded-xl border p-2.5', worn ? 'border-select-400 bg-select-700/30' : 'border-ink-600 bg-ink-950/50')}>
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-parchment-100">
                       {item.name}
-                      {worn && <span className="ml-2 rounded bg-gold-700/50 px-1 text-[10px] font-normal text-parchment-50 uppercase">{t('gear.worn')}</span>}
+                      {worn && <span className="ml-2 rounded bg-select-700 px-1 text-[11px] font-normal text-select-200">{t('gear.worn')}</span>}
                     </p>
                     <p className="text-xs text-parchment-400">{[t('weapons.minLevel', { n: item.minLevel }), bonus].filter(Boolean).join(' · ')}</p>
                   </div>
@@ -391,11 +391,11 @@ function SlotButton({ slot, gear, weaponName, wornIndex, weaponCount, off, activ
       className={cx(
         'relative flex aspect-square min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border p-1 text-center',
         active
-          ? 'border-gold-400 bg-gold-700/25'
+          ? 'border-select-400 bg-select-700'
           : off
             ? 'border-dashed border-resist/80 bg-resist/10 hover:border-resist'
             : set
-              ? 'border-gold-700/70 bg-ink-950/70 hover:border-gold-500'
+              ? 'border-ink-500 bg-ink-950/70 hover:border-gold-500'
               : 'border-dashed border-ink-500 bg-ink-950/40 hover:border-gold-600',
       )}
     >
@@ -406,17 +406,17 @@ function SlotButton({ slot, gear, weaponName, wornIndex, weaponCount, off, activ
           <line x1="92" y1="8" x2="8" y2="92" stroke="currentColor" strokeWidth="3" vectorEffect="non-scaling-stroke" />
         </svg>
       )}
-      <span className="text-[10px] uppercase tracking-wide text-parchment-400">{slotName(t, slot)}</span>
+      <span className="text-[11px] text-parchment-400">{slotName(t, slot)}</span>
       <span className={cx('line-clamp-2 text-[11px] leading-tight', off ? 'text-parchment-400 line-through opacity-70' : name ? 'text-parchment-100' : 'text-parchment-500')}>
         {name ?? (slot === 'weapon' ? t('gear.weaponAutoShort') : '—')}
       </span>
       {off && (
-        <span className="absolute inset-x-1 bottom-1 rounded bg-resist px-1 text-[9px] font-semibold tracking-wide text-ink-950 uppercase">
+        <span className="absolute inset-x-1 bottom-1 rounded bg-resist px-1 text-[11px] font-semibold text-ink-950">
           {t('gear.offhandOffShort')}
         </span>
       )}
-      {tier > 0 && <span className="absolute right-1 top-1 rounded bg-gold-700/60 px-1 text-[10px] text-parchment-50">T{tier}</span>}
-      {count > 1 && <span className="absolute left-1 top-1 rounded bg-ink-700 px-1 text-[10px] text-parchment-200" title={t('gear.ownedCount', { n: count })}>{count}</span>}
+      {tier > 0 && <span className="absolute right-1 top-1 rounded bg-gold-700/60 px-1 text-[11px] text-parchment-50">T{tier}</span>}
+      {count > 1 && <span className="absolute left-1 top-1 rounded bg-ink-700 px-1 text-[11px] text-parchment-200" title={t('gear.ownedCount', { n: count })}>{count}</span>}
       {imbues > 0 && !off && (
         <span className="absolute bottom-1 flex gap-0.5" aria-hidden="true">
           {Array.from({ length: imbues }, (_, k) => <span key={k} className="size-1.5 rounded-full bg-gold-400" />)}
@@ -438,8 +438,8 @@ function Totals({ fx, set }: { fx: GearEffects | undefined; set: boolean }) {
   for (const [e, v] of Object.entries(fx.elementMl)) if (v) chips.push(`+${v} ML ${t(`element.${e}` as 'element.fire').toLowerCase()}`);
   for (const [e, v] of Object.entries(fx.resist)) if (v) chips.push(`${t(`element.${e}` as 'element.fire').toLowerCase()} ${v > 0 ? '+' : ''}${+v.toFixed(1)}%`);
   if (fx.itemCritChance) chips.push(t('gear.itemCrit', { v: fx.itemCritChance }));
-  if (fx.onslaught) chips.push(`${t('gear.effect.onslaught')} ${fx.onslaught.toFixed(2)}%`);
-  if (fx.ruse) chips.push(`${t('gear.effect.ruse')} ${fx.ruse.toFixed(2)}%`);
+  if (fx.onslaught) chips.push(`${t('gear.effect.onslaught')} ${formatFixed(fx.onslaught, 2)}%`);
+  if (fx.ruse) chips.push(`${t('gear.effect.ruse')} ${formatFixed(fx.ruse, 2)}%`);
   return (
     <div className="flex flex-col gap-1">
       <p className="text-xs text-parchment-300">{t('gear.totals')}</p>
@@ -450,7 +450,7 @@ function Totals({ fx, set }: { fx: GearEffects | undefined; set: boolean }) {
       ) : (
         <p className="text-xs text-parchment-400">{t('gear.totalsNone')}</p>
       )}
-      <p className="text-[11px] text-parchment-500">{t('gear.baseSkills')}</p>
+      <p className="text-xs text-parchment-500">{t('gear.baseSkills')}</p>
     </div>
   );
 }
@@ -484,7 +484,7 @@ export function EquipmentPanel({ vocation, meleeSkill, gear, onGear, worn, weapo
     return i !== undefined && gear.pieces[s]?.[i] && (!id || gear.pieces[s]![i].itemId === id) ? i : undefined;
   };
   return (
-    <Panel title={t('gear.title')} step={7} headingId="gear-heading" collapse={collapse}>
+    <Panel title={t('gear.title')} headingId="gear-heading" collapse={collapse}>
       <div className="flex flex-col gap-3">
         <div className="mx-auto grid w-full max-w-64 grid-cols-3 gap-1.5">
           {DOLL.map((s, k) =>
@@ -500,12 +500,12 @@ export function EquipmentPanel({ vocation, meleeSkill, gear, onGear, worn, weapo
                 title={t('charm.title')}
                 className={cx(
                   'relative flex aspect-square min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border p-1',
-                  editing === 'charms' ? 'border-gold-400 bg-gold-700/25' : gear.charms.length ? 'border-gold-700/70 bg-ink-950/70 hover:border-gold-500' : 'border-dashed border-ink-500 bg-ink-950/40 hover:border-gold-600',
+                  editing === 'charms' ? 'border-select-400 bg-select-700' : gear.charms.length ? 'border-ink-500 bg-ink-950/70 hover:border-gold-500' : 'border-dashed border-ink-500 bg-ink-950/40 hover:border-gold-600',
                 )}
               >
                 <CharmIcon className={cx('size-6', gear.charms.length ? 'text-gold-300' : 'text-parchment-500')} />
-                <span className="text-[10px] uppercase tracking-wide text-parchment-400">{t('charm.title')}</span>
-                {gear.charms.length > 0 && <span className="absolute left-1 top-1 rounded bg-ink-700 px-1 text-[10px] text-parchment-200">{gear.charms.length}</span>}
+                <span className="text-[11px] text-parchment-400">{t('charm.title')}</span>
+                {gear.charms.length > 0 && <span className="absolute left-1 top-1 rounded bg-ink-700 px-1 text-[11px] text-parchment-200">{gear.charms.length}</span>}
               </button>
             ) : k === FOOD_CELL ? (
               <button
@@ -517,12 +517,12 @@ export function EquipmentPanel({ vocation, meleeSkill, gear, onGear, worn, weapo
                 title={t('food.title')}
                 className={cx(
                   'relative flex aspect-square min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border p-1',
-                  editing === 'food' ? 'border-gold-400 bg-gold-700/25' : gear.consumables?.length ? 'border-gold-700/70 bg-ink-950/70 hover:border-gold-500' : 'border-dashed border-ink-500 bg-ink-950/40 hover:border-gold-600',
+                  editing === 'food' ? 'border-select-400 bg-select-700' : gear.consumables?.length ? 'border-ink-500 bg-ink-950/70 hover:border-gold-500' : 'border-dashed border-ink-500 bg-ink-950/40 hover:border-gold-600',
                 )}
               >
                 <FlaskIcon className={cx('size-6', gear.consumables?.length ? 'text-gold-300' : 'text-parchment-500')} />
-                <span className="text-center text-[10px] uppercase leading-tight tracking-wide text-parchment-400">{t('food.title')}</span>
-                {!!gear.consumables?.length && <span className="absolute left-1 top-1 rounded bg-ink-700 px-1 text-[10px] text-parchment-200">{gear.consumables.length}</span>}
+                <span className="text-center text-[11px] leading-tight text-parchment-400">{t('food.title')}</span>
+                {!!gear.consumables?.length && <span className="absolute left-1 top-1 rounded bg-ink-700 px-1 text-[11px] text-parchment-200">{gear.consumables.length}</span>}
               </button>
             ) : (
               <span key={k} aria-hidden="true" className="aspect-square rounded-lg border border-ink-700/60 bg-ink-950/20" />

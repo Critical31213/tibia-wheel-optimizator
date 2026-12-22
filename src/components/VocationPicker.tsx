@@ -31,7 +31,7 @@ export function VocationPicker({ value, onChange }: VocationPickerProps) {
   };
 
   return (
-    <Panel title={t('vocation.title')} step={1} headingId="vocation-heading">
+    <Panel title={t('vocation.title')} headingId="vocation-heading">
       <div
         role="radiogroup"
         aria-labelledby="vocation-heading"
@@ -53,9 +53,9 @@ export function VocationPicker({ value, onChange }: VocationPickerProps) {
               title={t(`vocation.blurb.${v}`)}
               onClick={() => onChange(v)}
               className={cx(
-                'flex flex-col items-center gap-1 min-w-0 rounded-md border py-2 text-[10px] sm:text-xs font-medium transition-colors',
+                'flex flex-col items-center gap-1 min-w-0 rounded-md border py-2 text-[11px] sm:text-xs font-medium transition-colors',
                 checked
-                  ? 'border-[#639fa9] bg-[#294353] text-[#ade6ea]'
+                  ? 'border-select-400 bg-select-700 text-select-200'
                   : 'border-ink-600 bg-ink-950/50 text-parchment-300 hover:border-gold-700 hover:text-parchment-100',
               )}
             >

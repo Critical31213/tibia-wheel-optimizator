@@ -67,8 +67,8 @@ export function SegmentedControl<T extends string | number>({
             onClick={() => onChange(o.value)}
             className={cx(
               'min-w-0 flex-1 rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
-              size === 'sm' ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-1.5 text-xs',
-              checked ? 'bg-[#294353] text-[#ade6ea]' : 'text-parchment-300 hover:text-parchment-100',
+              size === 'sm' ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-1.5 text-xs',
+              checked ? 'bg-select-700 text-select-200' : 'text-parchment-300 hover:text-parchment-100',
             )}
           >
             {o.label}

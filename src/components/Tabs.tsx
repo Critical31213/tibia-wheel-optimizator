@@ -48,7 +48,7 @@ export function Tabs<T extends string>({ items, value, onChange, label }: { item
               onClick={() => onChange(x.id)}
               className={cx(
                 'shrink-0 border-b-2 px-3 py-2.5 text-sm font-medium -outline-offset-2',
-                i === index ? 'border-gold-400 text-parchment-50' : 'border-transparent text-parchment-300 hover:text-parchment-50',
+                i === index ? 'border-select-400 text-select-200' : 'border-transparent text-parchment-300 hover:text-parchment-50',
               )}
             >
               {x.label}

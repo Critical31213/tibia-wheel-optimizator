@@ -38,7 +38,7 @@ export function PrioritySlider({ value, onChange }: PrioritySliderProps) {
           <option key={p} value={p} />
         ))}
       </datalist>
-      <div className="mt-1 flex justify-between text-[11px]">
+      <div className="mt-1 flex justify-between text-xs">
         <span className="text-offense">{t('priority.maxDps')}</span>
         <span className="text-defense">{t('priority.maxSurvival')}</span>
       </div>

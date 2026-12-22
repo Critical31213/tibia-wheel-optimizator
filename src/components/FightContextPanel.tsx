@@ -15,7 +15,7 @@ interface FightContextPanelProps {
 export function FightContextPanel({ value, onChange, priority, onPriorityChange }: FightContextPanelProps) {
   const t = useT();
   return (
-    <Panel title={t('context.title')} step={4} headingId="context-heading">
+    <Panel title={t('context.title')} headingId="context-heading">
       <SegmentedControl<FightMode>
         label={t('context.mode')}
         value={value.mode}

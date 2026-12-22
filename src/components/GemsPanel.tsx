@@ -4,6 +4,7 @@ import { useT } from '../i18n';
 import { createGem, GEM_QUALITIES, MOD_GRADES, modsForSlot, normalizeGem, slotKind, slotsForQuality, updateGem } from '../lib/gems';
 import type { GemSlot } from '../lib/gems';
 import { cx, gemName, ROMAN } from '../lib/labels';
+import { Chevron } from './Disclosure';
 import { GemIcon } from './GemIcon';
 import { GemImport } from './GemImport';
 import { Panel, type Collapse } from './Panel';
@@ -25,7 +26,7 @@ function SlotEditor({ slot, value, options, onChange }: SlotEditorProps) {
   const slotLabel = t(`slot.${slot}`);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-2 gap-y-1">
-      <label htmlFor={id} className="col-span-2 text-[11px] text-parchment-400">
+      <label htmlFor={id} className="col-span-2 text-xs text-parchment-400">
         {slotLabel}
         {mod && value && mod.gradeValues[value.grade - 1] && (
           <span className="ml-1 text-parchment-200">· {mod.gradeValues[value.grade - 1]}</span>
@@ -149,7 +150,6 @@ export function GemsPanel({ vocation, gems, mods, emptyVessels, onChange, collap
   return (
     <Panel
       title={t('gems.title')}
-      step={6}
       headingId="gems-heading"
       collapse={collapse}
       aside={totalEmpty > 0 && <span className="text-xs text-amber-400">{t('gems.emptyTotal', { n: totalEmpty })}</span>}
@@ -158,7 +158,7 @@ export function GemsPanel({ vocation, gems, mods, emptyVessels, onChange, collap
         <GemImport gems={gems} mods={mods} active={collapse.open} onChange={onChange} onFlag={(ids) => setFlagged(new Set(ids))} />
         {mods.length === 0 && <p className="mb-2 text-xs text-parchment-400">{t('gems.noModData')}</p>}
         {gems.length === 0 && <p className="mb-3 text-sm text-parchment-300">{t('gems.empty')}</p>}
-        <div className="flex flex-col gap-2">
+        <div>
           {GEM_QUALITIES.map((q) => {
             const empty = emptyVessels?.[q] ?? 0;
             const name = gemName(vocation, q);
@@ -170,7 +170,7 @@ export function GemsPanel({ vocation, gems, mods, emptyVessels, onChange, collap
               <section
                 key={q}
                 aria-label={name}
-                className={cx('rounded-lg border px-2.5 py-2', empty > 0 ? 'border-amber-500/80 bg-amber-500/5' : 'border-ink-700')}
+                className="border-t border-ink-700 py-2"
               >
                 <div className="flex items-center gap-2">
                 <h3 className="min-w-0 flex-1 text-sm font-medium text-parchment-100">
@@ -181,7 +181,7 @@ export function GemsPanel({ vocation, gems, mods, emptyVessels, onChange, collap
                       onClick={() => toggle(q)}
                       className="flex w-full items-center gap-2 text-left hover:text-gold-300"
                     >
-                      <span aria-hidden="true" className="inline-flex w-5 shrink-0 justify-center text-lg leading-none text-gold-400">{hidden ? '▶' : '▼'}</span>
+                      <Chevron open={!hidden} />
                       <GemIcon quality={q} />
                       <span className="min-w-0 flex-1 truncate">{name}</span>
                       <span className="text-xs font-normal text-parchment-400">{list.length}</span>

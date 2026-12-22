@@ -64,7 +64,7 @@ function CombinedCard({ list }: { list: WeightedMonster[] }) {
   const deals = combinedDamageTypes(list);
   const spot = spotOf(list.map((w) => w.monster.id));
   return (
-    <div className="rounded-xl border border-ink-600 bg-ink-950/50 p-3">
+    <div className="border-t border-ink-700 pt-3">
       <h3 className="text-sm text-parchment-50" title={spot?.aliases?.join(', ')}>
         {spot ? spot.name : t('monster.combined')}
       </h3>
@@ -103,7 +103,7 @@ function SpotSuggest({ first, onAdd }: { first: WeightedMonster; onAdd: (entries
     onAdd([{ id: first.monster.id, weight: own?.weight ?? first.weight }, ...rest].slice(0, MAX_MONSTERS));
   };
   return (
-    <div className="rounded-xl border border-ink-600 bg-ink-950/50 px-3 py-2">
+    <div>
       <p className="text-xs text-parchment-300">{t('monster.spotSuggest')}</p>
       <ul className="mt-1.5 flex flex-wrap gap-1.5">
         {spots.map((s) => (
@@ -172,7 +172,6 @@ export function MonsterSearch({ value, ready, onChange }: MonsterSearchProps) {
   return (
     <Panel
       title={t('monster.title')}
-      step={3}
       headingId="monster-heading"
       aside={
         value.length > 0 && (
@@ -233,7 +232,7 @@ export function MonsterSearch({ value, ready, onChange }: MonsterSearchProps) {
                 onMouseEnter={() => setActive(i)}
                 className={cx(
                   'flex cursor-pointer items-center justify-between gap-2 px-3 py-1.5 text-sm',
-                  i === active ? 'bg-gold-700/35 text-parchment-50' : 'text-parchment-200',
+                  i === active ? 'bg-select-700 text-parchment-50' : 'text-parchment-200',
                 )}
               >
                 <span className="truncate">{m.name}</span>
@@ -250,7 +249,7 @@ export function MonsterSearch({ value, ready, onChange }: MonsterSearchProps) {
           <>
             <ul className="flex flex-col gap-1.5" aria-label={t('monster.spot')}>
               {value.map((w) => (
-                <li key={w.monster.id} className="flex items-center gap-2 rounded-lg border border-ink-600 px-2 py-1">
+                <li key={w.monster.id} className="flex items-center gap-2">
                   <span className="min-w-0 flex-1 truncate text-sm text-parchment-100">{w.monster.name}</span>
                   <WeightInput
                     name={w.monster.name}

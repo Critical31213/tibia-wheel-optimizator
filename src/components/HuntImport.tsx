@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useT } from '../i18n';
 import { searchMonsters } from '../lib/api';
 import { parseHunt } from '../lib/huntAnalyzer';
+import { formatFixed } from '../lib/labels';
 import type { MonsterEntry } from '../lib/inputState';
 
 export function HuntImport({ onApply }: { onApply: (entries: MonsterEntry[]) => void }) {
@@ -13,7 +14,7 @@ export function HuntImport({ onApply }: { onApply: (entries: MonsterEntry[]) => 
   const active = Number(minutes) * 60;
   const valid = active > 0 && report?.seconds && active <= report.seconds;
   const adjusted = (n: number | null) => valid && n !== null ? n * report.seconds! / active : null;
-  const fmt = (n: number | null) => n === null ? '—' : n.toFixed(1);
+  const fmt = (n: number | null) => n === null ? '—' : formatFixed(n, 1);
   return (
     <details className="mb-3 text-xs text-parchment-200">
       <summary className="cursor-pointer text-gold-300">Hunt Analyzer</summary>
@@ -40,7 +41,7 @@ export function HuntImport({ onApply }: { onApply: (entries: MonsterEntry[]) => 
               {valid && <tr><th className="text-left">{t('hunt.adjusted')}</th><td>{report.dps !== null && report.rounded.has('Damage') && '≈'}{fmt(adjusted(report.dps))}</td><td>{report.healing !== null && report.rounded.has('Healing') && '≈'}{fmt(adjusted(report.healing))}</td></tr>}
             </tbody>
           </table>
-          {report.rateMinutes !== null && <p>{t('hunt.rateTime')} ≈ {report.rateMinutes.toFixed(1)} min</p>}
+          {report.rateMinutes !== null && <p>{t('hunt.rateTime')} ≈ {formatFixed(report.rateMinutes, 1)} min</p>}
           <p>{t('hunt.scope')}</p>
           {!!report.entries.length && <button type="button" className="field text-gold-300 disabled:opacity-50" disabled={!report.entries.length || report.tooLarge}
             onClick={() => onApply(report.entries)}>{t('hunt.apply')}</button>}
