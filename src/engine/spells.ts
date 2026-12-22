@@ -853,9 +853,29 @@ function greedyRotation(model: SpellModel, r: RotationInput): RotationResult {
   }
   dropSharedCooldowns(cands);
   cands.sort((a, b) => b.perCast - a.perCast || a.s.name.localeCompare(b.s.name));
-  let left = 1;
-  let total = autoBase(model, r);
-  const rates = new Map<string, { rate: number; perCast: number }>();
+  const auto = autoBase(model, r);
+  const spenders = cands.filter((c) => HARMONY_SPENDERS.has(c.s.name));
+  if (!spenders.length) {
+    const rates: RotationResult['rates'] = new Map();
+    return { total: auto + greedyCasts(cands, 1, rates), rates };
+  }
+  // D159: as in the presets (D68), every Harmony spender needs its builder casts first.
+  const need = model.harmonyBuilders ?? HARMONY_BUILDERS;
+  const builders = cands.filter((c) => !HARMONY_SPENDERS.has(c.s.name));
+  const only: RotationResult['rates'] = new Map();
+  const onlyTotal = greedyCasts(builders, 1, only);
+  const built = [...only.values()].reduce((a, x) => a + x.rate, 0);
+  // Builders limited by their cooldowns leave idle turns; otherwise spenders take one turn in need + 1.
+  const spend = Math.min(1 / (need + 1), built / need, spenders.reduce((a, c) => a + c.cap, 0));
+  const rates: RotationResult['rates'] = new Map();
+  const total = greedyCasts(spenders, spend, rates) + greedyCasts(builders, 1 - spend, rates);
+  return total > onlyTotal ? { total: auto + total, rates } : { total: auto + onlyTotal, rates: only };
+}
+
+/** Fills `budget` turns with the candidates in order (best per cast first), each within its cap. Returns damage. */
+function greedyCasts(cands: Cand[], budget: number, rates: RotationResult['rates']): number {
+  let left = budget;
+  let total = 0;
   for (const c of cands) {
     const rate = Math.min(c.cap, left);
     if (rate <= 0) break;
@@ -863,7 +883,7 @@ function greedyRotation(model: SpellModel, r: RotationInput): RotationResult {
     total += rate * c.perCast;
     rates.set(c.s.name, { rate, perCast: c.perCast });
   }
-  return { total, rates };
+  return total;
 }
 
 export function rotationTotal(model: SpellModel, r: RotationInput): number {

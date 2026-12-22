@@ -34,23 +34,25 @@ export function simulateTurns(model: SpellModel, wr: RotationInput, rot: Rotatio
   return { seconds: turns * TURN_SECONDS, damage, idle, casts: casts.map(({ name, count }) => ({ name, count })) };
 }
 
+/** `extraLife`: life leech (pp) of the wheel and gems on every hit; `spellLife`: augment life leech (pp) of single spells. */
 export function combatMetrics(v: ValuationContext, model: SpellModel, wr: RotationInput, rot: RotationResult,
-  hp: number, multiplier: number, extraLife: number): CombatMetrics {
+  hp: number, multiplier: number, extraLife: number, spellLife?: ReadonlyMap<string, number>): CombatMetrics {
   const mitigation = v.mitigation * (1 + multiplier / 100);
   const fraction = damageFraction(v, mitigation);
   const leechFactor = (n: number) => 0.1 + 0.9 / Math.max(1, n);
   const autoTargets = model.autoTargets ?? (model.context.mode === 'boss' ? 1 : AUTO_ATTACK_TARGETS[model.vocation]);
-  let eligible = autoBase(model, wr) * leechFactor(autoTargets);
+  const life = lifeLeechOf(model) + extraLife;
+  let leeched = autoBase(model, wr) * leechFactor(autoTargets) * life;
   for (const [name, x] of rot.rates) {
     const s = model.spells.get(name)!;
     const targets = targetsAt(model, s, wr.stages[s.stageDomain] ?? 0, wr.mods?.get(name)?.extraTargets);
-    eligible += x.rate * x.perCast * leechFactor(targets);
+    leeched += x.rate * x.perCast * leechFactor(targets) * (life + (spellLife?.get(name) ?? 0));
   }
   return {
     hp, mitigation, ehp: fraction > 0 ? hp / fraction : null,
     dps: (rot.total - (rot.charms ?? 0)) / TURN_SECONDS,
     charmDps: (rot.charms ?? 0) / TURN_SECONDS,
-    lifePerSecond: eligible * (lifeLeechOf(model) + extraLife) / 100 / TURN_SECONDS,
+    lifePerSecond: leeched / 100 / TURN_SECONDS,
     simulation: simulateTurns(model, wr, rot),
   };
 }
