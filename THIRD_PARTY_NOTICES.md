@@ -78,7 +78,8 @@ protections, the offensive charm values (chances, damage, caps), the skill food 
 imbuement values were checked against TibiaWiki, and the item augments (spell, effect, value) and the monk items'
 mantra are read from its item infoboxes through the MediaWiki API (`scripts/import-item-augments.mjs`), the creatures of each hunting place are
 read from its `CreatureList` (`scripts/import-hunting-spots.mjs`), and the elements and maximum damage of each
-creature's attacks are read from its infobox (`scripts/import-monster-damage.mjs`)
+creature's attacks are read from its infobox (`scripts/import-monster-damage.mjs`), as are the hit points that
+tibiopedia.pl does not know (`scripts/import-monster-hp.mjs`; those monsters link the wiki page in the data)
 (https://tibia.fandom.com). Only individual facts (numbers) are used; no wiki text is copied. TibiaWiki text is
 licensed under CC BY-SA.
 

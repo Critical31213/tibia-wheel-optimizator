@@ -37,6 +37,10 @@ describe('monsters.json shape', () => {
         }
       }
       if (m.hitpoints !== undefined) expect(m.hitpoints, `${m.id}.hitpoints`).toBeGreaterThan(0);
+      if (m.hitpointsSourceUrl !== undefined) {
+        expect(m.hitpointsSourceUrl, m.id).toMatch(/^https:\/\/tibia\.fandom\.com\/wiki\/\S+$/);
+        expect(m.hitpoints, `${m.id}.hitpoints`).toBeDefined();
+      }
       expect(typeof m.elementModifiers).toBe('object');
       for (const [k, v] of Object.entries(m.elementModifiers)) {
         expect(ELEMENTS, `${m.id} modifier key`).toContain(k);
@@ -50,6 +54,15 @@ describe('monsters.json shape', () => {
       if (m.imageUrl !== undefined) expect(m.imageUrl).toMatch(/^https:\/\//);
       expect(m.sourceUrl).toMatch(/^https:\/\/tibiopedia\.pl\/monsters\//);
     }
+  });
+
+  it('takes hit points missing on tibiopedia.pl from TibiaWiki (D157)', () => {
+    const m = getMonsterById('chagorz')!;
+    expect(m.hitpoints).toBe(600000);
+    expect(m.hitpointsSourceUrl).toBe('https://tibia.fandom.com/wiki/Chagorz');
+    // The wiki only has "30000+" here: no guess.
+    expect(getMonsterById('planestrider')!.hitpoints).toBeUndefined();
+    expect(getMonsterById('dragon')!.hitpointsSourceUrl).toBeUndefined();
   });
 
   it('is sorted by name', () => {

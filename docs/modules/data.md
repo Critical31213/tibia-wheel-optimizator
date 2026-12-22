@@ -141,6 +141,7 @@ npm run scrape:monsters                 # uses scripts/.cache when present
 npm run scrape:monsters -- --refresh    # re-download everything (≈15–35 min)
 npm run scrape:monsters -- --limit 20   # quick debug run on the first 20
 npm run import:monster-damage           # then: attack elements from TibiaWiki (D140)
+npm run import:monster-hp               # then: missing hit points from TibiaWiki (D157)
 npx vitest run src/data                 # validate the new JSON
 ```
 
@@ -153,6 +154,19 @@ their element; conditions like slowed or drunk are skipped) adds its maximum dam
 counts as the mean of the known ones; a known 0 is skipped). Output per monster: `damageTypes` = union with the scraped
 types, `damageShares` = each element's share of the summed maximum damage. `incomingShares` weights a monster's
 elements by `damageShares` when present, else equally. Creatures not found on the wiki keep the scraped data.
+
+## Missing hit points from TibiaWiki (D157)
+
+`npm run import:monster-hp` (`scripts/import-monster-hp.mjs`, run after the scraper, which drops these values) reads the
+`hp` field of each creature infobox on TibiaWiki (cached in `scripts/.cache/monster-hp/`, `--refresh` downloads again).
+It fills `hitpoints` only where tibiopedia.pl has none and stores the wiki page in `hitpointsSourceUrl`. Known values
+are never replaced. Only a single exact number counts: `?`, `30000+`, `10000?` and ranges stay empty. A few creatures
+have another title on the wiki (`TITLES` in the script); a redirect to another monster of the dataset is ignored.
+The monsters still without hit points are listed with the reason in
+[`monsters-without-hp.md`](monsters-without-hp.md).
+
+2026-12-22 run: 112 filled, 377 left. Of the 1360 monsters with a value in both sources, 1251 (92 %) are equal;
+the script prints the others.
 
 ## Hunting spots (D99)
 
@@ -183,8 +197,8 @@ elements by `damageShares` when present, else equally. Creatures not found on th
 - "Max DPS" is the site's own measurement, not a theoretical maximum.
 - Images are hot-linked from tibiopedia.pl; if that becomes a problem they
   should be downloaded into `public/`.
-- Coverage of the 2006 records (2026-11-18 run): 489 without HP (site
-  placeholder), 811 without any damage type (mostly `Ataki nieznane`), 856
+- Coverage of the 2006 records (2026-11-18 run): 489 without HP on the site
+  (377 after the TibiaWiki import), 811 without any damage type (mostly `Ataki nieznane`), 856
   without `maxDamage`; 11 without any resistance data. Element inference on
   legacy pages is heuristic.
 - Spot-checked against Tibia knowledge: Dragon, Dragon Lord, Demon, Hydra,

@@ -63,6 +63,8 @@
   {
     "id": "a-weak-spot",
     "name": "A Weak Spot",
+    "hitpoints": 435000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/A_Weak_Spot",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -85,6 +87,8 @@
   {
     "id": "abominable-servant",
     "name": "Abominable Servant",
+    "hitpoints": 8900,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Abominable_Servant",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -405,6 +409,8 @@
   {
     "id": "aggressive-chicken",
     "name": "Aggressive Chicken",
+    "hitpoints": 15000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Aggressive_Chicken",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -576,6 +582,8 @@
   {
     "id": "alptramun",
     "name": "Alptramun",
+    "hitpoints": 320000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Alptramun",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -688,6 +696,8 @@
   {
     "id": "an-observer-eye",
     "name": "An Observer Eye",
+    "hitpoints": 30000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/An_Observer_Eye",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -933,6 +943,8 @@
   {
     "id": "angry-elemental",
     "name": "Angry Elemental",
+    "hitpoints": 7000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Angry_Elemental",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -967,6 +979,8 @@
   {
     "id": "angry-plant",
     "name": "Angry Plant",
+    "hitpoints": 10000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Angry_Plant",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -2094,6 +2108,8 @@
   {
     "id": "bakragore",
     "name": "Bakragore",
+    "hitpoints": 660000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Bakragore",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -3161,6 +3177,8 @@
   {
     "id": "blocking-stalagmite",
     "name": "Blocking Stalagmite",
+    "hitpoints": 10500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Blocking_Stalagmite",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -3324,6 +3342,8 @@
   {
     "id": "blood-tear",
     "name": "Blood Tear",
+    "hitpoints": 3500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Blood_Tear",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -3868,6 +3888,8 @@
   {
     "id": "bone-jaw",
     "name": "Bone Jaw",
+    "hitpoints": 4500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Bone_Jaw",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -4337,6 +4359,8 @@
   {
     "id": "brain-head",
     "name": "Brain Head",
+    "hitpoints": 230000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Brain_Head",
     "elementModifiers": {
       "physical": 100,
       "earth": 100,
@@ -4819,6 +4843,8 @@
   {
     "id": "bruton",
     "name": "Bruton",
+    "hitpoints": 50000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Bruton",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -5485,6 +5511,8 @@
   {
     "id": "cart-packed-with-gold",
     "name": "Cart Packed with Gold",
+    "hitpoints": 10000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Cart_Packed_with_Gold",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -5679,6 +5707,8 @@
   {
     "id": "cellar-rat",
     "name": "Cellar Rat",
+    "hitpoints": 1800,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Cellar_Rat",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -5747,6 +5777,8 @@
   {
     "id": "chagorz",
     "name": "Chagorz",
+    "hitpoints": 600000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Chagorz",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -6086,6 +6118,8 @@
   {
     "id": "cheeky-sugar-cube",
     "name": "Cheeky Sugar Cube",
+    "hitpoints": 28,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Cheeky_Sugar_Cube",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -6120,6 +6154,8 @@
   {
     "id": "cheese-thief",
     "name": "Cheese Thief",
+    "hitpoints": 1100,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Cheese_Thief",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -6723,6 +6759,8 @@
   {
     "id": "containment-machine",
     "name": "Containment Machine",
+    "hitpoints": 6500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Containment_Machine",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -6789,6 +6827,8 @@
   {
     "id": "corrupt-naga",
     "name": "Corrupt Naga",
+    "hitpoints": 5990,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Corrupt_Naga",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -6851,6 +6891,8 @@
   {
     "id": "corrupted-soul",
     "name": "Corrupted Soul",
+    "hitpoints": 1100,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Corrupted_Soul",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -6974,6 +7016,8 @@
   {
     "id": "count-vlarkorth",
     "name": "Count Vlarkorth",
+    "hitpoints": 300000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Count_Vlarkorth",
     "elementModifiers": {
       "physical": 100,
       "earth": 100,
@@ -7493,6 +7537,8 @@
   {
     "id": "crultor",
     "name": "Crultor",
+    "hitpoints": 50000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Crultor",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -8494,6 +8540,8 @@
   {
     "id": "dark-merudri",
     "name": "Dark Merudri",
+    "hitpoints": 6500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Dark_Merudri",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -9942,6 +9990,8 @@
   {
     "id": "despor",
     "name": "Despor",
+    "hitpoints": 50000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Despor",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -10885,6 +10935,8 @@
   {
     "id": "dragon-hoard",
     "name": "Dragon Hoard",
+    "hitpoints": 50000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Dragon_Hoard",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -11197,6 +11249,8 @@
   {
     "id": "dread-minion",
     "name": "Dread Minion",
+    "hitpoints": 2500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Dread_Minion",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -11298,6 +11352,8 @@
   {
     "id": "dreadmaw",
     "name": "Dreadmaw",
+    "hitpoints": 3500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Dreadmaw",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -12917,6 +12973,8 @@
   {
     "id": "enraged-sand-brood",
     "name": "Enraged Sand Brood",
+    "hitpoints": 2600,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Enraged_Sand_Brood",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -13038,6 +13096,8 @@
   {
     "id": "enthralled-demon",
     "name": "Enthralled Demon",
+    "hitpoints": 8200,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Enthralled_Demon",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -13965,6 +14025,8 @@
   {
     "id": "fetter",
     "name": "Fetter",
+    "hitpoints": 5500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Fetter",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -14041,6 +14103,8 @@
   {
     "id": "fiery-blood",
     "name": "Fiery Blood",
+    "hitpoints": 25000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Fiery_Blood",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -15047,6 +15111,8 @@
   {
     "id": "frost-flower-asura-true",
     "name": "Frost Flower Asura (True)",
+    "hitpoints": 4000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/True_Frost_Flower_Asura",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -15297,6 +15363,8 @@
   {
     "id": "fugue",
     "name": "Fugue",
+    "hitpoints": 32000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Fugue",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -15944,6 +16012,8 @@
   {
     "id": "ghostly-apparition",
     "name": "Ghostly Apparition",
+    "hitpoints": 150,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Ghostly_Apparition",
     "elementModifiers": {
       "physical": 0,
       "fire": 0,
@@ -17118,6 +17188,8 @@
   {
     "id": "gorzindel",
     "name": "Gorzindel",
+    "hitpoints": 350000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Gorzindel",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -17210,6 +17282,8 @@
   {
     "id": "goshnars-malice",
     "name": "Goshnar's Malice",
+    "hitpoints": 550000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Goshnar%27s_Malice",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -17256,6 +17330,8 @@
   {
     "id": "goshnars-spite",
     "name": "Goshnar's Spite",
+    "hitpoints": 550000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Goshnar%27s_Spite",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -17866,6 +17942,8 @@
   {
     "id": "greedok",
     "name": "Greedok",
+    "hitpoints": 50000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Greedok",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -18461,6 +18539,8 @@
   {
     "id": "hardened-usurper-archer",
     "name": "Hardened Usurper Archer",
+    "hitpoints": 7300,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Hardened_Usurper_Archer",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -18478,6 +18558,8 @@
   {
     "id": "hardened-usurper-knight",
     "name": "Hardened Usurper Knight",
+    "hitpoints": 8200,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Hardened_Usurper_Knight",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -18495,6 +18577,8 @@
   {
     "id": "hardened-usurper-warlock",
     "name": "Hardened Usurper Warlock",
+    "hitpoints": 7500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Hardened_Usurper_Warlock",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -20059,6 +20143,8 @@
   {
     "id": "ichgahal",
     "name": "Ichgahal",
+    "hitpoints": 600000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Ichgahal",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -21936,6 +22022,8 @@
   {
     "id": "lady-tenebris",
     "name": "Lady Tenebris",
+    "hitpoints": 250000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Lady_Tenebris",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -22488,6 +22576,8 @@
   {
     "id": "lesser-magma-crystal",
     "name": "Lesser Magma Crystal",
+    "hitpoints": 10000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Lesser_Magma_Crystal",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -22604,6 +22694,8 @@
   {
     "id": "librarian",
     "name": "Librarian",
+    "hitpoints": 11000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Librarian",
     "elementModifiers": {
       "physical": 0,
       "fire": 0,
@@ -22726,6 +22818,8 @@
   {
     "id": "lion-commander",
     "name": "Lion Commander",
+    "hitpoints": 8500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Lion_Commander",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -23579,6 +23673,8 @@
   {
     "id": "lord-azaram",
     "name": "Lord Azaram",
+    "hitpoints": 300000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Lord_Azaram",
     "elementModifiers": {
       "physical": 100,
       "earth": 0,
@@ -23627,6 +23723,8 @@
   {
     "id": "lord-retro",
     "name": "Lord Retro",
+    "hitpoints": 2500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Lord_Retro",
     "elementModifiers": {
       "physical": 0,
       "fire": 0,
@@ -23872,6 +23970,8 @@
   {
     "id": "lost-time",
     "name": "Lost Time",
+    "hitpoints": 4000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Lost_Time",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -24114,6 +24214,8 @@
   {
     "id": "magma-bubble",
     "name": "Magma Bubble",
+    "hitpoints": 150000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Magma_Bubble",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -24226,6 +24328,8 @@
   {
     "id": "magnor-mournbringer",
     "name": "Magnor Mournbringer",
+    "hitpoints": 250000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Magnor_Mournbringer",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -24387,6 +24491,8 @@
   {
     "id": "makeshift-home",
     "name": "Makeshift Home",
+    "hitpoints": 7000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Makeshift_Home",
     "elementModifiers": {
       "physical": 100,
       "earth": 0,
@@ -24451,6 +24557,8 @@
   {
     "id": "maliz",
     "name": "Maliz",
+    "hitpoints": 50000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Maliz",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -24485,6 +24593,8 @@
   {
     "id": "malofur-mangrinder",
     "name": "Malofur Mangrinder",
+    "hitpoints": 320000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Malofur_Mangrinder",
     "elementModifiers": {
       "physical": 100,
       "fire": 0,
@@ -24505,6 +24615,8 @@
   {
     "id": "malvaroth",
     "name": "Malvaroth",
+    "hitpoints": 40000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Malvaroth",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -24996,6 +25108,8 @@
   {
     "id": "maxxenius",
     "name": "Maxxenius",
+    "hitpoints": 320000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Maxxenius",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -25045,6 +25159,8 @@
   {
     "id": "mazzinor",
     "name": "Mazzinor",
+    "hitpoints": 350000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Mazzinor",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -25164,6 +25280,8 @@
   {
     "id": "mean-termite",
     "name": "Mean Termite",
+    "hitpoints": 4300,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Mean_Termite",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -26176,6 +26294,8 @@
   {
     "id": "midnight-asura-true",
     "name": "Midnight Asura (True)",
+    "hitpoints": 9000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/True_Midnight_Asura",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -26237,6 +26357,8 @@
   {
     "id": "mimar-haffar",
     "name": "Mimar Haffar",
+    "hitpoints": 460000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Mimar_Haffar",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -26640,6 +26762,8 @@
   {
     "id": "minotaur-idol",
     "name": "Minotaur Idol",
+    "hitpoints": 6500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Minotaur_Idol",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -27991,6 +28115,8 @@
   {
     "id": "murcion",
     "name": "Murcion",
+    "hitpoints": 600000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Murcion",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -28390,6 +28516,8 @@
   {
     "id": "nargol-the-impaler",
     "name": "Nargol the Impaler",
+    "hitpoints": 250000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Nargol_the_Impaler",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -30306,6 +30434,8 @@
   {
     "id": "orger-treasure",
     "name": "Orger Treasure",
+    "hitpoints": 50000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Orger_Treasure",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -30436,6 +30566,8 @@
   {
     "id": "overcharger",
     "name": "Overcharger",
+    "hitpoints": 8000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Overcharge",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -31411,6 +31543,8 @@
   {
     "id": "pirate-ship",
     "name": "Pirate Ship",
+    "hitpoints": 300,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Pirate_Ship",
     "elementModifiers": {
       "physical": 0,
       "fire": 0,
@@ -31557,6 +31691,8 @@
   {
     "id": "planedweller",
     "name": "Planedweller",
+    "hitpoints": 1000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Planedweller",
     "elementModifiers": {
       "physical": 0,
       "fire": 0,
@@ -31657,6 +31793,8 @@
   {
     "id": "plunder-patriarch",
     "name": "Plunder Patriarch",
+    "hitpoints": 50000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Plunder_Patriarch",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -31840,6 +31978,8 @@
   {
     "id": "poor-soul",
     "name": "Poor Soul",
+    "hitpoints": 1000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Poor_Soul",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -31896,6 +32036,8 @@
   {
     "id": "possessed-tree",
     "name": "Possessed Tree",
+    "hitpoints": 2500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Possessed_Tree",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -33960,6 +34102,8 @@
   {
     "id": "regenerating-mass",
     "name": "Regenerating Mass",
+    "hitpoints": 110000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Regenerating_Mass",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -34214,6 +34358,8 @@
   {
     "id": "retros-treasure",
     "name": "Retros Treasure",
+    "hitpoints": 37500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Retros_Treasure",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -34231,6 +34377,8 @@
   {
     "id": "rewar-the-bloody",
     "name": "Rewar the Bloody",
+    "hitpoints": 250000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Rewar_the_Bloody",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -34372,6 +34520,8 @@
   {
     "id": "rift-invader",
     "name": "Rift Invader",
+    "hitpoints": 6250,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Rift_Invader",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -34524,6 +34674,8 @@
   {
     "id": "risen-soldier",
     "name": "Risen Soldier",
+    "hitpoints": 6000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Risen_Soldier",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -35921,6 +36073,8 @@
   {
     "id": "security-golem",
     "name": "Security Golem",
+    "hitpoints": 6500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Security_Golem",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -35972,6 +36126,8 @@
   {
     "id": "servant-golem",
     "name": "Servant Golem",
+    "hitpoints": 1400,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Servant_Golem",
     "elementModifiers": {
       "physical": 0,
       "fire": 0,
@@ -36138,6 +36294,8 @@
   {
     "id": "shadow-of-boreth",
     "name": "Shadow of Boreth",
+    "hitpoints": 600,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Shadow_of_Boreth",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -36155,6 +36313,8 @@
   {
     "id": "shadow-of-lersatio",
     "name": "Shadow of Lersatio",
+    "hitpoints": 600,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Shadow_of_Lersatio",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -36172,6 +36332,8 @@
   {
     "id": "shadow-of-marziel",
     "name": "Shadow of Marziel",
+    "hitpoints": 600,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Shadow_of_Marziel",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -36326,6 +36488,8 @@
   {
     "id": "shard-of-magnor",
     "name": "Shard of Magnor",
+    "hitpoints": 205000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Shard_of_Magnor",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -36844,6 +37008,8 @@
   {
     "id": "sir-baeloc",
     "name": "Sir Baeloc",
+    "hitpoints": 150000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Sir_Baeloc",
     "elementModifiers": {
       "physical": 100,
       "earth": 100,
@@ -37293,6 +37459,8 @@
   {
     "id": "snail-slime",
     "name": "Snail Slime",
+    "hitpoints": 5000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Snail_Slime",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -37637,6 +37805,8 @@
   {
     "id": "soul-scourge",
     "name": "Soul Scourge",
+    "hitpoints": 6900,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Soul_Scourge",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -37659,6 +37829,8 @@
   {
     "id": "soul-sphere",
     "name": "Soul Sphere",
+    "hitpoints": 15000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Soul_Sphere",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -38047,6 +38219,8 @@
   {
     "id": "spider-queen",
     "name": "Spider Queen",
+    "hitpoints": 10000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Spider_Queen",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -39810,6 +39984,8 @@
   {
     "id": "tentuglys-head",
     "name": "Tentugly's Head",
+    "hitpoints": 75000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Tentugly%27s_Head",
     "elementModifiers": {
       "physical": 100,
       "ice": 100,
@@ -40256,6 +40432,8 @@
   {
     "id": "the-blazing-time-guardian",
     "name": "The Blazing Time Guardian",
+    "hitpoints": 290000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Blazing_Time_Guardian",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -40374,6 +40552,8 @@
   {
     "id": "the-book-of-death",
     "name": "The Book of Death",
+    "hitpoints": 7800,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Book_of_Death",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -40391,6 +40571,8 @@
   {
     "id": "the-book-of-secrets",
     "name": "The Book of Secrets",
+    "hitpoints": 8000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Book_of_Secrets",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -40764,6 +40946,8 @@
   {
     "id": "the-end-of-days",
     "name": "The End Of Days",
+    "hitpoints": 90000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_End_of_Days",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -40869,6 +41053,8 @@
   {
     "id": "the-fear-feaster",
     "name": "The Fear Feaster",
+    "hitpoints": 290000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Fear_Feaster",
     "elementModifiers": {
       "earth": 100,
       "ice": 100,
@@ -40991,6 +41177,8 @@
   {
     "id": "the-freezing-time-guardian",
     "name": "The Freezing Time Guardian",
+    "hitpoints": 290000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Freezing_Time_Guardian",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -41413,6 +41601,8 @@
   {
     "id": "the-mean-masher",
     "name": "The Mean Masher",
+    "hitpoints": 8000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Mean_Masher",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -41683,6 +41873,8 @@
   {
     "id": "the-pale-worm",
     "name": "The Pale Worm",
+    "hitpoints": 435000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Pale_Worm",
     "elementModifiers": {},
     "damageTypes": [
       "physical",
@@ -41816,6 +42008,8 @@
   {
     "id": "the-ravager",
     "name": "The Ravager",
+    "hitpoints": 53500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Ravager",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -41843,6 +42037,8 @@
   {
     "id": "the-red-knight",
     "name": "The Red Knight",
+    "hitpoints": 200000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Red_Knight",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -42114,6 +42310,8 @@
   {
     "id": "the-souldespoiler",
     "name": "The Souldespoiler",
+    "hitpoints": 290000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Souldespoiler",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -42222,6 +42420,8 @@
   {
     "id": "the-time-guardian",
     "name": "The Time Guardian",
+    "hitpoints": 290000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Time_Guardian",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -42636,6 +42836,8 @@
   {
     "id": "time-keeper",
     "name": "Time Keeper",
+    "hitpoints": 2500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Time_Keeper",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -43067,6 +43269,8 @@
   {
     "id": "tremor-worm",
     "name": "Tremor Worm",
+    "hitpoints": 125000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Tremor_Worm",
     "elementModifiers": {
       "physical": 25,
       "fire": 25,
@@ -44154,6 +44358,8 @@
   {
     "id": "unstable-spark",
     "name": "Unstable Spark",
+    "hitpoints": 10500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Unstable_Spark",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -44171,6 +44377,8 @@
   {
     "id": "urmahlullu-the-immaculate",
     "name": "Urmahlullu the Immaculate",
+    "hitpoints": 130000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Urmahlullu_the_Immaculate",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -44193,6 +44401,8 @@
   {
     "id": "urmahlullu-the-tamed",
     "name": "Urmahlullu the Tamed",
+    "hitpoints": 100000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Urmahlullu_the_Tamed",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -44554,6 +44764,8 @@
   {
     "id": "vampiric-blood",
     "name": "Vampiric Blood",
+    "hitpoints": 3500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Vampiric_Blood",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -44714,6 +44926,8 @@
   {
     "id": "vemiath",
     "name": "Vemiath",
+    "hitpoints": 600000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Vemiath",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -44797,6 +45011,8 @@
   {
     "id": "vengar",
     "name": "Vengar",
+    "hitpoints": 50000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Vengar",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -45069,6 +45285,8 @@
   {
     "id": "vilear",
     "name": "Vilear",
+    "hitpoints": 50000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Vilear",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -45502,6 +45720,8 @@
   {
     "id": "warm-fire",
     "name": "Warm Fire",
+    "hitpoints": 200,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Warm_Fire",
     "elementModifiers": {
       "physical": 100,
       "fire": 0,
@@ -46445,6 +46665,8 @@
   {
     "id": "wildness-of-urmahlullu",
     "name": "Wildness of Urmahlullu",
+    "hitpoints": 70000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Wildness_of_Urmahlullu",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -46578,6 +46800,8 @@
   {
     "id": "wisdom-of-urmahlullu",
     "name": "Wisdom of Urmahlullu",
+    "hitpoints": 50000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Wisdom_of_Urmahlullu",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,

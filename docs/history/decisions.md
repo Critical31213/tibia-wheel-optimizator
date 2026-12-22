@@ -1,9 +1,10 @@
-# Historical decisions D1–D156
+# Historical decisions D1–D157
 
 Later entries can supersede earlier ones. See [architecture](../../ARCHITECTURE.md) for current behavior.
 
 | # | Date | Decision | Reason |
 |---|------|----------|--------|
+| D157 | 2026-12-22 | Hit points missing on tibiopedia.pl are filled from TibiaWiki infoboxes (`import:monster-hp`): 112 of 489, each with its page in `hitpointsSourceUrl`. Only exact numbers count and known values are not replaced; the other 377 are listed in `docs/modules/monsters-without-hp.md`. | A monster without hit points turns off the hunt scenario comparison; a guessed value would give wrong results. |
 | D156 | 2026-12-22 | Calculations open with conclusions: the change against an empty wheel, then each alternative wheel with its damage and EHP difference and a button that previews it on the wheel. Full tables are closed by default. Notes about missing gems and equipment share one place below the wheel. Numbers follow the interface language and drop decimals from 100 up. Gold marks actions and values, turquoise marks the selected state; step numbers, capital labels and most nested frames are gone, and small text is larger. | An alternative could win most combat scenarios without any explanation of its trade-off or a way to see it. Repeated frames, colors and very small text gave every element the same weight. |
 | D155 | 2026-12-22 | The page puts the wheel first. Rotation settings join the settings column; rotation, gems and equipment collapse to a line with their state (closed on load, replaces D104). Planner actions sit above the wheel. Gems, Calculations, Weapon and Compare are tabs below it. Damage and EHP percentages are plain text in Calculations. Below 1024 px one side shows at a time, with a bottom bar to switch. The Gems tab lists unlocked vessels and one flat list of recommendations with the reasoning collapsed. | Settings and results were mixed in one long column: the export and the gem advice were far below the wheel, and on phones the wheel came after every input. |
 | D1 | 2026-11-18 | Stack: Vite 8 + React 19 + TypeScript + Tailwind CSS v4, Vitest for tests. | Static SPA is enough — no server required at runtime; fast dev loop; Tailwind fits a custom dark Tibian theme. |
