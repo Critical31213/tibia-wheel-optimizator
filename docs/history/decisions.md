@@ -1,9 +1,10 @@
-# Historical decisions D1–D154
+# Historical decisions D1–D155
 
 Later entries can supersede earlier ones. See [architecture](../../ARCHITECTURE.md) for current behavior.
 
 | # | Date | Decision | Reason |
 |---|------|----------|--------|
+| D155 | 2026-12-22 | The page puts the wheel first. Rotation settings join the settings column; rotation, gems and equipment collapse to a line with their state (closed on load, replaces D104). Planner actions sit above the wheel. Gems, Calculations, Weapon and Compare are tabs below it. Damage and EHP percentages are plain text in Calculations. Below 1024 px one side shows at a time, with a bottom bar to switch. The Gems tab lists unlocked vessels and one flat list of recommendations with the reasoning collapsed. | Settings and results were mixed in one long column: the export and the gem advice were far below the wheel, and on phones the wheel came after every input. |
 | D1 | 2026-11-18 | Stack: Vite 8 + React 19 + TypeScript + Tailwind CSS v4, Vitest for tests. | Static SPA is enough — no server required at runtime; fast dev loop; Tailwind fits a custom dark Tibian theme. |
 | D2 | 2026-11-18 | Monster data is scraped **offline** by a Node script into a committed JSON file; the app ships static data. | tibiopedia.pl does not send CORS headers for browser use, and scraping a third-party site on every page view would be slow and impolite. |
 | D3 | 2026-11-18 | One shared type contract in `src/types/index.ts`; each module exposes a small public API via its `index.ts`. | Lets the modules be developed in parallel without touching each other's files. |

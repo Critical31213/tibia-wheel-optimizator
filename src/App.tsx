@@ -1,9 +1,10 @@
 import { useDeferredValue, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useOptimizer } from './hooks/useOptimizer';
 import { CharacterPanel } from './components/CharacterPanel';
 import { EquipmentPanel } from './components/EquipmentPanel';
 import { DebugCopy } from './components/DebugCopy';
-import { ExportPanel } from './components/ExportPanel';
+import { ExportActions } from './components/ExportActions';
 import { FightContextPanel } from './components/FightContextPanel';
 import { GemsPanel } from './components/GemsPanel';
 import { LanguageSwitch } from './components/LanguageSwitch';
@@ -13,8 +14,10 @@ import { Panel } from './components/Panel';
 import { ResultsPanel } from './components/ResultsPanel';
 import { ComparePanel } from './components/ComparePanel';
 import { parseOwnWheel } from './lib/compare';
-import { RotationPanel } from './components/RotationPanel';
-import { VesselsPanel } from './components/VesselsPanel';
+import { RotationPanel, RotationUsagePanel } from './components/RotationPanel';
+import { SegmentedControl } from './components/SegmentedControl';
+import { Tabs, type TabItem } from './components/Tabs';
+import { SpellUsagePanel, VesselsPanel } from './components/VesselsPanel';
 import { VocationPicker } from './components/VocationPicker';
 import { WeaponResultPanel } from './components/WeaponResultPanel';
 import { WheelChart } from './components/WheelChart';
@@ -25,14 +28,14 @@ import { usePersistentSpellPrefs } from './hooks/usePersistentSpellPrefs';
 import { useT } from './i18n';
 import { CUSTOM_ROTATION_ID } from './types';
 import { getCustomRotationSpells, getExcludableSpells, getWeapon, getForceableSpells, getMonsterById, getRotationPresets, getStanceOptions, getTargetSpells, getWheel, requirementPoints, revelationOptions, useMonsterData } from './lib/api';
-import { stanceNames } from './lib/spellPrefs';
+import { EMPTY_SPELL_PREFS, stanceNames } from './lib/spellPrefs';
 import type { BuildResult } from './lib/api';
 import { characterOf, contextOf } from './lib/inputState';
 import { gearInput } from './lib/gear';
 import { resolveMonsters } from './lib/monsters';
 import { emptyUnlockedByQuality } from './lib/vessels';
 import { SMALL_PULL_SHARE, smallPullTargets, smallPullWins } from './lib/smallPull';
-import { VOCATION_LABELS } from './lib/labels';
+import { cx, VOCATION_LABELS } from './lib/labels';
 import { resetVocation } from './lib/inputStorage';
 import type { Vocation } from './types';
 import { AUTO_ATTACK_UPTIME } from './data/character';
@@ -42,6 +45,9 @@ export default function App() {
   const [epoch, setEpoch] = useState(0);
   return <Optimizer key={epoch} onReset={() => setEpoch((e) => e + 1)} />;
 }
+
+type Section = 'rotation' | 'gems' | 'gear';
+type Tab = 'gems' | 'build' | 'weapon' | 'compare';
 
 function Optimizer({ onReset }: { onReset: () => void }) {
   const t = useT();
@@ -55,6 +61,10 @@ function Optimizer({ onReset }: { onReset: () => void }) {
   const deferredGear = useDeferredValue(gear);
   const [compareCode, setCompareCode] = usePersistentCompareCode(inputs.vocation);
   const [preview, setPreview] = useState<'main' | 'small' | 'own'>('main');
+  const [sections, setSections] = useState<Record<Section, boolean>>({ rotation: false, gems: false, gear: false });
+  const [tab, setTab] = useState<Tab>('gems');
+  // Below the two-column breakpoint one side shows at a time.
+  const [view, setView] = useState<'settings' | 'wheel'>(inputs.points > 0 ? 'wheel' : 'settings');
   const own = useMemo(() => parseOwnWheel(compareCode), [compareCode]);
   const compareWith = own && own.vocation === inputs.vocation ? own.points : undefined;
   const deferredCompare = useDeferredValue(compareWith);
@@ -151,25 +161,132 @@ function Optimizer({ onReset }: { onReset: () => void }) {
   const viewed = previewSmall ? small : previewOwn ? comparison : shown;
   const emptyVessels = useMemo(() => (shown && current ? emptyUnlockedByQuality(shown.vessels) : null), [shown, current]);
 
+  /** Shows a settings section: switches the narrow-screen view, opens the section and scrolls to it. */
+  const goTo = (id: Section | 'character') => {
+    flushSync(() => {
+      setView('settings');
+      if (id !== 'character') setSections((s) => ({ ...s, [id]: true }));
+    });
+    document.getElementById(`${id}-heading`)?.scrollIntoView();
+  };
+  const collapse = (id: Section, summary: string) => ({
+    open: sections[id],
+    onToggle: () => setSections((s) => ({ ...s, [id]: !s[id] })),
+    summary,
+  });
+  const added = (n: number) => (n ? t('section.added', { n }) : t('section.none'));
+  const rotationChanged = (Object.keys(EMPTY_SPELL_PREFS) as (keyof typeof EMPTY_SPELL_PREFS)[]).some((k) => JSON.stringify(spellPrefs[k]) !== JSON.stringify(EMPTY_SPELL_PREFS[k]));
+  const gearCount = Object.values(gear.pieces).reduce((n, p) => n + (p?.length ?? 0), 0) + weaponPrefs.weapons.length + gear.charms.length + (gear.consumables?.length ?? 0);
+
+  const tabs: TabItem<Tab>[] | null = shown && [
+    {
+      id: 'gems',
+      label: t('app.tabGems'),
+      help: t('help.vessels'),
+      content: (
+        <VesselsPanel
+          vocation={resultVocation}
+          result={shown}
+          mods={resultWheel.mods}
+          onAddGem={current ? (rec) => setGems((all) => [...all, gemFromRecommendation(rec, all)]) : undefined}
+          onUpgrade={current ? (u) => setGems((all) => setModGrade(all, u.kind, u.modId, u.toGrade)) : undefined}
+          onSwap={
+            current
+              ? (s) =>
+                  setGems((all) => {
+                    const g = all.find((x) => x.id === s.gemId);
+                    return g ? updateGem(all, { ...g, [s.slot]: { modId: s.to.modId, grade: s.to.grade } }) : all;
+                  })
+              : undefined
+          }
+        />
+      ),
+    },
+    {
+      id: 'build',
+      label: t('app.tabBuild'),
+      help: t('help.results'),
+      content: (
+        <>
+          {(previewOwn || previewSmall) && <p className="mb-2 text-sm text-gold-300">{t('app.main')}</p>}
+          {!gearRequest && (
+            <p role="note" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+              {t(inputs.vocation === 'monk' ? 'app.noGearMonk' : 'app.noGear')}{' '}
+              <button type="button" onClick={() => goTo('gear')} className="text-link">{t('app.noGearLink')}</button>
+            </p>
+          )}
+          <div aria-live="polite" aria-busy={optimized.busy} className={cx('transition-opacity', optimized.busy && 'opacity-70')}>
+            {mode === 'hunt' && !busy && !shown.pulls && <p className="mb-2 text-xs text-parchment-300">{t('pull.unavailable')}</p>}
+            {current && shown.rotation && (
+              <div className="mb-4 border-b border-ink-700 pb-4">
+                <RotationUsagePanel
+                  presets={presets}
+                  targetSpells={inputs.mode === 'hunt' ? targetSpells : []}
+                  autoAttackDefault={AUTO_ATTACK_UPTIME[inputs.vocation]}
+                  value={spellPrefs}
+                  onChange={updateSpellPrefs}
+                  usage={shown.rotation}
+                  stances={shown.stances}
+                />
+              </div>
+            )}
+            <ResultsPanel result={shown} />
+            <SpellUsagePanel spells={shown.spells} />
+          </div>
+        </>
+      ),
+    },
+    ...(current && shown.weapon
+      ? [{
+          id: 'weapon' as const,
+          label: t('weaponResult.title'),
+          help: t('help.weapon-result'),
+          content: (
+            <WeaponResultPanel
+              result={shown.weapon}
+              owned={optimized.input?.weapons ?? []}
+              suggest={weaponPrefs.suggest}
+              busy={optimized.busy}
+              onSuggestChange={(suggest) => setWeaponPrefs((p) => ({ ...p, suggest }))}
+              onApplyPerks={(id, perks) => setWeaponPrefs((p) => ({ ...p, weapons: p.weapons.map((w) => (w.weaponId === id ? { ...w, perks } : w)) }))}
+            />
+          ),
+        }]
+      : []),
+    {
+      id: 'compare',
+      label: t('app.tabCompare'),
+      help: t('help.compare'),
+      content: (
+        <ComparePanel
+          code={compareCode}
+          onCode={(c) => {
+            setPreview('main');
+            setCompareCode(() => c);
+          }}
+          own={own}
+          vocation={inputs.vocation}
+          comparison={comparison}
+          built={shown.combat?.built}
+          showOwn={previewOwn}
+          onShowOwn={(on) => setPreview(on ? 'own' : 'main')}
+        />
+      ),
+    },
+  ];
+
   return (
-    <div className="mx-auto max-w-[1240px] px-3 pb-8 sm:px-6">
+    <div className="mx-auto max-w-[1240px] px-3 pb-24 sm:px-6 lg:pb-8">
       <header className="masthead">
         <h1 className="flex items-center gap-3 font-display font-bold text-parchment-50">
           <img width="40" height="40" src="./favicon.svg" alt="" />
           {t('app.title')}
         </h1>
-        <nav className="flex gap-5 text-sm font-medium text-parchment-200">
-          <a href="#vocation-heading">{t('app.settings')}</a>
-          <a href="#wheel-heading">{t('app.wheel')}</a>
-          <a href="#rotation-heading">{t('rotation.title')}</a>
-          <a href="#results-heading">{t('app.results')}</a>
-          {shown && <a href="#export-heading">{t('app.export')}</a>}
-        </nav>
         <LanguageSwitch className="w-20" />
       </header>
 
       <div className="grid gap-4 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-6">
-        <div className="settings min-w-0">
+        <div className={cx('settings min-w-0', view !== 'settings' && 'max-lg:hidden')}>
           <VocationPicker value={inputs.vocation} onChange={(vocation) => {
             setPreview('main');
             update({ vocation });
@@ -181,7 +298,23 @@ function Optimizer({ onReset }: { onReset: () => void }) {
             if (!monsters.length && Object.keys(spellPrefs.targets).length) updateSpellPrefs({ targets: {} });
           }} />
           <FightContextPanel value={context} onChange={update} priority={inputs.priority} onPriorityChange={(priority) => update({ priority })} />
-          <GemsPanel vocation={inputs.vocation} gems={gems} mods={wheel.mods} emptyVessels={emptyVessels} onChange={setGems} />
+          <Panel title={t('rotation.title')} step={5} headingId="rotation-heading" collapse={collapse('rotation', t(rotationChanged ? 'section.changed' : 'section.auto'))}>
+            <RotationPanel
+              presets={presets}
+              customSpells={customSpells}
+              spells={forceable}
+              excludable={excludable}
+              stanceOptions={stanceOptions}
+              revelations={revelationReach}
+              maxVessels={wheel.vessels.length}
+              points={points}
+              requirement={requirement}
+              shownVessels={current ? shown?.vessels.filter((v) => v.unlocked).length : undefined}
+              value={spellPrefs}
+              onChange={updateSpellPrefs}
+            />
+          </Panel>
+          <GemsPanel vocation={inputs.vocation} gems={gems} mods={wheel.mods} emptyVessels={emptyVessels} onChange={setGems} collapse={collapse('gems', added(gems.length))} />
           <EquipmentPanel
             key={inputs.vocation}
             vocation={inputs.vocation}
@@ -193,6 +326,7 @@ function Optimizer({ onReset }: { onReset: () => void }) {
             weapons={weaponPrefs}
             onWeapons={setWeaponPrefs}
             charmPicks={current ? shown?.charms : undefined}
+            collapse={collapse('gear', added(gearCount))}
           />
           <div className="space-y-2 py-4">
             <ResetButton vocation={inputs.vocation} onReset={onReset} />
@@ -200,7 +334,7 @@ function Optimizer({ onReset }: { onReset: () => void }) {
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className={cx('flex min-w-0 flex-col gap-4', view !== 'wheel' && 'max-lg:hidden')}>
           <Panel
             title={t('app.wheelTitle', { vocation: VOCATION_LABELS[resultVocation] })}
             headingId="wheel-heading"
@@ -209,7 +343,8 @@ function Optimizer({ onReset }: { onReset: () => void }) {
               {busy ? t('app.busy') : t('wheel.pointsUsed', { n: viewed?.pointsUsed ?? 0 })}
             </span>}
           >
-            {!request && <a className="start-link" href="#character-heading">{t('app.start')}</a>}
+            {!request && <button type="button" className="start-link text-left" onClick={() => goTo('character')}>{t('app.start')}</button>}
+            {shown && <div className="mb-4"><ExportActions code={viewed?.plannerCode} busy={busy} /></div>}
             {small && (
               <div role="note" className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-xs text-sky-100">
                 <span className="min-w-0 flex-1">
@@ -237,108 +372,26 @@ function Optimizer({ onReset }: { onReset: () => void }) {
             {shown && gems.length === 0 && (
               <p role="note" className="mt-3 border-t border-ink-600 pt-3 text-xs text-parchment-300">
                 {t('app.noGems')}{' '}
-                <a href="#gems-heading" className="font-medium text-gold-300 underline hover:text-gold-200">{t('app.noGemsLink')}</a>
+                <button type="button" onClick={() => goTo('gems')} className="text-link">{t('app.noGemsLink')}</button>
               </p>
             )}
           </Panel>
-          <Panel title={t('rotation.title')} headingId="rotation-heading">
-            <RotationPanel
-              presets={presets}
-              customSpells={customSpells}
-              spells={forceable}
-              excludable={excludable}
-              targetSpells={inputs.mode === 'hunt' ? targetSpells : []}
-              stanceOptions={stanceOptions}
-              revelations={revelationReach}
-              maxVessels={wheel.vessels.length}
-              autoAttackDefault={AUTO_ATTACK_UPTIME[inputs.vocation]}
-              points={points}
-              requirement={requirement}
-              shownVessels={current ? shown?.vessels.filter((v) => v.unlocked).length : undefined}
-              value={spellPrefs}
-              onChange={updateSpellPrefs}
-              usage={current ? shown?.rotation : undefined}
-              stances={current ? shown?.stances : undefined}
-            />
-          </Panel>
-          {current && shown?.weapon && (
-            <Panel title={t('weaponResult.title')} headingId="weapon-result-heading">
-              <WeaponResultPanel
-                result={shown.weapon}
-                owned={optimized.input?.weapons ?? []}
-                suggest={weaponPrefs.suggest}
-                busy={optimized.busy}
-                onSuggestChange={(suggest) => setWeaponPrefs((p) => ({ ...p, suggest }))}
-                onApplyPerks={(id, perks) => setWeaponPrefs((p) => ({ ...p, weapons: p.weapons.map((w) => (w.weaponId === id ? { ...w, perks } : w)) }))}
-              />
-            </Panel>
-          )}
-          <Panel title={t(previewOwn || previewSmall ? 'app.main' : 'app.summaryTitle')} headingId="results-heading">
-            {shown && !gearRequest && (
-              <p role="note" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-                {t(inputs.vocation === 'monk' ? 'app.noGearMonk' : 'app.noGear')}{' '}
-                <a href="#gear-heading" className="font-medium text-gold-300 underline hover:text-gold-200">{t('app.noGearLink')}</a>
-              </p>
-            )}
-            <div aria-live="polite" aria-busy={optimized.busy} className={optimized.busy ? "opacity-70 transition-opacity" : "transition-opacity"}>
-              {shown ? (
-                <>
-                  {mode === 'hunt' && !busy && !shown.pulls && <p className="text-xs text-parchment-300">{t('pull.unavailable')}</p>}
-                  <ResultsPanel result={shown} />
-                </>
-              ) : (
-                <p className="py-6 text-center text-sm text-parchment-300">{t('app.empty')}</p>
-              )}
-            </div>
-          </Panel>
-          {shown && (
-            <Panel title={t('compare.title')} headingId="compare-heading">
-              <ComparePanel
-                code={compareCode}
-                onCode={(c) => {
-                  setPreview('main');
-                  setCompareCode(() => c);
-                }}
-                own={own}
-                vocation={inputs.vocation}
-                comparison={comparison}
-                built={shown.combat?.built}
-                showOwn={previewOwn}
-                onShowOwn={(on) => setPreview(on ? 'own' : 'main')}
-              />
-            </Panel>
-          )}
-          {shown && (
-            <Panel title={t('export.title')} headingId="export-heading">
-              {busy ? <p role="status">{t('app.busy')}</p> : (
-                <>
-                  <p className="mb-2 text-sm text-gold-300">{t(previewOwn ? 'compare.ownWheel' : previewSmall ? 'smallPull.previewTitle' : 'app.main')}</p>
-                  <ExportPanel key={viewed?.plannerCode} code={viewed?.plannerCode} />
-                </>
-              )}
-            </Panel>
-          )}
-          {shown && (
-            <Panel title={t('vessels.title')} headingId="vessels-heading">
-              <VesselsPanel
-                vocation={resultVocation}
-                result={shown}
-                mods={resultWheel.mods}
-                onAddGem={current ? (rec) => setGems((all) => [...all, gemFromRecommendation(rec, all)]) : undefined}
-                onUpgrade={current ? (u) => setGems((all) => setModGrade(all, u.kind, u.modId, u.toGrade)) : undefined}
-                onSwap={
-                  current
-                    ? (s) =>
-                        setGems((all) => {
-                          const g = all.find((x) => x.id === s.gemId);
-                          return g ? updateGem(all, { ...g, [s.slot]: { modId: s.to.modId, grade: s.to.grade } }) : all;
-                        })
-                    : undefined
-                }
-              />
-            </Panel>
-          )}
+          {tabs && <Tabs items={tabs} value={tab} onChange={setTab} label={t('app.details')} />}
         </div>
+      </div>
+
+      <div className="mobile-bar">
+        <SegmentedControl
+          label={t('app.view')}
+          value={view}
+          onChange={(v) => {
+            setView(v);
+            window.scrollTo(0, 0);
+          }}
+          options={[{ value: 'settings', label: t('app.settings') }, { value: 'wheel', label: t('app.wheel') }]}
+          className="flex-1"
+        />
+        {shown && <ExportActions code={viewed?.plannerCode} busy={busy} compact />}
       </div>
 
       <NotesPanel vocation={inputs.vocation} capacity={maxPoints} />

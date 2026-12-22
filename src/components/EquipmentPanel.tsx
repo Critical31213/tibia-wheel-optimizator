@@ -31,7 +31,7 @@ import type { Weapon } from '../lib/api';
 import { cx } from '../lib/labels';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { OwnedWeapons } from './OwnedWeapons';
-import { Panel } from './Panel';
+import { Panel, type Collapse } from './Panel';
 
 type Slot = ImbueSlot;
 
@@ -468,10 +468,11 @@ export interface EquipmentPanelProps {
   onWeapons: (f: (p: WeaponPrefs) => WeaponPrefs) => void;
   /** D93: charms the engine assigned for the shown build. */
   charmPicks?: CharmResult[];
+  collapse: Collapse;
 }
 
 /** D74: equipment as a Tibia paper doll; a slot opens its editor in a window (the weapon slot: owned weapons with proficiency). */
-export function EquipmentPanel({ vocation, meleeSkill, gear, onGear, worn, weaponName, weapons, onWeapons, charmPicks }: EquipmentPanelProps) {
+export function EquipmentPanel({ vocation, meleeSkill, gear, onGear, worn, weaponName, weapons, onWeapons, charmPicks, collapse }: EquipmentPanelProps) {
   const t = useT();
   const [editing, setEditing] = useState<Slot | 'charms' | 'food' | null>(null);
   const close = () => setEditing(null);
@@ -483,7 +484,7 @@ export function EquipmentPanel({ vocation, meleeSkill, gear, onGear, worn, weapo
     return i !== undefined && gear.pieces[s]?.[i] && (!id || gear.pieces[s]![i].itemId === id) ? i : undefined;
   };
   return (
-    <Panel title={t('gear.title')} step={6} headingId="gear-heading">
+    <Panel title={t('gear.title')} step={7} headingId="gear-heading" collapse={collapse}>
       <div className="flex flex-col gap-3">
         <div className="mx-auto grid w-full max-w-64 grid-cols-3 gap-1.5">
           {DOLL.map((s, k) =>

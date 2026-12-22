@@ -12,16 +12,6 @@ const CATEGORY_TEXT: Record<PerkCategory, string> = {
   utility: 'text-utility',
 };
 
-/** D58: what the wheel adds, as one number. */
-function EffectTile({ label, value, color }: { label: string; value: number; color: string }) {
-  return (
-    <div className="rounded-lg border border-ink-700 bg-ink-950/50 px-3 py-2">
-      <p className="text-xs text-parchment-300">{label}</p>
-      <p className={cx('text-xl font-semibold tabular-nums', color)}>{formatEffect(value)}</p>
-    </div>
-  );
-}
-
 function SubHeading({ children }: { children: string }) {
   return <h3 className="mt-5 mb-2 text-xs font-semibold tracking-wider text-parchment-400 uppercase">{children}</h3>;
 }
@@ -37,10 +27,9 @@ export function ResultsPanel({ result }: ResultsPanelProps) {
   return (
     <div>
       {result.wheelEffect && (
-        <div className="grid grid-cols-2 gap-2">
-          <EffectTile label={t('results.damage')} value={result.wheelEffect.dmg} color="text-offense" />
-          <EffectTile label={t('results.ehp')} value={result.wheelEffect.ehp} color="text-defense" />
-        </div>
+        <p className="text-sm text-parchment-200">
+          {t('results.damage')} <span className="tabular-nums">{formatEffect(result.wheelEffect.dmg)}</span>, {t('results.ehp')} <span className="tabular-nums">{formatEffect(result.wheelEffect.ehp)}</span>
+        </p>
       )}
       {(result.wheelEffect?.other ?? 0) > 0 && (
         <p className="mt-2 text-xs text-parchment-300">{t('results.otherOffense', { n: result.wheelEffect!.other!.toFixed(1) })}</p>

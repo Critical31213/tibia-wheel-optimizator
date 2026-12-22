@@ -16,37 +16,28 @@ interface RotationPanelProps {
   spells: string[];
   /** D92: spells that can be excluded. */
   excludable: string[];
-  /** D107: area spells with editable average targets (hunt; empty = hidden). */
-  targetSpells: { name: string; avg: number; max: number }[];
   /** Selectable stance set keys (D32). */
   stanceOptions: string[];
   /** D35: revelations and how reachable each stage is. */
   revelations: RevelationOption[];
   /** D116: gem vessels of the wheel; unlocked in the shown build. */
   maxVessels: number;
-  /** D122: default share of turns with an auto-attack (%). */
-  autoAttackDefault: number;
   /** D152: wheel points of the character and what the forced spells / gem vessels need. */
   points: number;
   requirement: RequirementPoints;
   shownVessels?: number;
   value: SpellPrefs;
   onChange: (patch: Partial<SpellPrefs>) => void;
-  /** Rotation used by the viewed build. */
-  usage?: RotationUsage;
-  /** Stances the viewed build assumes (D24). */
-  stances?: string[];
 }
 
 /** Select value of the automatic stance (stance keys are '' or names). */
 const AUTO = '*';
 
-/** Rotation choice (auto / preset), the rotation the viewed build is based on, and forced spell augments. */
-export function RotationPanel({ presets, customSpells, spells, excludable, targetSpells, stanceOptions, revelations, maxVessels, shownVessels, autoAttackDefault, points, requirement, value, onChange, usage, stances }: RotationPanelProps) {
+/** Rotation choice (auto / preset), stance, excluded spells and forced augments / revelations. */
+export function RotationPanel({ presets, customSpells, spells, excludable, stanceOptions, revelations, maxVessels, shownVessels, points, requirement, value, onChange }: RotationPanelProps) {
   const t = useT();
   const id = useId();
   const selected = presets.find((p) => p.id === value.rotationId);
-  const used = usage && presets.find((p) => p.id === usage.presetId);
   const requires = (p: RotationPreset) =>
     [
       p.requires?.revelation && t('rotation.needsRevelation', { name: p.requires.revelation }),
@@ -159,54 +150,7 @@ export function RotationPanel({ presets, customSpells, spells, excludable, targe
         <p className="mt-1 text-[11px] text-parchment-400">{t('rotation.excludedHint')}</p>
       </div>
 
-      {usage && (
-        <div className="mt-3" aria-live="polite">
-          <p className="text-xs text-parchment-300">
-            {t('rotation.used')}: <span className="text-parchment-100">{used?.name ?? (usage.presetId === GREEDY_ROTATION_ID ? t('rotation.boss') : usage.presetId === CUSTOM_ROTATION_ID ? t('rotation.custom') : usage.presetId)}</span>
-            {usage.auto && <span className="text-parchment-400"> ({t('rotation.autoPicked')})</span>}
-          </p>
-          {stances && (
-            <p className="mt-0.5 text-xs text-parchment-300">
-              {t('rotation.stance')}: <span className="text-parchment-100">{stances.length ? stances.join(' + ') : t('rotation.noStance')}</span>
-              {value.stance === null && <span className="text-parchment-400"> ({t('rotation.autoPicked')})</span>}
-            </p>
-          )}
-          <ul className="mt-1 space-y-0.5">
-            {usage.autoAttack !== undefined && (
-              <li className="flex justify-between gap-2 text-xs">
-                <span className="italic text-parchment-200">{t('rotation.autoAttack')}</span>
-                <span className="tabular-nums text-parchment-300">{Math.round(usage.autoAttack)}%</span>
-              </li>
-            )}
-            {usage.spells.map((s) => (
-              <li key={s.name} className="flex justify-between gap-2 text-xs">
-                <span className="text-parchment-200">
-                  {s.name}
-                  {s.fromRevelation && (
-                    <span className="ml-1 text-gold-300" title={t('rotation.fromRevelation')}>
-                      ★<span className="sr-only">{t('rotation.fromRevelation')}</span>
-                    </span>
-                  )}
-                </span>
-                <span className="tabular-nums text-parchment-300">{Math.round(s.share)}%</span>
-              </li>
-            ))}
-          </ul>
-          {usage.spells.some((s) => s.fromRevelation) && (
-            <p className="mt-1 text-[11px] text-parchment-400">★ {t('rotation.fromRevelation')}</p>
-          )}
-          {usage.window && (
-            <RotationDamage
-              usage={usage}
-              window={usage.window}
-              targets={targetSpells.length ? { spells: targetSpells, value: value.targets, onChange: (targets) => onChange({ targets }) } : undefined}
-              auto={{ value: value.autoAttack, def: autoAttackDefault, onChange: (autoAttack) => onChange({ autoAttack }) }}
-            />
-          )}
-        </div>
-      )}
-
-      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:divide-x sm:divide-ink-700">
+      <div className="mt-4 grid grid-cols-1 gap-4">
         <div>
           <label htmlFor={`${id}-fs`} className="block text-xs text-parchment-300">
             {t('rotation.forced')}
@@ -267,7 +211,7 @@ export function RotationPanel({ presets, customSpells, spells, excludable, targe
           <p className="mt-1 text-[11px] text-parchment-400">{t('rotation.forcedHint')}</p>
         </div>
 
-        <div className="sm:pl-4">
+        <div>
           <p className="text-xs text-parchment-300">{t('rotation.forcedRev')}</p>
           <ul className="mt-1 flex flex-col gap-1.5">
             {revelations.map((r) => {
@@ -327,6 +271,72 @@ export function RotationPanel({ presets, customSpells, spells, excludable, targe
           <p className="mt-1 text-[11px] text-parchment-400">{t('rotation.minVesselsHint')}</p>
         </div>
       </div>
+    </div>
+  );
+}
+
+interface RotationUsagePanelProps {
+  presets: RotationPreset[];
+  /** D107: area spells with editable average targets (hunt; empty = hidden). */
+  targetSpells: { name: string; avg: number; max: number }[];
+  /** D122: default share of turns with an auto-attack (%). */
+  autoAttackDefault: number;
+  value: SpellPrefs;
+  onChange: (patch: Partial<SpellPrefs>) => void;
+  /** Rotation used by the optimized build. */
+  usage: RotationUsage;
+  /** Stances the build assumes (D24). */
+  stances?: string[];
+}
+
+/** The rotation the optimized build is valued with: damage share per spell and the damage window. */
+export function RotationUsagePanel({ presets, targetSpells, autoAttackDefault, value, onChange, usage, stances }: RotationUsagePanelProps) {
+  const t = useT();
+  const used = presets.find((p) => p.id === usage.presetId);
+  return (
+    <div className="text-sm" aria-live="polite">
+      <p className="text-xs text-parchment-300">
+        {t('rotation.used')}: <span className="text-parchment-100">{used?.name ?? (usage.presetId === GREEDY_ROTATION_ID ? t('rotation.boss') : usage.presetId === CUSTOM_ROTATION_ID ? t('rotation.custom') : usage.presetId)}</span>
+        {usage.auto && <span className="text-parchment-400"> ({t('rotation.autoPicked')})</span>}
+      </p>
+      {stances && (
+        <p className="mt-0.5 text-xs text-parchment-300">
+          {t('rotation.stance')}: <span className="text-parchment-100">{stances.length ? stances.join(' + ') : t('rotation.noStance')}</span>
+          {value.stance === null && <span className="text-parchment-400"> ({t('rotation.autoPicked')})</span>}
+        </p>
+      )}
+      <ul className="mt-1 space-y-0.5">
+        {usage.autoAttack !== undefined && (
+          <li className="flex justify-between gap-2 text-xs">
+            <span className="italic text-parchment-200">{t('rotation.autoAttack')}</span>
+            <span className="tabular-nums text-parchment-300">{Math.round(usage.autoAttack)}%</span>
+          </li>
+        )}
+        {usage.spells.map((s) => (
+          <li key={s.name} className="flex justify-between gap-2 text-xs">
+            <span className="text-parchment-200">
+              {s.name}
+              {s.fromRevelation && (
+                <span className="ml-1 text-gold-300" title={t('rotation.fromRevelation')}>
+                  ★<span className="sr-only">{t('rotation.fromRevelation')}</span>
+                </span>
+              )}
+            </span>
+            <span className="tabular-nums text-parchment-300">{Math.round(s.share)}%</span>
+          </li>
+        ))}
+      </ul>
+      {usage.spells.some((s) => s.fromRevelation) && (
+        <p className="mt-1 text-[11px] text-parchment-400">★ {t('rotation.fromRevelation')}</p>
+      )}
+      {usage.window && (
+        <RotationDamage
+          usage={usage}
+          window={usage.window}
+          targets={targetSpells.length ? { spells: targetSpells, value: value.targets, onChange: (targets) => onChange({ targets }) } : undefined}
+          auto={{ value: value.autoAttack, def: autoAttackDefault, onChange: (autoAttack) => onChange({ autoAttack }) }}
+        />
+      )}
     </div>
   );
 }

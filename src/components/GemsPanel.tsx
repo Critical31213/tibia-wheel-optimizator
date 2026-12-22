@@ -6,7 +6,7 @@ import type { GemSlot } from '../lib/gems';
 import { cx, gemName, ROMAN } from '../lib/labels';
 import { GemIcon } from './GemIcon';
 import { GemImport } from './GemImport';
-import { Panel } from './Panel';
+import { Panel, type Collapse } from './Panel';
 import { SegmentedControl } from './SegmentedControl';
 
 const GRADE_OPTIONS = MOD_GRADES.map((g) => ({ value: g, label: ROMAN[g] }));
@@ -128,14 +128,12 @@ interface GemsPanelProps {
   /** Unlocked vessels without an owned gem in the shown build, per quality. */
   emptyVessels?: Record<GemQuality, number> | null;
   onChange: (update: (gems: OwnedGem[]) => OwnedGem[]) => void;
+  collapse: Collapse;
 }
 
 /** Collapsible inventory of owned gems, split into Lesser / Regular / Greater subsections. */
-export function GemsPanel({ vocation, gems, mods, emptyVessels, onChange }: GemsPanelProps) {
+export function GemsPanel({ vocation, gems, mods, emptyVessels, onChange, collapse }: GemsPanelProps) {
   const t = useT();
-  const bodyId = useId();
-  // D104: collapsed on load when the vocation already has gems (open to add the first ones).
-  const [open, setOpen] = useState(() => gems.length === 0);
   // D142: quality sections with gems start collapsed; opened ones are kept here.
   const [opened, setOpened] = useState<ReadonlySet<GemQuality>>(new Set());
   const toggle = (q: GemQuality) =>
@@ -151,27 +149,16 @@ export function GemsPanel({ vocation, gems, mods, emptyVessels, onChange }: Gems
   return (
     <Panel
       title={t('gems.title')}
-      step={5}
+      step={6}
       headingId="gems-heading"
-      aside={
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={bodyId}
-          onClick={() => setOpen((o) => !o)}
-          className="flex items-center gap-2 text-xs text-gold-400 hover:underline"
-        >
-          {!open && totalEmpty > 0 && <span className="text-amber-400">{t('gems.emptyTotal', { n: totalEmpty })}</span>}
-          {gems.length > 0 && <span className="text-parchment-400">{t('gems.count', { n: gems.length })}</span>}
-          {open ? t('common.hide') : t('common.show')}
-        </button>
-      }
+      collapse={collapse}
+      aside={totalEmpty > 0 && <span className="text-xs text-amber-400">{t('gems.emptyTotal', { n: totalEmpty })}</span>}
     >
-      <div id={bodyId} hidden={!open}>
-        <GemImport gems={gems} mods={mods} active={open} onChange={onChange} onFlag={(ids) => setFlagged(new Set(ids))} />
+      <div>
+        <GemImport gems={gems} mods={mods} active={collapse.open} onChange={onChange} onFlag={(ids) => setFlagged(new Set(ids))} />
         {mods.length === 0 && <p className="mb-2 text-xs text-parchment-400">{t('gems.noModData')}</p>}
         {gems.length === 0 && <p className="mb-3 text-sm text-parchment-300">{t('gems.empty')}</p>}
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
           {GEM_QUALITIES.map((q) => {
             const empty = emptyVessels?.[q] ?? 0;
             const name = gemName(vocation, q);
@@ -183,9 +170,10 @@ export function GemsPanel({ vocation, gems, mods, emptyVessels, onChange }: Gems
               <section
                 key={q}
                 aria-label={name}
-                className={cx('rounded-xl border p-2.5', empty > 0 ? 'border-amber-500/80 bg-amber-500/5' : 'border-ink-700')}
+                className={cx('rounded-lg border px-2.5 py-2', empty > 0 ? 'border-amber-500/80 bg-amber-500/5' : 'border-ink-700')}
               >
-                <h3 className="mb-2 text-sm font-medium text-parchment-100">
+                <div className="flex items-center gap-2">
+                <h3 className="min-w-0 flex-1 text-sm font-medium text-parchment-100">
                   {collapsible ? (
                     <button
                       type="button"
@@ -206,18 +194,21 @@ export function GemsPanel({ vocation, gems, mods, emptyVessels, onChange }: Gems
                     </span>
                   )}
                 </h3>
-                {empty > 0 && (
-                  <p className="mb-2 text-xs text-amber-300">
-                    {t(empty === 1 ? 'gems.emptyVessels.one' : 'gems.emptyVessels.other', {
-                      n: empty,
-                      quality: t(`quality.${q}`).toLowerCase(),
-                    })}
-                  </p>
-                )}
-                {hidden ? null : list.length === 0 ? (
-                  <p className="mb-2 text-xs text-parchment-400">{t('gems.sectionEmpty')}</p>
-                ) : (
-                  <ul className="mb-2 flex flex-col gap-2">
+                {empty > 0 && <span className="shrink-0 text-xs text-amber-300">{t('gems.emptyTotal', { n: empty })}</span>}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpened((s) => new Set(s).add(q));
+                    onChange((all) => [...all, createGem(q)]);
+                  }}
+                  aria-label={t('gems.addOf', { name })}
+                  className="rounded-lg border border-gold-600 bg-gold-700/30 shrink-0 px-2 py-0.5 text-xs font-medium text-gold-300 hover:bg-gold-700/50"
+                >
+                  + {t('recs.addShort')}
+                </button>
+                </div>
+                {hidden || list.length === 0 ? null : (
+                  <ul className="mt-2 flex flex-col gap-2">
                     {list.map(({ gem, index }) => (
                       <GemCard
                         key={gem.id}
@@ -238,17 +229,6 @@ export function GemsPanel({ vocation, gems, mods, emptyVessels, onChange }: Gems
                     ))}
                   </ul>
                 )}
-                {!hidden && <button
-                  type="button"
-                  onClick={() => {
-                    setOpened((s) => new Set(s).add(q));
-                    onChange((all) => [...all, createGem(q)]);
-                  }}
-                  aria-label={t('gems.addOf', { name })}
-                  className="rounded-lg border border-gold-600 bg-gold-700/30 px-3 py-1 text-sm font-medium text-gold-300 hover:bg-gold-700/50"
-                >
-                  + {t('gems.add')}
-                </button>}
               </section>
             );
           })}
