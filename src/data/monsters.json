@@ -2,6 +2,8 @@
   {
     "id": "1st-mate-ratticus",
     "name": "1st Mate Ratticus",
+    "hitpoints": 200000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/1st_Mate_Ratticus",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -312,6 +314,8 @@
   {
     "id": "adventurer-group",
     "name": "Adventurer Group",
+    "hitpoints": 1025000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Adventurer_Group",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -329,6 +333,8 @@
   {
     "id": "adventurers-bane",
     "name": "Adventurers Bane",
+    "hitpoints": 1850,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Adventurers_Bane",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -346,6 +352,8 @@
   {
     "id": "adventurers-nemesis",
     "name": "Adventurers Nemesis",
+    "hitpoints": 1900,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Adventurers_Nemesis",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -491,6 +499,8 @@
   {
     "id": "ahau",
     "name": "Ahau",
+    "hitpoints": 9000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Ahau",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -505,7 +515,6 @@
       "fire",
       "earth"
     ],
-    "hitpoints": 8500,
     "experience": 17500,
     "bestiaryClass": "Undead",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/ahau.gif",
@@ -565,6 +574,8 @@
   {
     "id": "allusion",
     "name": "Allusion",
+    "hitpoints": 7000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Allusion",
     "elementModifiers": {
       "physical": 0,
       "fire": 0,
@@ -656,6 +667,8 @@
   {
     "id": "an-astral-glyph",
     "name": "An Astral Glyph",
+    "hitpoints": 300000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/An_Astral_Glyph",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -1379,6 +1392,8 @@
   {
     "id": "annihilon",
     "name": "Annihilon",
+    "hitpoints": 46500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Annihilon",
     "elementModifiers": {
       "physical": 100,
       "earth": 100,
@@ -1394,7 +1409,6 @@
       "death",
       "manaDrain"
     ],
-    "hitpoints": 40000,
     "experience": 10000,
     "maxDamage": 2000,
     "bestiaryClass": "Demon",
@@ -1450,6 +1464,8 @@
   {
     "id": "apprentice-sheng",
     "name": "Apprentice Sheng",
+    "hitpoints": 95,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Apprentice_Sheng",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -1465,7 +1481,6 @@
       "energy",
       "holy"
     ],
-    "hitpoints": 100,
     "experience": 150,
     "maxDamage": 45,
     "bestiaryClass": "Humanoid",
@@ -1986,6 +2001,8 @@
   {
     "id": "azarams-soul",
     "name": "Azaram's Soul",
+    "hitpoints": 50000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Azaram%27s_Soul",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -2357,6 +2374,8 @@
   {
     "id": "barkless-devotee",
     "name": "Barkless Devotee",
+    "hitpoints": 2800,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Barkless_Devotee",
     "elementModifiers": {
       "physical": 100,
       "fire": 90,
@@ -2370,7 +2389,6 @@
       "physical",
       "lifeDrain"
     ],
-    "hitpoints": 2200,
     "experience": 2200,
     "maxDamage": 700,
     "bestiaryClass": "Humanoid",
@@ -2384,6 +2402,8 @@
   {
     "id": "barkless-fanatic",
     "name": "Barkless Fanatic",
+    "hitpoints": 3200,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Barkless_Fanatic",
     "elementModifiers": {
       "physical": 100,
       "fire": 90,
@@ -2397,7 +2417,6 @@
       "physical",
       "lifeDrain"
     ],
-    "hitpoints": 2500,
     "experience": 2500,
     "maxDamage": 720,
     "bestiaryClass": "Humanoid",
@@ -2643,6 +2662,8 @@
   {
     "id": "big-boss-trolliver",
     "name": "Big Boss Trolliver",
+    "hitpoints": 140,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Big_Boss_Trolliver",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -2655,7 +2676,6 @@
     "damageTypes": [
       "physical"
     ],
-    "hitpoints": 150,
     "experience": 105,
     "maxDamage": 40,
     "bestiaryClass": "Humanoid",
@@ -4235,6 +4255,8 @@
   {
     "id": "bound-astral-power",
     "name": "Bound Astral Power",
+    "hitpoints": 70000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Bound_Astral_Power",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -4328,6 +4350,8 @@
   {
     "id": "bragrumol",
     "name": "Bragrumol",
+    "hitpoints": 38000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Bragrumol",
     "elementModifiers": {
       "physical": 100,
       "fire": 30,
@@ -4343,7 +4367,6 @@
       "energy",
       "death"
     ],
-    "hitpoints": 35000,
     "experience": 18000,
     "maxDamage": 1797,
     "bestiaryClass": "Magical",
@@ -4752,6 +4775,8 @@
   {
     "id": "brother-chill",
     "name": "Brother Chill",
+    "hitpoints": 190000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Brother_Chill",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -4773,6 +4798,8 @@
   {
     "id": "brother-freeze",
     "name": "Brother Freeze",
+    "hitpoints": 190000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Brother_Freeze",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -4862,6 +4889,8 @@
   {
     "id": "brutus-bloodbeard",
     "name": "Brutus Bloodbeard",
+    "hitpoints": 1555,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Brutus_Bloodbeard",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -4871,7 +4900,6 @@
     "damageTypes": [
       "physical"
     ],
-    "hitpoints": 1200,
     "experience": 500,
     "bestiaryClass": "Human",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/brutus_bloodbeard.gif",
@@ -5015,6 +5043,8 @@
   {
     "id": "bullwark",
     "name": "Bullwark",
+    "hitpoints": 72000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Bullwark",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -5028,7 +5058,6 @@
       "physical",
       "ice"
     ],
-    "hitpoints": 65000,
     "experience": 22000,
     "maxDamage": 2497,
     "bestiaryClass": "Humanoid",
@@ -5343,6 +5372,8 @@
   {
     "id": "captain-jones",
     "name": "Captain Jones",
+    "hitpoints": 555,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Captain_Jones",
     "elementModifiers": {
       "physical": 0,
       "fire": 100,
@@ -5356,7 +5387,6 @@
       "physical",
       "death"
     ],
-    "hitpoints": 800,
     "experience": 825,
     "bestiaryClass": "Undead",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/captain_jones.gif",
@@ -6199,6 +6229,8 @@
   {
     "id": "chikhaton",
     "name": "Chikhaton",
+    "hitpoints": 130000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Chikhaton",
     "elementModifiers": {
       "physical": 50,
       "fire": 100,
@@ -6211,7 +6243,6 @@
     "damageTypes": [
       "physical"
     ],
-    "hitpoints": 20000,
     "experience": 20000,
     "maxDamage": 1456,
     "bestiaryClass": "Reptile",
@@ -6224,6 +6255,8 @@
   {
     "id": "chizzoron-the-distorter",
     "name": "Chizzoron the Distorter",
+    "hitpoints": 16000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Chizzoron_the_Distorter",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -6239,7 +6272,6 @@
       "earth",
       "lifeDrain"
     ],
-    "hitpoints": 8000,
     "experience": 4000,
     "maxDamage": 900,
     "bestiaryClass": "Dragon",
@@ -6696,6 +6728,8 @@
   {
     "id": "concentrated-death",
     "name": "Concentrated Death",
+    "hitpoints": 2000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Concentrated_Death",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -6713,6 +6747,8 @@
   {
     "id": "condensed-sin",
     "name": "Condensed Sin",
+    "hitpoints": 3800,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Condensed_Sin",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -6735,6 +6771,8 @@
   {
     "id": "containment-crystal",
     "name": "Containment Crystal",
+    "hitpoints": 7000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Containment_Crystal",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -7040,6 +7078,8 @@
   {
     "id": "countess-sorrow",
     "name": "Countess Sorrow",
+    "hitpoints": 6500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Countess_Sorrow",
     "elementModifiers": {
       "physical": 0,
       "fire": 110,
@@ -7054,7 +7094,6 @@
       "lifeDrain",
       "manaDrain"
     ],
-    "hitpoints": 13000,
     "experience": 6500,
     "maxDamage": 885,
     "bestiaryClass": "Magical",
@@ -7651,6 +7690,8 @@
   {
     "id": "crypt-defiler",
     "name": "Crypt Defiler",
+    "hitpoints": 185,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Crypt_Defiler",
     "elementModifiers": {
       "physical": 110,
       "fire": 80,
@@ -7663,7 +7704,6 @@
     "damageTypes": [
       "physical"
     ],
-    "hitpoints": 180,
     "experience": 70,
     "maxDamage": 50,
     "bestiaryClass": "Human",
@@ -7959,6 +7999,8 @@
   {
     "id": "cult-enforcer",
     "name": "Cult Enforcer",
+    "hitpoints": 1150,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Cult_Enforcer",
     "elementModifiers": {
       "physical": 90,
       "fire": 100,
@@ -7971,7 +8013,6 @@
     "damageTypes": [
       "physical"
     ],
-    "hitpoints": 1000,
     "experience": 1000,
     "maxDamage": 326,
     "bestiaryClass": "Human",
@@ -8423,6 +8464,8 @@
   {
     "id": "dark-druid",
     "name": "Dark Druid",
+    "hitpoints": 6000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Dark_Druid",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -8472,6 +8515,8 @@
   {
     "id": "dark-knight",
     "name": "Dark Knight",
+    "hitpoints": 7900,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Dark_Knight",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -8586,6 +8631,8 @@
   {
     "id": "dark-paladin",
     "name": "Dark Paladin",
+    "hitpoints": 6500,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Dark_Paladin",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -8608,6 +8655,8 @@
   {
     "id": "dark-sorcerer",
     "name": "Dark Sorcerer",
+    "hitpoints": 6500,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Dark_Sorcerer",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -8630,6 +8679,8 @@
   {
     "id": "dark-soul",
     "name": "Dark Soul",
+    "hitpoints": 2900,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Dark_Soul",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -9212,6 +9263,8 @@
   {
     "id": "deathspawn",
     "name": "Deathspawn",
+    "hitpoints": 225,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Deathspawn",
     "elementModifiers": {
       "physical": 100,
       "fire": 85,
@@ -9227,7 +9280,6 @@
       "energy",
       "death"
     ],
-    "hitpoints": 255,
     "experience": 0,
     "maxDamage": 700,
     "bestiaryClass": "Amphibic",
@@ -9746,6 +9798,8 @@
   {
     "id": "demon-blood",
     "name": "Demon Blood",
+    "hitpoints": 3000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Demon_Blood",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -10184,6 +10238,8 @@
   {
     "id": "devovorga",
     "name": "Devovorga",
+    "hitpoints": 500000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Devovorga",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -10199,7 +10255,6 @@
       "death",
       "lifeDrain"
     ],
-    "hitpoints": 700000,
     "experience": 1000000,
     "maxDamage": 3500,
     "bestiaryClass": "Demon",
@@ -10213,6 +10268,8 @@
   {
     "id": "dharalion",
     "name": "Dharalion",
+    "hitpoints": 390,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Dharalion",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -10228,7 +10285,6 @@
       "death",
       "manaDrain"
     ],
-    "hitpoints": 380,
     "experience": 380,
     "maxDamage": 469,
     "bestiaryClass": "Humanoid",
@@ -11008,6 +11064,8 @@
   {
     "id": "dragon-pack",
     "name": "Dragon Pack",
+    "hitpoints": 50000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Dragon_Pack",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -11306,6 +11364,8 @@
   {
     "id": "dreadful-disruptor",
     "name": "Dreadful Disruptor",
+    "hitpoints": 27000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Dreadful_Disruptor",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -11328,6 +11388,8 @@
   {
     "id": "dreadful-harvester",
     "name": "Dreadful Harvester",
+    "hitpoints": 12500,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Dreadful_Harvester",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -11429,6 +11491,8 @@
   {
     "id": "drowned-deck-hand",
     "name": "Drowned Deck Hand",
+    "hitpoints": 2000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Drowned_Deck_Hand",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -11439,7 +11503,6 @@
       "death": 100
     },
     "damageTypes": [],
-    "hitpoints": 1600,
     "experience": 0,
     "bestiaryClass": "Inkborn",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/drowned_deck_hand.gif",
@@ -11448,6 +11511,8 @@
   {
     "id": "druid-rival",
     "name": "Druid Rival",
+    "hitpoints": 29800,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Druid_Rival",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -11799,6 +11864,8 @@
   {
     "id": "earl-osam",
     "name": "Earl Osam",
+    "hitpoints": 300000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Earl_Osam",
     "elementModifiers": {
       "physical": 100,
       "earth": 100,
@@ -12355,6 +12422,8 @@
   {
     "id": "elite-fanatic",
     "name": "Elite Fanatic",
+    "hitpoints": 6000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Elite_Fanatic",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -12657,6 +12726,8 @@
   {
     "id": "energized-raging-mage",
     "name": "Energized Raging Mage",
+    "hitpoints": 3500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Energized_Raging_Mage",
     "elementModifiers": {
       "physical": 150,
       "fire": 0,
@@ -12672,7 +12743,6 @@
       "energy",
       "manaDrain"
     ],
-    "hitpoints": 4000,
     "experience": 0,
     "maxDamage": 712,
     "bestiaryClass": "Human",
@@ -13762,6 +13832,8 @@
   {
     "id": "fear",
     "name": "Fear",
+    "hitpoints": 9000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Fear",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -15274,6 +15346,8 @@
   {
     "id": "frozen-minion",
     "name": "Frozen Minion",
+    "hitpoints": 3725,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Frozen_Minion",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -15566,6 +15640,8 @@
   {
     "id": "fury-of-the-emperor",
     "name": "Fury of the Emperor",
+    "hitpoints": 51000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Fury_of_the_Emperor",
     "elementModifiers": {
       "physical": 110,
       "fire": 90,
@@ -15580,7 +15656,6 @@
       "energy",
       "manaDrain"
     ],
-    "hitpoints": 50000,
     "experience": 1000,
     "maxDamage": 600,
     "bestiaryClass": "Dragon",
@@ -16329,6 +16404,8 @@
   {
     "id": "glitterscale",
     "name": "Glitterscale",
+    "hitpoints": 1111,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Glitterscale",
     "elementModifiers": {
       "physical": 100,
       "fire": 0,
@@ -16342,7 +16419,6 @@
       "physical",
       "fire"
     ],
-    "hitpoints": 1000,
     "experience": 700,
     "maxDamage": 170,
     "bestiaryClass": "Dragon",
@@ -16616,6 +16692,8 @@
   {
     "id": "glooth-masher",
     "name": "Glooth Masher",
+    "hitpoints": 25000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Glooth_Masher",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -16633,6 +16711,8 @@
   {
     "id": "glooth-slasher",
     "name": "Glooth Slasher",
+    "hitpoints": 25000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Glooth_Slasher",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -16650,6 +16730,8 @@
   {
     "id": "glooth-trasher",
     "name": "Glooth Trasher",
+    "hitpoints": 25000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Glooth_Trasher",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -17207,6 +17289,8 @@
   {
     "id": "goshnars-cruelty",
     "name": "Goshnar's Cruelty",
+    "hitpoints": 550000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Goshnar%27s_Cruelty",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -17231,6 +17315,8 @@
   {
     "id": "goshnars-greed",
     "name": "Goshnar's Greed",
+    "hitpoints": 550000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Goshnar%27s_Greed",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -17248,6 +17334,8 @@
   {
     "id": "goshnars-greed-feeding",
     "name": "Goshnar's Greed (feeding)",
+    "hitpoints": 550000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Goshnar%27s_Greed_(feeding)",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -17265,6 +17353,8 @@
   {
     "id": "goshnars-hatred",
     "name": "Goshnar's Hatred",
+    "hitpoints": 550000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Goshnar%27s_Hatred",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -20009,6 +20099,8 @@
   {
     "id": "ice-horror",
     "name": "Ice Horror",
+    "hitpoints": 542700,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Ice_Horror",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -20023,7 +20115,6 @@
       "energy",
       "death"
     ],
-    "hitpoints": 550000,
     "experience": 259000,
     "bestiaryClass": "Construct",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/ice_horror.gif",
@@ -20334,6 +20425,8 @@
   {
     "id": "imp-intruder",
     "name": "Imp Intruder",
+    "hitpoints": 3000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Imp_Intruder",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -20741,6 +20834,8 @@
   {
     "id": "inky",
     "name": "Inky",
+    "hitpoints": 750,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Inky",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -20755,7 +20850,6 @@
       "energy",
       "ice"
     ],
-    "hitpoints": 600,
     "experience": 700,
     "bestiaryClass": "Aquatic",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/inky.gif",
@@ -21010,6 +21104,8 @@
   {
     "id": "invading-demon",
     "name": "Invading Demon",
+    "hitpoints": 8000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Invading_Demon",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -21185,6 +21281,8 @@
   {
     "id": "izcandar-champion-of-summer",
     "name": "Izcandar Champion of Summer",
+    "hitpoints": 320000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Izcandar_Champion_of_Summer",
     "elementModifiers": {
       "physical": 100,
       "fire": 0,
@@ -21211,6 +21309,8 @@
   {
     "id": "izcandar-champion-of-winter",
     "name": "Izcandar Champion of Winter",
+    "hitpoints": 320000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Izcandar_Champion_of_Winter",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -21572,6 +21672,8 @@
   {
     "id": "kerberos",
     "name": "Kerberos",
+    "hitpoints": 11000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Kerberos",
     "elementModifiers": {
       "fire": 0,
       "earth": 80,
@@ -21586,7 +21688,6 @@
       "death",
       "lifeDrain"
     ],
-    "hitpoints": 7500,
     "experience": 6800,
     "maxDamage": 1000,
     "bestiaryClass": "Demon",
@@ -21733,6 +21834,8 @@
   {
     "id": "knight-rival",
     "name": "Knight Rival",
+    "hitpoints": 32500,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Knight_Rival",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -22473,6 +22576,8 @@
   {
     "id": "leiden",
     "name": "Leiden",
+    "hitpoints": 380000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Leiden",
     "elementModifiers": {
       "physical": 0,
       "fire": 100,
@@ -22948,6 +23053,8 @@
   {
     "id": "lisa",
     "name": "Lisa",
+    "hitpoints": 55000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Lisa",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -22962,7 +23069,6 @@
       "earth",
       "manaDrain"
     ],
-    "hitpoints": 65000,
     "experience": 18000,
     "maxDamage": 1700,
     "bestiaryClass": "Plant",
@@ -23001,6 +23107,8 @@
   {
     "id": "lizard-abomination",
     "name": "Lizard Abomination",
+    "hitpoints": 95000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Lizard_Abomination",
     "elementModifiers": {
       "physical": 85,
       "fire": 110,
@@ -23015,7 +23123,6 @@
       "earth",
       "lifeDrain"
     ],
-    "hitpoints": 40000,
     "experience": 2000,
     "maxDamage": 980,
     "bestiaryClass": "Reptile",
@@ -23463,6 +23570,8 @@
   {
     "id": "locked-door",
     "name": "Locked Door",
+    "hitpoints": 1000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Locked_Door",
     "elementModifiers": {
       "physical": 0,
       "fire": 0,
@@ -24877,6 +24986,8 @@
   {
     "id": "marziel",
     "name": "Marziel",
+    "hitpoints": 1900,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Marziel",
     "elementModifiers": {
       "physical": 60,
       "fire": 90,
@@ -24889,7 +25000,6 @@
     "damageTypes": [
       "lifeDrain"
     ],
-    "hitpoints": 2200,
     "experience": 3000,
     "maxDamage": 600,
     "bestiaryClass": "Undead",
@@ -25082,6 +25192,8 @@
   {
     "id": "mawhawk",
     "name": "Mawhawk",
+    "hitpoints": 45000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Mawhawk",
     "elementModifiers": {
       "physical": 100,
       "fire": 80,
@@ -25095,7 +25207,6 @@
       "physical",
       "fire"
     ],
-    "hitpoints": 12600,
     "experience": 9650,
     "maxDamage": 1700,
     "bestiaryClass": "Magical",
@@ -25135,6 +25246,8 @@
   {
     "id": "mazoran",
     "name": "Mazoran",
+    "hitpoints": 290000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Mazoran",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -25147,7 +25260,6 @@
     "damageTypes": [
       "physical"
     ],
-    "hitpoints": 390000,
     "experience": 500000,
     "bestiaryClass": "Demon",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/mazoran.gif",
@@ -25396,6 +25508,8 @@
   {
     "id": "megasylvan-yselda",
     "name": "Megasylvan Yselda",
+    "hitpoints": 32000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Megasylvan_Yselda",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -25411,7 +25525,6 @@
       "earth",
       "death"
     ],
-    "hitpoints": 35000,
     "experience": 19900,
     "maxDamage": 2859,
     "bestiaryClass": "Undead",
@@ -26064,6 +26177,8 @@
   {
     "id": "mephiles",
     "name": "Mephiles",
+    "hitpoints": 415,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Mephiles",
     "elementModifiers": {
       "physical": 110,
       "fire": 0,
@@ -26077,7 +26192,6 @@
       "physical",
       "fire"
     ],
-    "hitpoints": 845,
     "experience": 415,
     "maxDamage": 154,
     "bestiaryClass": "Demon",
@@ -26431,6 +26545,8 @@
   {
     "id": "mindmasher",
     "name": "Mindmasher",
+    "hitpoints": 9500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Mindmasher",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -26445,7 +26561,6 @@
       "manaDrain",
       "drown"
     ],
-    "hitpoints": 5500,
     "experience": 4000,
     "maxDamage": 100,
     "bestiaryClass": "Vermin",
@@ -26906,6 +27021,8 @@
   {
     "id": "mintwarella-cheese",
     "name": "Mintwarella Cheese",
+    "hitpoints": 300,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Mintwarella_Cheese",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -27011,6 +27128,8 @@
   {
     "id": "misguided-thief",
     "name": "Misguided Thief",
+    "hitpoints": 1800,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Misguided_Thief",
     "elementModifiers": {
       "physical": 80,
       "fire": 100,
@@ -27025,7 +27144,6 @@
       "fire",
       "manaDrain"
     ],
-    "hitpoints": 1600,
     "experience": 1200,
     "maxDamage": 365,
     "bestiaryClass": "Humanoid",
@@ -27040,6 +27158,8 @@
   {
     "id": "mister-catkiller",
     "name": "Mister Catkiller",
+    "hitpoints": 40000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Mister_Catkiller",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -27115,6 +27235,8 @@
   {
     "id": "mitmah-vanguard",
     "name": "Mitmah Vanguard",
+    "hitpoints": 50000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Mitmah_Vanguard",
     "elementModifiers": {
       "physical": 100,
       "earth": 100,
@@ -27128,7 +27250,6 @@
       "energy",
       "death"
     ],
-    "hitpoints": 55000,
     "experience": 300000,
     "bestiaryClass": "Undead",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/mitmah_vanguard.gif",
@@ -27227,6 +27348,8 @@
   {
     "id": "monk-rival",
     "name": "Monk Rival",
+    "hitpoints": 31200,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Monk_Rival",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -27473,6 +27596,8 @@
   {
     "id": "moonsilver-protector",
     "name": "Moonsilver Protector",
+    "hitpoints": 22700,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Moonsilver_Protector",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -27862,6 +27987,8 @@
   {
     "id": "mounted-thorn-knight",
     "name": "Mounted Thorn Knight",
+    "hitpoints": 90000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Mounted_Thorn_Knight",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -28327,6 +28454,8 @@
   {
     "id": "mutated-zalamon",
     "name": "Mutated Zalamon",
+    "hitpoints": 155000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Mutated_Zalamon",
     "elementModifiers": {
       "physical": 95,
       "fire": 110,
@@ -28340,7 +28469,6 @@
       "physical",
       "earth"
     ],
-    "hitpoints": 50000,
     "experience": 5000,
     "bestiaryClass": "Dragon",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/mutated_zalamon.gif",
@@ -30393,6 +30521,8 @@
   {
     "id": "organic-matter",
     "name": "Organic Matter",
+    "hitpoints": 33500,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Organic_Matter",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -30453,6 +30583,8 @@
   {
     "id": "orshabaal",
     "name": "Orshabaal",
+    "hitpoints": 22500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Orshabaal",
     "elementModifiers": {
       "physical": 100,
       "fire": 0,
@@ -30466,7 +30598,6 @@
       "lifeDrain",
       "manaDrain"
     ],
-    "hitpoints": 20500,
     "experience": 10000,
     "maxDamage": 1800,
     "bestiaryClass": "Demon",
@@ -30501,6 +30632,8 @@
   {
     "id": "overcharged-demon",
     "name": "Overcharged Demon",
+    "hitpoints": 21500,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Overcharged_Demon",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -30691,6 +30824,8 @@
   {
     "id": "paladin-rival",
     "name": "Paladin Rival",
+    "hitpoints": 30600,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Paladin_Rival",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -31135,6 +31270,8 @@
   {
     "id": "phrodomo",
     "name": "Phrodomo",
+    "hitpoints": 150000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Phrodomo",
     "elementModifiers": {
       "physical": 80,
       "earth": 0,
@@ -31145,7 +31282,6 @@
     "damageTypes": [
       "physical"
     ],
-    "hitpoints": 80000,
     "experience": 44000,
     "maxDamage": 1859,
     "bestiaryClass": "Demon",
@@ -31642,6 +31778,8 @@
   {
     "id": "plagueroot",
     "name": "Plagueroot",
+    "hitpoints": 320000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Plagueroot",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -33299,6 +33437,8 @@
   {
     "id": "ragiaz",
     "name": "Ragiaz",
+    "hitpoints": 290000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Ragiaz",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -33312,7 +33452,6 @@
       "physical",
       "earth"
     ],
-    "hitpoints": 445000,
     "experience": 500000,
     "bestiaryClass": "Demon",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/ragiaz.gif",
@@ -33582,6 +33721,8 @@
   {
     "id": "ratmiral-blackwhiskers",
     "name": "Ratmiral Blackwhiskers",
+    "hitpoints": 220000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Ratmiral_Blackwhiskers",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -33694,6 +33835,8 @@
   {
     "id": "ravenous-beyondling",
     "name": "Ravenous Beyondling",
+    "hitpoints": 8000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Ravenous_Beyondling",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -33711,6 +33854,8 @@
   {
     "id": "ravenous-hunger",
     "name": "Ravenous Hunger",
+    "hitpoints": 190000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Ravenous_Hunger",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -33790,6 +33935,8 @@
   {
     "id": "razzagorn",
     "name": "Razzagorn",
+    "hitpoints": 290000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Razzagorn",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -33805,7 +33952,6 @@
       "energy",
       "death"
     ],
-    "hitpoints": 300000,
     "experience": 500000,
     "maxDamage": 1250,
     "bestiaryClass": "Demon",
@@ -34428,6 +34574,8 @@
   {
     "id": "ribstride",
     "name": "Ribstride",
+    "hitpoints": 1000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Ribstride",
     "elementModifiers": {
       "earth": 0,
       "death": 0
@@ -34437,7 +34585,6 @@
       "earth",
       "lifeDrain"
     ],
-    "hitpoints": 515,
     "experience": 580,
     "maxDamage": 200,
     "bestiaryClass": "Undead",
@@ -34452,6 +34599,8 @@
   {
     "id": "rift-breacher",
     "name": "Rift Breacher",
+    "hitpoints": 16500,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Rift_Breacher",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -34556,6 +34705,8 @@
   {
     "id": "rift-minion",
     "name": "Rift Minion",
+    "hitpoints": 3000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Rift_Minion",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -34597,6 +34748,8 @@
   {
     "id": "rift-spawn",
     "name": "Rift Spawn",
+    "hitpoints": 16500,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Rift_Spawn",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -35101,6 +35254,8 @@
   {
     "id": "rotrender",
     "name": "Rotrender",
+    "hitpoints": 12000000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Rotrender",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -35624,6 +35779,8 @@
   {
     "id": "samael",
     "name": "Samael",
+    "hitpoints": 46500,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Samael",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -35913,6 +36070,8 @@
   {
     "id": "scorn-of-the-emperor",
     "name": "Scorn of the Emperor",
+    "hitpoints": 45000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Scorn_of_the_Emperor",
     "elementModifiers": {
       "physical": 110,
       "fire": 90,
@@ -35927,7 +36086,6 @@
       "energy",
       "death"
     ],
-    "hitpoints": 40000,
     "experience": 10000,
     "maxDamage": 400,
     "bestiaryClass": "Dragon",
@@ -36269,6 +36427,8 @@
   {
     "id": "shadow-fiend",
     "name": "Shadow Fiend",
+    "hitpoints": 3200,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Shadow_Fiend",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -36405,6 +36565,8 @@
   {
     "id": "shadowstalker",
     "name": "Shadowstalker",
+    "hitpoints": 6100,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Shadowstalker",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -36417,7 +36579,6 @@
     "damageTypes": [
       "physical"
     ],
-    "hitpoints": 4000,
     "experience": 4000,
     "maxDamage": 300,
     "bestiaryClass": "Vermin",
@@ -36591,6 +36752,8 @@
   {
     "id": "sharptooth",
     "name": "Sharptooth",
+    "hitpoints": 3100,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Sharptooth",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -36603,7 +36766,6 @@
     "damageTypes": [
       "physical"
     ],
-    "hitpoints": 2500,
     "experience": 3000,
     "maxDamage": 500,
     "bestiaryClass": "Aquatic",
@@ -37051,6 +37213,8 @@
   {
     "id": "sir-leopold",
     "name": "Sir Leopold",
+    "hitpoints": 81000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Sir_Leopold",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -37061,7 +37225,6 @@
       "death": 100
     },
     "damageTypes": [],
-    "hitpoints": 70000,
     "experience": 32000,
     "bestiaryClass": "Human",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/sir_leopold.gif",
@@ -37070,6 +37233,8 @@
   {
     "id": "sir-nictros",
     "name": "Sir Nictros",
+    "hitpoints": 150000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Sir_Nictros",
     "elementModifiers": {
       "physical": 100,
       "earth": 100,
@@ -37503,6 +37668,8 @@
   {
     "id": "snake-god-essence",
     "name": "Snake God Essence",
+    "hitpoints": 65000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Snake_God_Essence",
     "elementModifiers": {
       "physical": 90,
       "fire": 110,
@@ -37518,7 +37685,6 @@
       "earth",
       "lifeDrain"
     ],
-    "hitpoints": 30000,
     "experience": 2000,
     "bestiaryClass": "Reptile",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/snake_god_essence.gif",
@@ -37532,6 +37698,8 @@
   {
     "id": "snake-thing",
     "name": "Snake Thing",
+    "hitpoints": 70000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Snake_Thing",
     "elementModifiers": {
       "physical": 100,
       "fire": 110,
@@ -37547,7 +37715,6 @@
       "earth",
       "manaDrain"
     ],
-    "hitpoints": 25000,
     "experience": 5000,
     "maxDamage": 2500,
     "bestiaryClass": "Reptile",
@@ -37713,6 +37880,8 @@
   {
     "id": "sorcerer-rival",
     "name": "Sorcerer Rival",
+    "hitpoints": 29800,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Sorcerer_Rival",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -37788,6 +37957,8 @@
   {
     "id": "soul-reaper",
     "name": "Soul Reaper",
+    "hitpoints": 11000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Soul_Reaper",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -37912,6 +38083,8 @@
   {
     "id": "soulless-minion",
     "name": "Soulless Minion",
+    "hitpoints": 10000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Soulless_Minion",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -38380,6 +38553,8 @@
   {
     "id": "spite-of-the-emperor",
     "name": "Spite of the Emperor",
+    "hitpoints": 48000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Spite_of_the_Emperor",
     "elementModifiers": {
       "physical": 110,
       "fire": 90,
@@ -38395,7 +38570,6 @@
       "energy",
       "manaDrain"
     ],
-    "hitpoints": 50000,
     "experience": 1000,
     "maxDamage": 400,
     "bestiaryClass": "Dragon",
@@ -38460,6 +38634,8 @@
   {
     "id": "splasher",
     "name": "Splasher",
+    "hitpoints": 1700,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Splasher",
     "elementModifiers": {
       "physical": 100,
       "fire": 0,
@@ -38474,7 +38650,6 @@
       "ice",
       "lifeDrain"
     ],
-    "hitpoints": 1000,
     "experience": 1500,
     "maxDamage": 228,
     "bestiaryClass": "Aquatic",
@@ -38909,6 +39084,8 @@
   {
     "id": "stolen-soul",
     "name": "Stolen Soul",
+    "hitpoints": 4500,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Stolen_Soul",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -39022,6 +39199,8 @@
   {
     "id": "stonecracker",
     "name": "Stonecracker",
+    "hitpoints": 6500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Stonecracker",
     "elementModifiers": {
       "physical": 100,
       "fire": 60,
@@ -39035,7 +39214,6 @@
       "physical",
       "earth"
     ],
-    "hitpoints": 4000,
     "experience": 2500,
     "maxDamage": 400,
     "bestiaryClass": "Giant",
@@ -39228,6 +39406,8 @@
   {
     "id": "sugar-cube",
     "name": "Sugar Cube",
+    "hitpoints": 28,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Sugar_Cube",
     "elementModifiers": {
       "physical": 100,
       "fire": 110,
@@ -39238,7 +39418,6 @@
       "death": 100
     },
     "damageTypes": [],
-    "hitpoints": 68,
     "experience": 19,
     "bestiaryClass": "Fey",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/sugar_cube.gif",
@@ -39658,6 +39837,8 @@
   {
     "id": "tainted-soul-splinter",
     "name": "Tainted Soul Splinter",
+    "hitpoints": 3500,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Tainted_Soul_Splinter",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -39774,6 +39955,8 @@
   {
     "id": "tarantula",
     "name": "Tarantula",
+    "hitpoints": 225,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Tarantula",
     "elementModifiers": {
       "physical": 100,
       "fire": 115,
@@ -39787,7 +39970,6 @@
       "physical",
       "earth"
     ],
-    "hitpoints": 255,
     "experience": 120,
     "maxDamage": 82,
     "bestiaryClass": "Vermin",
@@ -40310,6 +40492,8 @@
   {
     "id": "the-armored-voidborn",
     "name": "The Armored Voidborn",
+    "hitpoints": 225000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/The_Armored_Voidborn",
     "elementModifiers": {},
     "damageTypes": [
       "physical",
@@ -40328,6 +40512,8 @@
   {
     "id": "the-astral-source",
     "name": "The Astral Source",
+    "hitpoints": 95000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/The_Astral_Source",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -40535,6 +40721,8 @@
   {
     "id": "the-bloom",
     "name": "The Bloom",
+    "hitpoints": 50,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/The_Bloom",
     "elementModifiers": {
       "physical": 0,
       "fire": 0,
@@ -40737,6 +40925,8 @@
   {
     "id": "the-count",
     "name": "The Count",
+    "hitpoints": 1250,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Count",
     "elementModifiers": {
       "physical": 40,
       "fire": 100,
@@ -40751,7 +40941,6 @@
       "energy",
       "lifeDrain"
     ],
-    "hitpoints": 4600,
     "experience": 1750,
     "bestiaryClass": "Undead",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/the_count.gif",
@@ -40813,6 +41002,8 @@
   {
     "id": "the-devourer-of-secrets",
     "name": "The Devourer of Secrets",
+    "hitpoints": 290000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/The_Devourer_of_Secrets",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -40833,6 +41024,8 @@
   {
     "id": "the-diamond-blossom",
     "name": "The Diamond Blossom",
+    "hitpoints": 20000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Diamond_Blossom",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -40847,7 +41040,6 @@
       "ice",
       "manaDrain"
     ],
-    "hitpoints": 20500,
     "experience": 10000,
     "maxDamage": 1795,
     "bestiaryClass": "Demon",
@@ -40971,6 +41163,8 @@
   {
     "id": "the-enraged-thorn-knight",
     "name": "The Enraged Thorn Knight",
+    "hitpoints": 90000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/The_Enraged_Thorn_Knight",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -41267,6 +41461,8 @@
   {
     "id": "the-greedking",
     "name": "The Greedking",
+    "hitpoints": 75000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Greedking",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -41277,7 +41473,6 @@
       "death": 100
     },
     "damageTypes": [],
-    "hitpoints": 100000,
     "experience": 22050,
     "bestiaryClass": "Elemental",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/the_greedking.gif",
@@ -41286,6 +41481,8 @@
   {
     "id": "the-handmaiden",
     "name": "The Handmaiden",
+    "hitpoints": 19500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Handmaiden",
     "elementModifiers": {
       "physical": 100,
       "fire": 0,
@@ -41300,7 +41497,6 @@
       "lifeDrain",
       "manaDrain"
     ],
-    "hitpoints": 15000,
     "experience": 7500,
     "maxDamage": 1270,
     "bestiaryClass": "Undead",
@@ -41448,6 +41644,8 @@
   {
     "id": "the-keeper",
     "name": "The Keeper",
+    "hitpoints": 40000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Keeper",
     "elementModifiers": {
       "physical": 100,
       "fire": 110,
@@ -41462,7 +41660,6 @@
       "earth",
       "lifeDrain"
     ],
-    "hitpoints": 25000,
     "experience": 3205,
     "maxDamage": 510,
     "bestiaryClass": "Reptile",
@@ -41477,6 +41674,8 @@
   {
     "id": "the-last-lore-keeper",
     "name": "The Last Lore Keeper",
+    "hitpoints": 500000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/The_Last_Lore_Keeper",
     "elementModifiers": {},
     "damageTypes": [
       "physical",
@@ -41688,6 +41887,8 @@
   {
     "id": "the-moonsnow-magnolia",
     "name": "The Moonsnow Magnolia",
+    "hitpoints": 52000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Moonsnow_Magnolia",
     "elementModifiers": {
       "physical": 100,
       "fire": 105,
@@ -41698,7 +41899,6 @@
       "death": 0
     },
     "damageTypes": [],
-    "hitpoints": 60000,
     "experience": 240000,
     "bestiaryClass": "Demon",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/the_moonsnow_magnolia.gif",
@@ -41707,6 +41907,8 @@
   {
     "id": "the-mutated-pumpkin",
     "name": "The Mutated Pumpkin",
+    "hitpoints": 500000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Mutated_Pumpkin",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -41722,7 +41924,6 @@
       "death",
       "manaDrain"
     ],
-    "hitpoints": 550000,
     "experience": 34000,
     "maxDamage": 300,
     "bestiaryClass": "Plant",
@@ -41895,6 +42096,8 @@
   {
     "id": "the-percht-queen",
     "name": "The Percht Queen",
+    "hitpoints": 2300,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Percht_Queen",
     "elementModifiers": {
       "fire": 30,
       "earth": 20,
@@ -41902,7 +42105,6 @@
       "ice": 0
     },
     "damageTypes": [],
-    "hitpoints": 2000,
     "experience": 500,
     "bestiaryClass": "Fey",
     "imageUrl": "https://tibiopedia.pl/images/static/monsters/the_percht_queen.gif",
@@ -42147,6 +42349,8 @@
   {
     "id": "the-scion-of-havoc",
     "name": "The Scion of Havoc",
+    "hitpoints": 290000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/The_Scion_of_Havoc",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -42164,6 +42368,8 @@
   {
     "id": "the-scourge-of-oblivion",
     "name": "The Scourge of Oblivion",
+    "hitpoints": 650000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/The_Scourge_of_Oblivion",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -42268,6 +42474,8 @@
   {
     "id": "the-sinister-hermit",
     "name": "The Sinister Hermit",
+    "hitpoints": 80000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/The_Sinister_Hermit",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -42360,6 +42568,8 @@
   {
     "id": "the-spellstealer",
     "name": "The Spellstealer",
+    "hitpoints": 280000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/The_Spellstealer",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -42471,6 +42681,8 @@
   {
     "id": "the-unwelcome",
     "name": "The Unwelcome",
+    "hitpoints": 290000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/The_Unwelcome",
     "elementModifiers": {},
     "damageTypes": [
       "physical"
@@ -42534,6 +42746,8 @@
   {
     "id": "the-welter",
     "name": "The Welter",
+    "hitpoints": 25000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/The_Welter",
     "elementModifiers": {
       "physical": 80,
       "fire": 80,
@@ -42549,7 +42763,6 @@
       "ice",
       "death"
     ],
-    "hitpoints": 25500,
     "experience": 20000,
     "maxDamage": 500,
     "bestiaryClass": "Dragon",
@@ -42649,6 +42862,8 @@
   {
     "id": "thorn-minion",
     "name": "Thorn Minion",
+    "hitpoints": 3600,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Thorn_Minion",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -42671,6 +42886,8 @@
   {
     "id": "thorn-steed",
     "name": "Thorn Steed",
+    "hitpoints": 90000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Thorn_Steed",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -42742,6 +42959,8 @@
   {
     "id": "thul",
     "name": "Thul",
+    "hitpoints": 2950,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Thul",
     "elementModifiers": {
       "physical": 100,
       "fire": 0,
@@ -42756,7 +42975,6 @@
       "earth",
       "ice"
     ],
-    "hitpoints": 3000,
     "experience": 1800,
     "maxDamage": 160,
     "bestiaryClass": "Aquatic",
@@ -42927,6 +43145,8 @@
   {
     "id": "tiquandas-revenge",
     "name": "Tiquandas Revenge",
+    "hitpoints": 1800,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Tiquandas_Revenge",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -42940,7 +43160,6 @@
       "physical",
       "earth"
     ],
-    "hitpoints": 2400,
     "experience": 2635,
     "maxDamage": 300,
     "bestiaryClass": "Plant",
@@ -42954,6 +43173,8 @@
   {
     "id": "titano-dragon",
     "name": "Titano Dragon",
+    "hitpoints": 3500,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Titano_Dragon",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -43496,6 +43717,8 @@
   {
     "id": "tropical-desolator",
     "name": "Tropical Desolator",
+    "hitpoints": 20500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Tropical_Desolator",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -43510,7 +43733,6 @@
       "earth",
       "death"
     ],
-    "hitpoints": 15500,
     "experience": 23000,
     "maxDamage": 2411,
     "bestiaryClass": "Undead",
@@ -43985,6 +44207,8 @@
   {
     "id": "unbound-blightwalker",
     "name": "Unbound Blightwalker",
+    "hitpoints": 8900,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Unbound_Blightwalker",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -44007,6 +44231,8 @@
   {
     "id": "unbound-defiler",
     "name": "Unbound Defiler",
+    "hitpoints": 3650,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Unbound_Defiler",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -44029,6 +44255,8 @@
   {
     "id": "unbound-demon",
     "name": "Unbound Demon",
+    "hitpoints": 8200,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Unbound_Demon",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -44051,6 +44279,8 @@
   {
     "id": "unbound-demon-outcast",
     "name": "Unbound Demon Outcast",
+    "hitpoints": 6900,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Unbound_Demon_Outcast",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -44425,6 +44655,8 @@
   {
     "id": "urmahlullu-the-weakened",
     "name": "Urmahlullu the Weakened",
+    "hitpoints": 500000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Urmahlullu_the_Weakened",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -44828,6 +45060,8 @@
   {
     "id": "vampiric-heart",
     "name": "Vampiric Heart",
+    "hitpoints": 100000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Vampiric_Heart",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -45304,6 +45538,8 @@
   {
     "id": "vladrukh",
     "name": "Vladrukh",
+    "hitpoints": 390000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Vladrukh",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -45969,6 +46205,8 @@
   {
     "id": "weakened-shlorg",
     "name": "Weakened Shlorg",
+    "hitpoints": 10000,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Weakened_Shlorg",
     "elementModifiers": {
       "physical": 95,
       "fire": 20,
@@ -45982,7 +46220,6 @@
       "physical",
       "earth"
     ],
-    "hitpoints": 6500,
     "experience": 10000,
     "maxDamage": 400,
     "bestiaryClass": "Magical",
@@ -47208,6 +47445,8 @@
   {
     "id": "xenia",
     "name": "Xenia",
+    "hitpoints": 200,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Xenia",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -47220,7 +47459,6 @@
     "damageTypes": [
       "physical"
     ],
-    "hitpoints": 255,
     "experience": 200,
     "maxDamage": 50,
     "bestiaryClass": "Human",
@@ -47287,6 +47525,8 @@
   {
     "id": "yakchal",
     "name": "Yakchal",
+    "hitpoints": 5750,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Yakchal",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -47300,7 +47540,6 @@
       "physical",
       "ice"
     ],
-    "hitpoints": 5000,
     "experience": 4400,
     "maxDamage": 400,
     "bestiaryClass": "Human",
@@ -47333,6 +47572,8 @@
   {
     "id": "yalahari-despoiler",
     "name": "Yalahari Despoiler",
+    "hitpoints": 8150,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Yalahari_Despoiler",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -47592,6 +47833,8 @@
   {
     "id": "zamulosh",
     "name": "Zamulosh",
+    "hitpoints": 290000,
+    "hitpointsSourceUrl": "https://www.tibiawiki.com.br/wiki/Zamulosh",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -47725,6 +47968,8 @@
   {
     "id": "zevelon-duskbringer",
     "name": "Zevelon Duskbringer",
+    "hitpoints": 1400,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Zevelon_Duskbringer",
     "elementModifiers": {
       "physical": 150,
       "fire": 100,
@@ -47739,7 +47984,6 @@
       "lifeDrain",
       "manaDrain"
     ],
-    "hitpoints": 1500,
     "experience": 1800,
     "maxDamage": 360,
     "bestiaryClass": "Undead",
@@ -47914,6 +48158,8 @@
   {
     "id": "zulazza-the-corruptor",
     "name": "Zulazza the Corruptor",
+    "hitpoints": 46500,
+    "hitpointsSourceUrl": "https://tibia.fandom.com/wiki/Zulazza_the_Corruptor",
     "elementModifiers": {
       "physical": 100,
       "fire": 100,
@@ -47929,7 +48175,6 @@
       "death",
       "manaDrain"
     ],
-    "hitpoints": 28000,
     "experience": 9800,
     "maxDamage": 2078,
     "bestiaryClass": "Dragon",

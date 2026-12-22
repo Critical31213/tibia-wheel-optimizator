@@ -141,7 +141,7 @@ npm run scrape:monsters                 # uses scripts/.cache when present
 npm run scrape:monsters -- --refresh    # re-download everything (≈15–35 min)
 npm run scrape:monsters -- --limit 20   # quick debug run on the first 20
 npm run import:monster-damage           # then: attack elements from TibiaWiki (D140)
-npm run import:monster-hp               # then: missing hit points from TibiaWiki (D157)
+npm run import:monster-hp               # then: hit points from two wikis (D157)
 npx vitest run src/data                 # validate the new JSON
 ```
 
@@ -155,18 +155,23 @@ counts as the mean of the known ones; a known 0 is skipped). Output per monster:
 types, `damageShares` = each element's share of the summed maximum damage. `incomingShares` weights a monster's
 elements by `damageShares` when present, else equally. Creatures not found on the wiki keep the scraped data.
 
-## Missing hit points from TibiaWiki (D157)
+## Hit points from TibiaWiki and TibiaWiki BR (D157)
 
 `npm run import:monster-hp` (`scripts/import-monster-hp.mjs`, run after the scraper, which drops these values) reads the
-`hp` field of each creature infobox on TibiaWiki (cached in `scripts/.cache/monster-hp/`, `--refresh` downloads again).
-It fills `hitpoints` only where tibiopedia.pl has none and stores the wiki page in `hitpointsSourceUrl`. Known values
-are never replaced. Only a single exact number counts: `?`, `30000+`, `10000?` and ranges stay empty. A few creatures
-have another title on the wiki (`TITLES` in the script); a redirect to another monster of the dataset is ignored.
-The monsters still without hit points are listed with the reason in
-[`monsters-without-hp.md`](monsters-without-hp.md).
+`hp` field of each creature infobox on TibiaWiki and TibiaWiki BR (MediaWiki API, cached in
+`scripts/.cache/monster-hp/`, `--refresh` downloads again):
 
-2026-12-22 run: 112 filled, 377 left. Of the 1360 monsters with a value in both sources, 1251 (92 %) are equal;
-the script prints the others.
+- Missing `hitpoints` come from TibiaWiki, else from TibiaWiki BR.
+- A tibiopedia.pl value is replaced only when both wikis have the same other value.
+- The wiki page is stored in `hitpointsSourceUrl`; without it the value is from tibiopedia.pl.
+- Only a single exact number counts: `?`, `30000+`, `10000?` and ranges are ignored.
+- A few creatures have another title on TibiaWiki (`EN.titles` in the script). A redirect to another monster of the
+  dataset is ignored.
+
+[`monster-hp.md`](monster-hp.md) lists the values that rest on TibiaWiki BR alone and the monsters still without hit
+points. 2026-12-22 run: 112 filled from TibiaWiki, 88 from TibiaWiki BR alone, 69 replaced, 289 left empty. The script
+prints the replaced values and the ones that differ but were kept. TibiaWiki BR can answer HTTP 403 (bot protection)
+after many requests; the script then stops without changing the data.
 
 ## Hunting spots (D99)
 
@@ -198,7 +203,7 @@ the script prints the others.
 - Images are hot-linked from tibiopedia.pl; if that becomes a problem they
   should be downloaded into `public/`.
 - Coverage of the 2006 records (2026-11-18 run): 489 without HP on the site
-  (377 after the TibiaWiki import), 811 without any damage type (mostly `Ataki nieznane`), 856
+  (289 after the wiki import), 811 without any damage type (mostly `Ataki nieznane`), 856
   without `maxDamage`; 11 without any resistance data. Element inference on
   legacy pages is heuristic.
 - Spot-checked against Tibia knowledge: Dragon, Dragon Lord, Demon, Hydra,
