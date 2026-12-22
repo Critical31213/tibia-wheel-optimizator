@@ -18,7 +18,8 @@
     "import:equipment": "node scripts/import-equipment.mjs",
     "import:augments": "node scripts/import-item-augments.mjs",
     "import:spots": "node scripts/import-hunting-spots.mjs",
-    "import:monster-damage": "node scripts/import-monster-damage.mjs"
+    "import:monster-damage": "node scripts/import-monster-damage.mjs",
+    "import:monster-hp": "node scripts/import-monster-hp.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "5.2.6",
