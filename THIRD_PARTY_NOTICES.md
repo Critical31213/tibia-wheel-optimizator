@@ -80,7 +80,8 @@ mantra are read from its item infoboxes through the MediaWiki API (`scripts/impo
 read from its `CreatureList` (`scripts/import-hunting-spots.mjs`), and the elements and maximum damage of each
 creature's attacks are read from its infobox (`scripts/import-monster-damage.mjs`), as are hit points that are
 missing on tibiopedia.pl or wrong there according to both wikis (`scripts/import-monster-hp.mjs`; those monsters link
-the wiki page in the data)
+the wiki page in the data), its elemental resistances (`scripts/import-monster-resists.mjs`) and the level each spell needs
+(`src/data/damage/spell-levels.ts`)
 (https://tibia.fandom.com). Only individual facts (numbers) are used; no wiki text is copied. TibiaWiki text is
 licensed under CC BY-SA.
 

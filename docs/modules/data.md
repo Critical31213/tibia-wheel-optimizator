@@ -142,6 +142,7 @@ npm run scrape:monsters -- --refresh    # re-download everything (≈15–35 min
 npm run scrape:monsters -- --limit 20   # quick debug run on the first 20
 npm run import:monster-damage           # then: attack elements from TibiaWiki (D140)
 npm run import:monster-hp               # then: hit points from two wikis (D157)
+npm run import:monster-resists          # then: elemental resistances from two wikis (D174)
 npx vitest run src/data                 # validate the new JSON
 ```
 
@@ -194,6 +195,20 @@ after many requests; the script then stops without changing the data.
 - API: `spotsWithMonster(id)` (`src/data/spots.ts`): spots with the monster, the ones where it has the largest share
   first. The spot panel shows up to three of them after the first monster is chosen; a click replaces the list with
   the spot's creatures (the chosen monster first). While the list holds exactly the creatures of a spot (any weights), the combined card is titled with the spot's name (`spotOf`).
+
+## Elemental resistances from TibiaWiki and TibiaWiki BR (D174)
+
+`npm run import:monster-resists` (`scripts/import-monster-resists.mjs`, run after the scraper, which drops these values)
+reads the `*DmgMod` fields of the same pages as the hit points (same cache):
+
+- A tibiopedia.pl value is replaced when both wikis have the same other value.
+- A missing value comes from TibiaWiki, else from TibiaWiki BR.
+- A monster that is neutral to everything on tibiopedia.pl (its default without data) takes TibiaWiki, else TibiaWiki BR.
+- A page that lists immunity to everything (a phase of a fight) is skipped. Only exact numbers count (`100%?` does not).
+- The wiki page is stored in `elementsSourceUrl`.
+
+2026-12-26 run: 1191 values of 406 monsters changed. 585 values that differ from a wiki were kept because the wikis do
+not agree with each other; the script prints both lists.
 
 ## Known limitations
 

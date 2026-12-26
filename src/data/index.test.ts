@@ -46,7 +46,7 @@ describe('monsters.json shape', () => {
         expect(ELEMENTS, `${m.id} modifier key`).toContain(k);
         expect(typeof v).toBe('number');
         expect(v).toBeGreaterThanOrEqual(0);
-        expect(v).toBeLessThanOrEqual(300);
+        expect(v).toBeLessThanOrEqual(400);
       }
       expect(Array.isArray(m.damageTypes)).toBe(true);
       for (const d of m.damageTypes) expect(ELEMENTS).toContain(d);
@@ -69,6 +69,20 @@ describe('monsters.json shape', () => {
     // The wiki only has "30000+" here: no guess.
     expect(getMonsterById('planestrider')!.hitpoints).toBeUndefined();
     expect(getMonsterById('dragon')!.hitpointsSourceUrl).toBeUndefined();
+  });
+
+  it('corrects elemental resistances from the wikis (D174)', () => {
+    for (const m of MONSTERS) if (m.elementsSourceUrl) expect(m.elementsSourceUrl, m.id).toMatch(/^https:\/\/(tibia\.fandom\.com|www\.tibiawiki\.com\.br)\/wiki\/\S+$/);
+    // Replaced: both wikis agree on another value.
+    expect(getMonsterById('gore-horn')).toMatchObject({ elementModifiers: { ice: 90, energy: 50 }, elementsSourceUrl: 'https://tibia.fandom.com/wiki/Gore_Horn' });
+    expect(getMonsterById('infected-weeper')!.elementModifiers.holy).toBe(100);
+    // Not on tibiopedia.pl: filled from TibiaWiki.
+    expect(getMonsterById('devoted-radiant-zealot')!.elementModifiers).toMatchObject({ energy: 60, physical: 115 });
+    // The wikis disagree with each other: the tibiopedia.pl value stays.
+    expect(getMonsterById('lost-thrower')!.elementModifiers.physical).toBe(95);
+    // TibiaWiki lists immunity to everything (a phase of the fight): not used.
+    expect(getMonsterById('the-corruptor-of-souls')!.elementModifiers.fire).toBe(100);
+    expect(getMonsterById('dragon')!.elementsSourceUrl).toBeUndefined();
   });
 
   it('is sorted by name', () => {
