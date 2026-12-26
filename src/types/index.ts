@@ -204,6 +204,8 @@ export interface RotationUsage {
   autoAttack?: number;
   /** D67: average damage of the whole rotation over `seconds` (with the build's revelations, augments and flat bonus). */
   window?: { seconds: number; autoAttack: number; total: number };
+  /** D166: why the rotation cannot be cast as listed, or a forced augment it has no use for. */
+  warnings?: { text: string; msg: EngineMessage }[];
 }
 
 /** D67: average damage of one spell over `RotationUsage.window`. */
