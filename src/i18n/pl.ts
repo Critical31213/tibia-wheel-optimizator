@@ -585,6 +585,7 @@ export const pl: Dictionary = {
   'engine.rationale.rotationCooldown': 'Wzięto augmenty, bo rotacja potrzebuje ich krótszego cooldownu: {spells}.',
   'engine.rationale.rotationCooldownMissing': 'Za mało punktów na augment cooldownu, którego wymaga rotacja: {spells}; rzucany rzadziej, niż mówi rotacja.',
   'engine.rationale.rotationCooldownTooLong': '{spells}: cooldown za długi na tę rotację (cast co 2 s); rzucany na cooldownie, rzadziej, niż mówi rotacja.',
+  'engine.rationale.forcedUnused': '{spells}: ten augment jest wymuszony, ale rotacja nie rzuca tego spella, więc nie zwiększa obrażeń. Wybierz rotację, która go rzuca.',
   'engine.rationale.forcedExtra': '{spells}: wzięto też etap II, bo się opłaca.',
   'engine.rationale.needPoints': '{what}: potrzeba {points} pkt w kole (masz {budget}).',
   'engine.rationale.reachGem': '{what}: osiągalne przy tych punktach z gemem Revelation Mastery stopnia {grade}.',

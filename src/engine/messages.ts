@@ -28,6 +28,7 @@ export const ENGINE_MESSAGES = {
   'rationale.rotationCooldown': 'Augments taken because the rotation needs their shorter cooldown: {spells}.',
   'rationale.rotationCooldownMissing': 'Not enough points for the cooldown augment this rotation needs: {spells}; cast less often than the rotation says.',
   'rationale.rotationCooldownTooLong': '{spells}: cooldown too long for this rotation (casts every 2 s); cast on cooldown, less often than the rotation says.',
+  'rationale.forcedUnused': '{spells}: you forced this augment, but the rotation does not cast the spell, so the augment adds no damage. Pick a rotation that casts it.',
   'rationale.forcedExtra': '{spells}: stage II was taken too, because it pays off.',
   'rationale.needPoints': '{what} needs {points} wheel points (you have {budget}).',
   'rationale.reachGem': '{what} is reachable with these points with a Revelation Mastery gem of grade {grade}.',
