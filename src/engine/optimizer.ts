@@ -945,7 +945,32 @@ const UNIQUE_REASON: Partial<Record<string, EngineMessageKey>> = {
   Sanctuary: 'rationale.uniqueSanctuary',
 };
 
-function rationale(p: Prepared, best: State, stages: number[], revPoints: number[], vessels: readonly VesselAssignment[], vesselSlices: number): Msg[] {
+/** Spell name, with II when its stage II is meant. */
+const withStage = (spell: string, stage2: readonly string[] = []) => (stage2.includes(spell) ? `${spell} II` : spell);
+
+/**
+ * D166: notes shown under the rotation: a cooldown augment it needs is out of budget, or a forced attack augment helps
+ * no spell it casts.
+ */
+function rotationWarnings(p: Prepared, usage: RotationUsage): Msg[] {
+  const out: Msg[] = [];
+  const r = p.forced.rotation;
+  if (r?.missing.length) {
+    out.push(text('rationale.rotationCooldownMissing', { spells: r.missing.map((x) => withStage(x, r.stage2)).join(', ') }));
+    for (const s of r.missing) out.push(text('rationale.needPoints', { what: withStage(s, r.stage2), points: r.need[s], budget: p.budget }));
+  }
+  const cast = new Set(usage.spells.map((s) => s.name));
+  const unused = p.forced.taken.filter((name) => {
+    if (p.v.model.spells.get(name)?.kind !== 'damage') return false;
+    // One augment can serve several spells (Hell's Core and Rage of the Skies).
+    const served = p.wheel.slices.flatMap((s) => (s.kind === 'augment' && s.tile.conviction.augment?.spells.includes(name) ? s.tile.conviction.augment.spells : []));
+    return !served.some((x) => cast.has(x));
+  });
+  if (unused.length) out.push(text('rationale.forcedUnused', { spells: unused.join(', ') }));
+  return out;
+}
+
+function rationale(p: Prepared, best: State, stages: number[], revPoints: number[], vessels: readonly VesselAssignment[], vesselSlices: number, warnings: readonly Msg[]): Msg[] {
   const { input, wheel, v } = p;
   const ctx = v.context;
   const model = v.model;
@@ -988,22 +1013,20 @@ function rationale(p: Prepared, best: State, stages: number[], revPoints: number
   if (model.excluded?.size) out.push(text('rationale.excluded', { spells: [...model.excluded].sort().join(', ') }));
   const f = p.forced;
   if (f.taken.length) out.push(text('rationale.forced', { spells: f.taken.join(', ') }));
-  if (f.impossible.length) out.push(text('rationale.forcedImpossible', { spells: f.impossible.join(', ') }));
-  const needMsgs = (spells: readonly string[]) => {
-    for (const s of spells) {
-      const n = f.need?.[s];
-      if (n !== undefined) out.push(text('rationale.needPoints', { what: s, points: n, budget: p.budget }));
-    }
-  };
-  needMsgs(f.impossible);
-  const r = f.rotation;
-  if (r?.taken.length) out.push(text('rationale.rotationCooldown', { spells: r.taken.map((x) => (r.stage2.includes(x) ? `${x} II` : x)).join(', ') }));
-  if (r?.missing.length) {
-    out.push(text('rationale.rotationCooldownMissing', { spells: r.missing.join(', ') }));
-    needMsgs(r.missing);
+  // D166: a stage II out of budget is named, the rotation may still take stage I.
+  const forcedStage = (s: string) => withStage(s, input.forcedStage2);
+  if (f.impossible.length) out.push(text('rationale.forcedImpossible', { spells: f.impossible.map(forcedStage).join(', ') }));
+  for (const s of f.impossible) {
+    const n = f.need?.[s];
+    if (n !== undefined) out.push(text('rationale.needPoints', { what: forcedStage(s), points: n, budget: p.budget }));
   }
+  const r = f.rotation;
+  // Not repeated when the user forced the same stage.
+  const added = r?.taken.filter((x) => !f.taken.includes(x) || (r.stage2.includes(x) && !input.forcedStage2?.includes(x))) ?? [];
+  if (r && added.length) out.push(text('rationale.rotationCooldown', { spells: added.map((x) => withStage(x, r.stage2)).join(', ') }));
+  out.push(...warnings);
   if (r?.tooLong.length) out.push(text('rationale.rotationCooldownTooLong', { spells: r.tooLong.join(', ') }));
-  const extra = f.taken.filter((s) => !p.input.forcedStage2?.includes(s) && wheel.slices.some((sl) => sl.kind === 'augment' && sl.twin > sl.idx && sl.tile.conviction.augment?.spells.includes(s) && isFull(wheel, best.alloc, sl.idx) && isFull(wheel, best.alloc, sl.twin)));
+  const extra = f.taken.filter((s) => !p.input.forcedStage2?.includes(s) && !(r?.taken.includes(s) && r.stage2.includes(s)) && wheel.slices.some((sl) => sl.kind === 'augment' && sl.twin > sl.idx && sl.tile.conviction.augment?.spells.includes(s) && isFull(wheel, best.alloc, sl.idx) && isFull(wheel, best.alloc, sl.twin)));
   if (extra.length) out.push(text('rationale.forcedExtra', { spells: extra.join(', ') }));
   if (p.revBlocked.length) {
     out.push(text('rationale.revelationBlocked', { revelations: p.revBlocked.map((b) => `${b.name} ${ROMAN_STAGE[b.stage]}`).join(', ') }));
@@ -1475,8 +1498,8 @@ interface ForcedInfo {
   noAugment: string[];
   /** D152: points the forced augments need (cumulative, in the order taken; also for the impossible ones). */
   need?: Record<string, number>;
-  /** D65: augments the preset's ratio needs (shorter cooldown): taken, out of budget, or none reaches it. */
-  rotation?: { taken: string[]; missing: string[]; tooLong: string[]; stage2: string[]; cut: ReadonlyMap<string, number> };
+  /** D65: augments the preset's ratio needs (shorter cooldown): taken, out of budget (with the points `need`ed), or none reaches it. */
+  rotation?: { taken: string[]; missing: string[]; tooLong: string[]; stage2: string[]; cut: ReadonlyMap<string, number>; need: Record<string, number> };
 }
 
 /**
@@ -1506,22 +1529,34 @@ export function presetCooldownNeeds(wheel: EngineWheel, model: SpellModel, entri
   return out;
 }
 
-/** D65: forced augments of a plan: the user's plus those its preset's cooldowns need. */
+/**
+ * D65: forced augments of a plan: the user's plus those its preset's cooldowns need. D166: an augment can be both. The
+ * user's request is judged at its own stage, and the rotation takes the stage it needs whenever the points allow it.
+ */
 function planForced(wheel: EngineWheel, input: OptimizerInput, budget: number, model?: SpellModel, preCd?: ReadonlyMap<string, number>): ForcedInfo {
   const user = input.forcedSpells ?? [];
   const userStage2 = input.forcedStage2 ?? [];
   const needs = model?.plan.preset ? presetCooldownNeeds(wheel, model, model.plan.entries, preCd) : null;
   if (!needs) return forcedSeed(wheel, user, budget, userStage2);
-  const extra = [...needs.stage1, ...needs.stage2];
-  const stage2 = [...new Set([...userStage2, ...needs.stage2])];
-  const f = forcedSeed(wheel, [...user, ...extra], budget, stage2);
-  const mine = (x: string) => extra.includes(x) && !user.includes(x);
-  return {
-    ...f,
-    taken: f.taken.filter((x) => !mine(x)),
-    impossible: f.impossible.filter((x) => !mine(x)),
-    rotation: { taken: f.taken.filter(mine), missing: f.impossible.filter(mine), tooLong: needs.tooLong, stage2: needs.stage2, cut: needs.cut },
-  };
+  const own = forcedSeed(wheel, user, budget, userStage2);
+  const rotation = { taken: [] as string[], missing: [] as string[], tooLong: needs.tooLong, stage2: needs.stage2, cut: needs.cut, need: {} as Record<string, number> };
+  let f = own;
+  let stage2 = userStage2.filter((x) => own.taken.includes(x));
+  for (const spell of [...needs.stage1, ...needs.stage2]) {
+    const spells = [...new Set([...f.taken, spell])];
+    const stages = needs.stage2.includes(spell) ? [...new Set([...stage2, spell])] : stage2;
+    const next = forcedSeed(wheel, spells, budget, stages);
+    if (next.impossible.length) {
+      rotation.missing.push(spell);
+      // Costs are cumulative, so the last spell carries the points for all of them.
+      rotation.need[spell] = Math.max(...Object.values(forcedSeed(wheel, spells, Infinity, stages).need ?? {}));
+    } else {
+      rotation.taken.push(spell);
+      f = next;
+      stage2 = stages;
+    }
+  }
+  return { ...f, taken: own.taken, impossible: own.impossible, noAugment: own.noAugment, need: own.need, rotation };
 }
 
 /** D69: cooldown cuts of the rotation augments a plan always takes; its valuation starts from them. */
@@ -2008,7 +2043,9 @@ function assemble(p: Prepared, best: State): BuildResult {
   const got = rawTotals(wheel, p.parts, best.alloc, stages, false);
   const max = rawTotals(wheel, p.parts, wheel.slices.map((s) => s.capacity), [3, 3, 3, 3], false);
   const norm = (a: number, b: number) => (b > 0 ? Math.max(0, Math.min(100, Math.round((a / b) * 100))) : 0);
-  const why = rationale(p, best, stages, finalRev, vessels, vesselSlices);
+  const usage = rotationUsage(p, wr, tableModel);
+  const warnings = rotationWarnings(p, usage);
+  const why = rationale(p, best, stages, finalRev, vessels, vesselSlices, warnings);
 
   return {
     allocation,
@@ -2032,7 +2069,7 @@ function assemble(p: Prepared, best: State): BuildResult {
     modSwaps: modSwaps(env, vessels),
     spells: spellUsages({ ...v, model: tableModel }, wr, wheel),
     plannerCode: plannerCodeFor(input.vocation, allocation, vessels),
-    rotation: rotationUsage(p, wr, tableModel),
+    rotation: warnings.length ? { ...usage, warnings: warnings.map((x) => ({ text: x.text, msg: x.msg })) } : usage,
     stances: v.model.stances ?? [],
   };
 }
