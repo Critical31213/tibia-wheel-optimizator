@@ -68,7 +68,8 @@ describe('D152: points and gems that would meet a requirement', () => {
     const bm = (points: number) => revelationOptions({ ...input, points, gems: [] })[0].stages[1];
     expect(revelationOptions({ vocation: 'sorcerer', points: 874, gems: [] })[0].stages[1].status).toBe('ok');
     const r = bm(874);
-    expect(r.status).toBe('impossible');
+    // D162: the exact cost leaves it one Revelation Mastery gem short.
+    expect(r).toMatchObject({ status: 'gem' });
     const need = r.status === 'ok' ? 0 : r.points!;
     expect(bm(need).status).toBe('ok');
     const forced = { ...input, forcedRevelations: [{ name: 'Beam Mastery', stage: 2 as const }] };
