@@ -1,9 +1,10 @@
-# Historical decisions D1–D164
+# Historical decisions D1–D165
 
 Later entries can supersede earlier ones. See [architecture](../../ARCHITECTURE.md) for current behavior.
 
 | # | Date | Decision | Reason |
 |---|------|----------|--------|
+| D165 | 2026-12-26 | Up to 1000 points the deep search compares every legal wheel for every rotation (`wheel/enumerate.ts`): the best by the search tables, then up to 2000 of them by the exact objective. Above that it adds starts through every slice and, with forced options, a search without them. | The search reached forced augments only by the cheapest way, so 33 of 71 forced builds at 750 points were below the best wheel (up to 13.6 % damage). Now 3 are, by at most 0.6 % damage. Finding the build takes about 0.3 s at 783 points and about 1 s at 1000, before under 0.2 s. |
 | D164 | 2026-12-26 | Owned Revelation Mastery gems a forced revelation stage depends on are placed first: in the search (`ownedRmOffsets`) and in the vessels (`placeGems`). The best single gem that reaches the stage is taken, else the strongest ones together. | The gems were placed by value alone. In 22 of 120 checked builds a more valuable gem took the vessel and the forced stage was lost, although it had been reported as reachable. |
 | D163 | 2026-12-26 | The penalty for missing forced gem vessels no longer counts in the average slice value that ranks the search candidates (`Tables.vesselValue`). | The penalty was read as the value of a vessel slice, which hid every other difference between candidates. Forcing the number of vessels a build already had made it worse in 82 of 131 checks, now in 28. |
 | D162 | 2026-12-26 | Points for forced augments, gem vessels and revelation stages are exact (`wheel/reach.ts`): the cheapest fill over every legal wheel, instead of adding the nearest slice step by step. Messages, options and search seeds share it. | The step-by-step costs were up to 150 points too high, so reachable options were shown as out of reach. Fierce Berserk II with Groundshaker II needs 800 points, not 900. |
