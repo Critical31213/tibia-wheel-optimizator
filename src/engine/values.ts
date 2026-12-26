@@ -274,13 +274,11 @@ export function mitigationParts(v: Pick<ValuationContext, 'mitigation' | 'threat
  * element's remaining damage (1 − resist), as protections stack multiplicatively.
  */
 export function resistParts(v: Pick<ValuationContext, 'mitigation' | 'threat' | 'incoming' | 'resist'>, e: Element, pct: number): Parts {
-  let taken = 1;
-  let left = 1;
-  if (v.resist) {
-    taken = 0;
-    for (const [k, s] of Object.entries(v.incoming) as [Element, number][]) taken += s * Math.max(0.05, 1 - (v.resist[k] ?? 0) / 100);
-    left = Math.max(0.05, 1 - (v.resist[e] ?? 0) / 100);
-  }
+  // D172: mana drain takes no hit points, so protection from it adds no survivability (as in `damageFraction`).
+  if (e === 'manaDrain') return ZERO;
+  const left = Math.max(0.05, 1 - (v.resist?.[e] ?? 0) / 100);
+  let taken = 0;
+  for (const [k, s] of Object.entries(v.incoming) as [Element, number][]) if (k !== 'manaDrain') taken += s * Math.max(0.05, 1 - (v.resist?.[k] ?? 0) / 100);
   return { ...ZERO, def: (reductionParts(v, pct).def * incomingShare(v, e) * left) / Math.max(0.05, taken) };
 }
 

@@ -57,7 +57,7 @@ describe('D152: points and gems that would meet a requirement', () => {
   });
 
   it('a rotation cooldown augment counts toward the vessel points (sorcerer, 3 vessels at 225 points)', () => {
-    const r = optimize({ vocation: 'sorcerer', points: 225, monster: null, priority: 50, alternatives: 0, minVessels: 3 });
+    const r = optimize({ vocation: 'sorcerer', points: 225, monster: null, priority: 50, alternatives: 0, minVessels: 3, rotationId: 'ms-gfw-echo' });
     const m = msgs(r, 'rationale.vesselsShort');
     expect(m).toHaveLength(1);
     expect(Number(m[0].params?.points)).toBeGreaterThan(225);

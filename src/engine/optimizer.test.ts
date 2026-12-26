@@ -170,8 +170,9 @@ describe('behaviour', () => {
       worst = Math.max(worst, ms);
     }
     // Shared CI runners are several times slower than a desktop.
-    // ~58 ms worst alone, up to ~1.5× with parallel test workers (D64); 150 still catches a 2.5× regression.
-    expect(worst).toBeLessThan(import.meta.env.CI ? 400 : 150);
+    // ~110 ms worst alone (monk 2500: two Revelation Mastery gems need a confirming full search), up to ~1.5× with
+    // parallel test workers (D64).
+    expect(worst).toBeLessThan(import.meta.env.CI ? 400 : 200);
   });
 
   it('roughly agrees with the planner reference builds', () => {

@@ -147,10 +147,16 @@ describe('iteration 4 follow-up', () => {
   const sorc = (points: number, priority: number, rotationId?: string) =>
     optimize({ vocation: 'sorcerer', points, character: { level: 300 }, monster: null, priority, context: HUNT, alternatives: 0, rotationId });
 
-  it('auto mode finds Beam Mastery for a 250–300 point sorcerer when the objective prefers it (priority 20)', () => {
+  it('auto mode finds Beam Mastery for a 350–400 point sorcerer when the objective prefers it (priority 20)', () => {
+    // D171: with fewer points the rotation without beams (Energy Wave) deals more.
     for (const points of [250, 300]) {
       const r = sorc(points, 20);
-      expect(revStage(r, 'Beam Mastery'), `${points}`).toBe(1);
+      expect(r.rotation?.presetId).toBe('ms-gfw-echo-ew');
+      for (const id of ['ms-gfw-geb', 'ms-echo-gdb', 'ms-ew-geb']) expect(sorc(points, 20, id).combat!.built.dps).toBeLessThan(r.combat!.built.dps * 1.005);
+    }
+    for (const points of [350, 400]) {
+      const r = sorc(points, 20);
+      expect(revStage(r, 'Beam Mastery'), `${points}`).toBeGreaterThanOrEqual(1);
       expect(getRotationPresets('sorcerer').find((p) => p.id === r.rotation?.presetId)?.requires?.revelation).toBe('Beam Mastery');
       expect(r.rotation?.auto).toBe(true);
     }
