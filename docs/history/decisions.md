@@ -1,9 +1,12 @@
-# Historical decisions D1–D161
+# Historical decisions D1–D164
 
 Later entries can supersede earlier ones. See [architecture](../../ARCHITECTURE.md) for current behavior.
 
 | # | Date | Decision | Reason |
 |---|------|----------|--------|
+| D164 | 2026-12-26 | Owned Revelation Mastery gems a forced revelation stage depends on are placed first: in the search (`ownedRmOffsets`) and in the vessels (`placeGems`). The best single gem that reaches the stage is taken, else the strongest ones together. | The gems were placed by value alone. In 22 of 120 checked builds a more valuable gem took the vessel and the forced stage was lost, although it had been reported as reachable. |
+| D163 | 2026-12-26 | The penalty for missing forced gem vessels no longer counts in the average slice value that ranks the search candidates (`Tables.vesselValue`). | The penalty was read as the value of a vessel slice, which hid every other difference between candidates. Forcing the number of vessels a build already had made it worse in 82 of 131 checks, now in 28. |
+| D162 | 2026-12-26 | Points for forced augments, gem vessels and revelation stages are exact (`wheel/reach.ts`): the cheapest fill over every legal wheel, instead of adding the nearest slice step by step. Messages, options and search seeds share it. | The step-by-step costs were up to 150 points too high, so reachable options were shown as out of reach. Fierce Berserk II with Groundshaker II needs 800 points, not 900. |
 | D161 | 2026-12-26 | Forced augments keep every equally cheap way to their slices (`routes`), not one. The search starts from the best route of each vessel state and the best build wins; the points for forced gem vessels count every route and the forced revelation stages. | Only the first route by slice order was tried. A knight with Fierce Berserk II forced got a wheel without gem vessels, although a route of the same cost opens three of them, and a note that 3 vessels need 800 points instead of 750. |
 | D160 | 2026-12-22 | Life leech per second counts placed Life Leech gems and the life leech an augment adds to its spell. Life leech from weapon perks is still not part of the figure. | The search already valued both, but the shown figure stayed the same with and without them. |
 | D159 | 2026-12-22 | The boss rotation follows Harmony: each spender needs 5 builder casts (4 in Virtue of Harmony), as in the presets (D68, D120). Spenders share those turns best per cast first; builders fill the rest. | The boss schedule cast spenders on cooldown without Harmony. Its monk damage was 2 to 5 times what the turn simulation could reach, and the wheel favored spenders that could not be cast. |
