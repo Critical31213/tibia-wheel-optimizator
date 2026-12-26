@@ -591,7 +591,7 @@ export const pl: Dictionary = {
   'engine.rationale.reachUpgrade': '{what}: osiągalne przy tych punktach po ulepszeniu gemu Revelation Mastery do stopnia {grade}.',
   'engine.rationale.reachGemPoints': '{what} z gemem Revelation Mastery stopnia IV: od {points} pkt.',
   'engine.rationale.reachNever': '{what}: poza zasięgiem nawet przy pełnym kole.',
-  'engine.rationale.vesselsShort': 'Wymuszono {min} gem vessels: te punkty odblokowują {unlocked}; {min} wymaga {points} pkt razem z augmentami, które build musi wziąć (masz {budget}).',
+  'engine.rationale.vesselsShort': 'Wymuszono {min} gem vessels: te punkty odblokowują {unlocked}; {min} wymaga {points} pkt razem z augmentami i rewelacjami, które build musi wziąć (masz {budget}).',
   'engine.rationale.revelationMissed': 'Wymuszony etap Revelation nie został osiągnięty, choć punkty powinny wystarczyć: {revelations}. Spróbuj z kilkoma punktami więcej lub mniejszą liczbą wymuszonych augmentów.',
   'engine.rationale.revelationBlocked': 'Wymuszony etap Revelation jest poza zasięgiem przy tych punktach i gemach: {revelations}.',
   'engine.rationale.boss': 'Walka z bossem: każdy spell trafia ~1 cel, więc liczą się obrażenia jednocelowe i Avatar.',
