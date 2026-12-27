@@ -233,13 +233,19 @@ export function assign(weights: number[][]): number[] {
   return res.map((c, i) => (c >= 0 && c < weights[i].length && (weights[i][c] ?? 0) > 1e-9 ? c : -1));
 }
 
-/** Places owned gems into the unlocked vessels (`spots`, see `vesselSpots`) maximising the blended value. */
-export function placeGems(env: GemEnv, gems: OwnedGem[], spots: readonly VesselSpot[]): (OwnedGem | null)[] {
+/** D164: added to the value of a gem that must be placed. */
+const REQUIRED_GEM = 1e4;
+
+/**
+ * Places owned gems into the unlocked vessels (`spots`, see `vesselSpots`) maximising the blended value.
+ * D164: gems in `required` (with their supreme mod) go first.
+ */
+export function placeGems(env: GemEnv, gems: OwnedGem[], spots: readonly VesselSpot[], required?: ReadonlySet<OwnedGem>): (OwnedGem | null)[] {
   const solve = (others: (g: OwnedGem) => Resist | undefined) => {
     // +ε: an owned gem worth 0 here (e.g. a resistance the spot does not need) still beats an empty vessel.
     const w = spots.map((vs) =>
       gems.map((g) =>
-        vs.unlocked && fits(g.quality, vs.quality) ? env.blend(gemParts(withGemResist(env, others(g)), g, vs.quality)) + 1e-6 : 0,
+        vs.unlocked && fits(g.quality, vs.quality) ? env.blend(gemParts(withGemResist(env, others(g)), g, vs.quality)) + 1e-6 + (required?.has(g) && activeSlots(g.quality, vs.quality).includes('supreme') ? REQUIRED_GEM : 0) : 0,
       ),
     );
     const cols = assign(w);

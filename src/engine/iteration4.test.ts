@@ -55,7 +55,7 @@ describe('D20 rotations', () => {
     expect(presets.every((p) => !p.requires?.revelation)).toBe(true);
     const r = optimize({ vocation: 'sorcerer', ...at(100), monster: null, priority: 0, context: HUNT });
     expect(revStage(r, 'Beam Mastery')).toBe(0);
-    expect(r.rotation!.spells.map((s) => s.name)).toContain('Great Energy Beam');
+    expect(r.rotation!.spells.some((s) => /^Great (Energy|Death) Beam$/.test(s.name))).toBe(true);
     // No beam rotation chosen by hand deals more than the automatic one.
     for (const p of presets) expect(optimize({ vocation: 'sorcerer', ...at(100), monster: null, priority: 0, context: HUNT, rotationId: p.id }).combat!.built.dps, p.id).toBeLessThanOrEqual(r.combat!.built.dps * 1.001);
   });

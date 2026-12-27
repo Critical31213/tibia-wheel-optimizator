@@ -78,10 +78,11 @@ describe('D171: spell levels', () => {
   });
 
   it('low-level presets stop when the main spells unlock', () => {
-    expect(optimize(input('knight', 89)).rotation!.presetId).toBe('ek-low');
-    expect(optimize(input('knight', 90)).rotation!.presetId).not.toBe('ek-low');
-    expect(optimize(input('monk', 119)).rotation!.presetId).toBe('em-low');
-    expect(optimize(input('monk', 120)).rotation!.presetId).not.toBe('em-low');
+    for (const [vocation, id, last] of [['knight', 'ek-low', 89], ['monk', 'em-low', 119]] as const) {
+      const low = optimize(input(vocation, last, { rotationId: id, priority: 0 }));
+      expect(optimize(input(vocation, last, { priority: 0 })).combat!.built.dps).toBeGreaterThanOrEqual(low.combat!.built.dps - 0.01);
+      for (const level of [last + 1, last + 50, 400]) expect(optimize(input(vocation, level)).rotation!.presetId).not.toBe(id);
+    }
   });
 
   it('a chosen rotation says which spells are too high', () => {

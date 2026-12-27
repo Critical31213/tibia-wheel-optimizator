@@ -155,6 +155,7 @@ import {
   vesselKeyOf,
   vesselSpots,
 } from './wheel/build';
+import { type Cheapest, cheapestFill } from './wheel/reach';
 import type { WheelSupremeMod } from '../data/wheel';
 
 export const BEAM_WIDTH = 24;
@@ -222,6 +223,8 @@ interface Tables extends PartTables {
   aug2: Float64Array;
   rev: Float64Array[];
   vessel: Float64Array;
+  /** D163: `vessel` without the forced-minimum penalty (search density); unset: the same as `vessel`. */
+  vesselValue?: Float64Array;
 }
 
 interface State {
@@ -423,13 +426,15 @@ function improveSwaps(s: Search, start: State, best: State): State {
 
 function makeSearch(wheel: EngineWheel, t: Tables, budget: number, gemRm: number[][]): Search {
   const n = wheel.slices.length;
+  // D163: the penalty of the forced gem vessels is no slice value; in the density it would drown every other slice.
+  const vessel = t.vesselValue ?? t.vessel;
   let density = 0;
   wheel.slices.forEach((sl, i) => {
     const conv =
       sl.kind === 'augment'
         ? (t.aug1[i] + t.aug2[i]) / 2
         : sl.kind === 'vessel'
-          ? t.vessel[nextVesselKey(wheel, 0)] - t.vessel[0]
+          ? vessel[nextVesselKey(wheel, 0)] - vessel[0]
           : sl.kind === 'rm'
             ? 0
             : t.conv[i];
@@ -596,19 +601,31 @@ function rawTotals(wheel: EngineWheel, t: PartTables, alloc: ArrayLike<number>, 
   return total;
 }
 
-/** Owned Revelation Mastery gems → revelation points per domain in every vessel state (unlocked greater vessels in order). */
-function ownedRmOffsets(wheel: EngineWheel, gems: OwnedGem[]): number[][] {
+/** Revelation points a greater gem adds to domain `d` (Revelation Mastery supreme mod; else 0). */
+function rmPointsOf(wheel: EngineWheel, gem: OwnedGem, d: number): number {
+  const m = gem.quality === 'greater' && gem.supreme ? wheel.supremeMods.find((x) => x.id === gem.supreme!.modId) : undefined;
+  return m?.category === 'revelationMastery' && revelationIndex(wheel.revelations, m.revelation) === d ? (m.values[gem.supreme!.grade - 1] ?? 0) : 0;
+}
+
+/** Domains with a forced revelation stage. */
+const forcedDomains = (minStages: readonly number[]) => DOMAIN_ORDER.map((_, d) => d).filter((d) => minStages[d] > 0);
+
+/**
+ * Owned Revelation Mastery gems → revelation points per domain in every vessel state (unlocked greater vessels in order).
+ * D164: gems of the domains in `first` (forced revelations) take the vessels before the others.
+ */
+function ownedRmOffsets(wheel: EngineWheel, gems: OwnedGem[], first: readonly number[] = []): number[][] {
   const rm = gems
     .filter((g) => g.quality === 'greater' && g.supreme)
     .map((g) => {
       const m = wheel.supremeMods.find((x) => x.id === g.supreme!.modId);
       if (m?.category !== 'revelationMastery') return null;
       const d = revelationIndex(wheel.revelations, m.revelation);
-      return d >= 0 ? { d, pts: m.values[g.supreme!.grade - 1] ?? 0, id: g.id } : null;
+      return d >= 0 ? { d, pts: rmPointsOf(wheel, g, d), id: g.id } : null;
     })
     .filter((x): x is { d: number; pts: number; id: string } => !!x)
     // D59: ties by domain, not gem id, so a recommendation probe and the gem the player adds land the same way.
-    .sort((a, b) => b.pts - a.pts || a.d - b.d || a.id.localeCompare(b.id));
+    .sort((a, b) => Number(first.includes(b.d)) - Number(first.includes(a.d)) || b.pts - a.pts || a.d - b.d || a.id.localeCompare(b.id));
   return Array.from({ length: wheel.vesselStates }, (_, key) => {
     const out = [0, 0, 0, 0];
     const greater = vesselSpots(wheel, key).filter((s) => s.unlocked && s.quality === 'greater').length;
@@ -931,7 +948,32 @@ const UNIQUE_REASON: Partial<Record<string, EngineMessageKey>> = {
   Sanctuary: 'rationale.uniqueSanctuary',
 };
 
-function rationale(p: Prepared, best: State, stages: number[], revPoints: number[], vessels: readonly VesselAssignment[], vesselSlices: number): Msg[] {
+/** Spell name, with II when its stage II is meant. */
+const withStage = (spell: string, stage2: readonly string[] = []) => (stage2.includes(spell) ? `${spell} II` : spell);
+
+/**
+ * D166: notes shown under the rotation: a cooldown augment it needs is out of budget, or a forced attack augment helps
+ * no spell it casts.
+ */
+function rotationWarnings(p: Prepared, usage: RotationUsage): Msg[] {
+  const out: Msg[] = [];
+  const r = p.forced.rotation;
+  if (r?.missing.length) {
+    out.push(text('rationale.rotationCooldownMissing', { spells: r.missing.map((x) => withStage(x, r.stage2)).join(', ') }));
+    for (const s of r.missing) out.push(text('rationale.needPoints', { what: withStage(s, r.stage2), points: r.need[s], budget: p.budget }));
+  }
+  const cast = new Set(usage.spells.map((s) => s.name));
+  const unused = p.forced.taken.filter((name) => {
+    if (p.v.model.spells.get(name)?.kind !== 'damage') return false;
+    // One augment can serve several spells (Hell's Core and Rage of the Skies).
+    const served = p.wheel.slices.flatMap((s) => (s.kind === 'augment' && s.tile.conviction.augment?.spells.includes(name) ? s.tile.conviction.augment.spells : []));
+    return !served.some((x) => cast.has(x));
+  });
+  if (unused.length) out.push(text('rationale.forcedUnused', { spells: unused.join(', ') }));
+  return out;
+}
+
+function rationale(p: Prepared, best: State, stages: number[], revPoints: number[], vessels: readonly VesselAssignment[], vesselSlices: number, warnings: readonly Msg[]): Msg[] {
   const { input, wheel, v } = p;
   const ctx = v.context;
   const model = v.model;
@@ -976,22 +1018,20 @@ function rationale(p: Prepared, best: State, stages: number[], revPoints: number
   if (excluded.length) out.push(text('rationale.excluded', { spells: excluded.join(', ') }));
   const f = p.forced;
   if (f.taken.length) out.push(text('rationale.forced', { spells: f.taken.join(', ') }));
-  if (f.impossible.length) out.push(text('rationale.forcedImpossible', { spells: f.impossible.join(', ') }));
-  const needMsgs = (spells: readonly string[]) => {
-    for (const s of spells) {
-      const n = f.need?.[s];
-      if (n !== undefined) out.push(text('rationale.needPoints', { what: s, points: n, budget: p.budget }));
-    }
-  };
-  needMsgs(f.impossible);
-  const r = f.rotation;
-  if (r?.taken.length) out.push(text('rationale.rotationCooldown', { spells: r.taken.map((x) => (r.stage2.includes(x) ? `${x} II` : x)).join(', ') }));
-  if (r?.missing.length) {
-    out.push(text('rationale.rotationCooldownMissing', { spells: r.missing.join(', ') }));
-    needMsgs(r.missing);
+  // D166: a stage II out of budget is named, the rotation may still take stage I.
+  const forcedStage = (s: string) => withStage(s, input.forcedStage2);
+  if (f.impossible.length) out.push(text('rationale.forcedImpossible', { spells: f.impossible.map(forcedStage).join(', ') }));
+  for (const s of f.impossible) {
+    const n = f.need?.[s];
+    if (n !== undefined) out.push(text('rationale.needPoints', { what: forcedStage(s), points: n, budget: p.budget }));
   }
+  const r = f.rotation;
+  // Not repeated when the user forced the same stage.
+  const added = r?.taken.filter((x) => !f.taken.includes(x) || (r.stage2.includes(x) && !input.forcedStage2?.includes(x))) ?? [];
+  if (r && added.length) out.push(text('rationale.rotationCooldown', { spells: added.map((x) => withStage(x, r.stage2)).join(', ') }));
+  out.push(...warnings);
   if (r?.tooLong.length) out.push(text('rationale.rotationCooldownTooLong', { spells: r.tooLong.join(', ') }));
-  const extra = f.taken.filter((s) => !p.input.forcedStage2?.includes(s) && wheel.slices.some((sl) => sl.kind === 'augment' && sl.twin > sl.idx && sl.tile.conviction.augment?.spells.includes(s) && isFull(wheel, best.alloc, sl.idx) && isFull(wheel, best.alloc, sl.twin)));
+  const extra = f.taken.filter((s) => !p.input.forcedStage2?.includes(s) && !(r?.taken.includes(s) && r.stage2.includes(s)) && wheel.slices.some((sl) => sl.kind === 'augment' && sl.twin > sl.idx && sl.tile.conviction.augment?.spells.includes(s) && isFull(wheel, best.alloc, sl.idx) && isFull(wheel, best.alloc, sl.twin)));
   if (extra.length) out.push(text('rationale.forcedExtra', { spells: extra.join(', ') }));
   if (p.revBlocked.length) {
     out.push(text('rationale.revelationBlocked', { revelations: p.revBlocked.map((b) => `${b.name} ${ROMAN_STAGE[b.stage]}`).join(', ') }));
@@ -1006,7 +1046,7 @@ function rationale(p: Prepared, best: State, stages: number[], revPoints: number
   // D152: forced gem vessels the points do not unlock.
   const unlocked = vessels.filter((x) => x.unlocked).length;
   if (p.minVessels && unlocked < p.minVessels.min) {
-    const pts = forcedVesselNeed(p, p.minVessels.min);
+    const pts = forcedFill(p, p.minVessels.min).cost;
     if (Number.isFinite(pts)) out.push(text('rationale.vesselsShort', { min: p.minVessels.min, unlocked, points: pts, budget: p.budget }));
   }
   if (f.noAugment.length) out.push(text('rationale.forcedNoAugment', { spells: f.noAugment.join(', ') }));
@@ -1468,13 +1508,15 @@ interface ForcedInfo {
   seed: number[];
   /** D161: every equally cheap way to the forced augments; the search picks one by the value of the build. */
   routes: number[][];
+  /** D162: alternative sets of augment slices that meet the forced augments (`routes` are their cheapest fills). */
+  sets: number[][];
   taken: string[];
   impossible: string[];
   noAugment: string[];
   /** D152: points the forced augments need (cumulative, in the order taken; also for the impossible ones). */
   need?: Record<string, number>;
-  /** D65: augments the preset's ratio needs (shorter cooldown): taken, out of budget, or none reaches it. */
-  rotation?: { taken: string[]; missing: string[]; tooLong: string[]; stage2: string[]; cut: ReadonlyMap<string, number> };
+  /** D65: augments the preset's ratio needs (shorter cooldown): taken, out of budget (with the points `need`ed), or none reaches it. */
+  rotation?: { taken: string[]; missing: string[]; tooLong: string[]; stage2: string[]; cut: ReadonlyMap<string, number>; need: Record<string, number> };
 }
 
 /**
@@ -1504,23 +1546,35 @@ export function presetCooldownNeeds(wheel: EngineWheel, model: SpellModel, entri
   return out;
 }
 
-/** D65: forced augments of a plan: the user's plus those its preset's cooldowns need. */
+/**
+ * D65: forced augments of a plan: the user's plus those its preset's cooldowns need. D166: an augment can be both. The
+ * user's request is judged at its own stage, and the rotation takes the stage it needs whenever the points allow it.
+ */
 function planForced(wheel: EngineWheel, input: OptimizerInput, budget: number, model?: SpellModel, preCd?: ReadonlyMap<string, number>): ForcedInfo {
   const user = input.forcedSpells ?? [];
   const userStage2 = input.forcedStage2 ?? [];
   // D171: a preset that lost spells to the level has no fixed rhythm to keep.
   const needs = model?.plan.preset && !model.plan.locked ? presetCooldownNeeds(wheel, model, model.plan.entries, preCd) : null;
   if (!needs) return forcedSeed(wheel, user, budget, userStage2);
-  const extra = [...needs.stage1, ...needs.stage2];
-  const stage2 = [...new Set([...userStage2, ...needs.stage2])];
-  const f = forcedSeed(wheel, [...user, ...extra], budget, stage2);
-  const mine = (x: string) => extra.includes(x) && !user.includes(x);
-  return {
-    ...f,
-    taken: f.taken.filter((x) => !mine(x)),
-    impossible: f.impossible.filter((x) => !mine(x)),
-    rotation: { taken: f.taken.filter(mine), missing: f.impossible.filter(mine), tooLong: needs.tooLong, stage2: needs.stage2, cut: needs.cut },
-  };
+  const own = forcedSeed(wheel, user, budget, userStage2);
+  const rotation = { taken: [] as string[], missing: [] as string[], tooLong: needs.tooLong, stage2: needs.stage2, cut: needs.cut, need: {} as Record<string, number> };
+  let f = own;
+  let stage2 = userStage2.filter((x) => own.taken.includes(x));
+  for (const spell of [...needs.stage1, ...needs.stage2]) {
+    const spells = [...new Set([...f.taken, spell])];
+    const stages = needs.stage2.includes(spell) ? [...new Set([...stage2, spell])] : stage2;
+    const next = forcedSeed(wheel, spells, budget, stages);
+    if (next.impossible.length) {
+      rotation.missing.push(spell);
+      // Costs are cumulative, so the last spell carries the points for all of them.
+      rotation.need[spell] = Math.max(...Object.values(forcedSeed(wheel, spells, Infinity, stages).need ?? {}));
+    } else {
+      rotation.taken.push(spell);
+      f = next;
+      stage2 = stages;
+    }
+  }
+  return { ...f, taken: own.taken, impossible: own.impossible, noAugment: own.noAugment, need: own.need, rotation };
 }
 
 /** D69: cooldown cuts of the rotation augments a plan always takes; its valuation starts from them. */
@@ -1533,93 +1587,9 @@ function preCdOf(f: ForcedInfo): Map<string, number> | undefined {
 const sameCd = (a?: ReadonlyMap<string, number>, b?: ReadonlyMap<string, number>) =>
   (a?.size ?? 0) === (b?.size ?? 0) && [...(a ?? [])].every(([k, x]) => b?.get(k) === x);
 
-/** Cheapest unlock path (Dijkstra over slice capacities, filled slices free) to one of `targets`; new slices only. */
-function cheapestPath(wheel: EngineWheel, full: ReadonlySet<number>, targets: readonly number[]): { cost: number; path: number[] } | null {
-  const n = wheel.slices.length;
-  const next: number[][] = wheel.slices.map(() => []);
-  wheel.slices.forEach((s) => s.unlockedBy.forEach((j) => next[j].push(s.idx)));
-  const cost = (i: number) => (full.has(i) ? 0 : wheel.slices[i].capacity);
-  const dist = new Array<number>(n).fill(Infinity);
-  const prev = new Array<number>(n).fill(-1);
-  const done = new Array<boolean>(n).fill(false);
-  wheel.slices.forEach((s) => s.initiallyUnlocked && (dist[s.idx] = cost(s.idx)));
-  for (;;) {
-    let u = -1;
-    for (let i = 0; i < n; i++) if (!done[i] && dist[i] < Infinity && (u < 0 || dist[i] < dist[u])) u = i;
-    if (u < 0) break;
-    done[u] = true;
-    for (const j of next[u]) {
-      const d = dist[u] + cost(j);
-      if (d < dist[j]) {
-        dist[j] = d;
-        prev[j] = u;
-      }
-    }
-  }
-  const target = targets.reduce((a, b) => (dist[b] < dist[a] ? b : a));
-  if (!(dist[target] < Infinity)) return null;
-  const path: number[] = [];
-  for (let i = target; i >= 0; i = prev[i]) if (!full.has(i)) path.unshift(i);
-  return { cost: dist[target], path };
-}
-
-/** D161: at most this many equally cheap routes to the forced augments are kept. */
-const MAX_ROUTES = 64;
-
-/** D161: every cheapest unlock path (new slices only) to any of `targets`. */
-function cheapestPaths(wheel: EngineWheel, full: ReadonlySet<number>, targets: readonly number[]): { cost: number; paths: number[][] } | null {
-  const first = cheapestPath(wheel, full, targets);
-  if (!first) return null;
-  const paths = [first.path];
-  const seen = new Set([[...first.path].sort((a, b) => a - b).join()]);
-  const cap = (i: number) => (full.has(i) ? 0 : wheel.slices[i].capacity);
-  // Backwards from each target; a filled or initially unlocked slice ends the path.
-  const walk = (i: number, path: number[], left: number) => {
-    if (left < 0 || paths.length >= MAX_ROUTES) return;
-    const sl = wheel.slices[i];
-    if (left === 0 && (sl.initiallyUnlocked || sl.unlockedBy.some((j) => full.has(j)))) {
-      const key = [...path].sort((a, b) => a - b).join();
-      if (!seen.has(key)) {
-        seen.add(key);
-        paths.push(path);
-      }
-      return;
-    }
-    for (const j of sl.unlockedBy) if (!full.has(j) && !path.includes(j)) walk(j, [j, ...path], left - cap(j));
-  };
-  for (const t of targets) if (!full.has(t)) walk(t, [t], first.cost - cap(t));
-  return { cost: first.cost, paths };
-}
-
-/** D161: `routes` extended to one of `targets` by every cheapest path; only the cheapest results are kept. */
-function extendRoutes(wheel: EngineWheel, routes: readonly number[][], targetsOf: (full: ReadonlySet<number>) => readonly number[]): number[][] {
-  let best = Infinity;
-  let out = new Map<string, number[]>();
-  for (const route of routes) {
-    const full = new Set(route);
-    const targets = targetsOf(full);
-    const p = targets.length ? cheapestPaths(wheel, full, targets) : { cost: 0, paths: [[]] };
-    if (!p) continue;
-    const cost = routeCost(wheel, route) + p.cost;
-    if (cost > best) continue;
-    if (cost < best) {
-      best = cost;
-      out = new Map();
-    }
-    for (const path of p.paths) {
-      const next = [...route, ...path];
-      const key = [...next].sort((a, b) => a - b).join();
-      if (!out.has(key) && out.size < MAX_ROUTES) out.set(key, next);
-    }
-  }
-  return [...out.values()];
-}
-
-const routeCost = (wheel: EngineWheel, route: readonly number[]) => route.reduce((a, i) => a + wheel.slices[i].capacity, 0);
-
-/** Cheapest unlock paths to an augment slice of each forced spell (D35: to both slices for stage II). */
+/** D162: every cheapest fill with an augment slice of each forced spell (D35: both slices of a pair for stage II), taken in order while the budget lasts. */
 function forcedSeed(wheel: EngineWheel, spells: readonly string[], budget: number, stage2: readonly string[] = []): ForcedInfo {
-  const out: ForcedInfo = { seed: [], routes: [[]], taken: [], impossible: [], noAugment: [], need: {} };
+  const out: ForcedInfo = { seed: [], routes: [[]], sets: [[]], taken: [], impossible: [], noAugment: [], need: {} };
   const need = out.need!;
   for (const spell of [...new Set(spells)]) {
     const augs = wheel.slices.filter((s) => s.kind === 'augment' && s.tile.conviction.augment?.spells.includes(spell));
@@ -1627,29 +1597,17 @@ function forcedSeed(wheel: EngineWheel, spells: readonly string[], budget: numbe
       out.noAugment.push(spell);
       continue;
     }
-    let next: number[][] = [];
-    if (stage2.includes(spell)) {
-      // D35: both slices of the cheapest pair.
-      for (const s of augs) {
-        if (s.twin < s.idx) continue;
-        const missing = (full: ReadonlySet<number>) => [s.idx, s.twin].filter((i) => !full.has(i));
-        const both = extendRoutes(wheel, extendRoutes(wheel, out.routes, missing), missing);
-        if (!both.length) continue;
-        const d = next.length ? routeCost(wheel, both[0]) - routeCost(wheel, next[0]) : -1;
-        if (d < 0) next = both;
-        else if (d === 0) next = [...next, ...both].slice(0, MAX_ROUTES);
-      }
-    } else {
-      next = extendRoutes(wheel, out.routes, (full) => (augs.some((s) => full.has(s.idx)) ? [] : augs.map((s) => s.idx)));
-    }
-    const used = next.length ? routeCost(wheel, next[0]) : Infinity;
-    if (used > budget) {
+    const choices = stage2.includes(spell) ? augs.filter((s) => s.twin > s.idx).map((s) => [s.idx, s.twin]) : augs.map((s) => [s.idx]);
+    const sets = new Map(out.sets.flatMap((a) => choices.map((b) => [...new Set([...a, ...b])].sort((x, y) => x - y))).map((x) => [x.join(), x]));
+    const next = cheapestFill(wheel, [...sets.values()]);
+    if (next.cost > budget || !next.routes.length) {
       out.impossible.push(spell);
       continue;
     }
-    out.routes = next;
+    out.sets = [...sets.values()];
+    out.routes = next.routes;
     out.taken.push(spell);
-    need[spell] = used;
+    need[spell] = next.cost;
   }
   out.seed = out.routes[0];
   // D152: what the augments out of budget would need.
@@ -1661,105 +1619,17 @@ function forcedSeed(wheel: EngineWheel, spells: readonly string[], budget: numbe
 export function requirementPoints(input: Pick<OptimizerInput, 'vocation' | 'forcedSpells' | 'forcedStage2'>): RequirementPoints {
   const wheel = getEngineWheel(input.vocation);
   const f = forcedSeed(wheel, input.forcedSpells ?? [], Infinity, input.forcedStage2);
-  return { spells: f.need ?? {}, vessels: Array.from({ length: wheel.vesselTiles.length + 1 }, (_, k) => vesselNeed(wheel, f.routes, k)) };
+  return { spells: f.need ?? {}, vessels: Array.from({ length: wheel.vesselTiles.length + 1 }, (_, k) => cheapestFill(wheel, f.sets, { vessels: k }).cost) };
 }
 
-const vesselPointsCache = new WeakMap<EngineWheel, number[]>();
-
-/** D152: points to unlock k gem vessels (cheapest vessel fill over every domain preference). */
-function vesselPoints(wheel: EngineWheel): number[] {
-  let out = vesselPointsCache.get(wheel);
-  if (!out) {
-    const best = new Array<number>(wheel.vesselTiles.length + 1).fill(Infinity);
-    for (let d = 0; d < 4; d++) for (const f of vesselFills(wheel, d)) f.forEach((x, k) => (best[k] = Math.min(best[k], x.cost)));
-    out = best;
-    vesselPointsCache.set(wheel, out);
-  }
-  return out;
-}
-
-/** Cheapest new slices (and their cost) to fill both slices of an augment pair, given the filled set. */
-function pairPath(wheel: EngineWheel, filled: ReadonlySet<number>, pair: readonly [number, number]): { cost: number; path: number[] } | null {
-  const full = new Set(filled);
-  const path: number[] = [];
-  let cost = 0;
-  for (let k = 0; k < 2; k++) {
-    const left = pair.filter((i) => !full.has(i));
-    if (!left.length) break;
-    const p = cheapestPath(wheel, full, left);
-    if (!p) return null;
-    p.path.forEach((i) => full.add(i));
-    path.push(...p.path);
-    cost += p.cost;
-  }
-  return { cost, path };
-}
-
-/** Seed: `base` plus the cheapest paths to both slices of an augment pair; null when over budget. */
+/** Seed: the cheapest fill with `base` and both slices of an augment pair; null when over budget. */
 function pairSeed(wheel: EngineWheel, base: readonly number[], pair: readonly [number, number], budget: number): number[] | null {
-  const p = pairPath(wheel, new Set(base), pair);
-  const used = base.reduce((a, i) => a + wheel.slices[i].capacity, 0);
-  return p && used + p.cost <= budget ? [...base, ...p.path] : null;
+  const x = cheapestFill(wheel, [[...base, ...pair]]);
+  return x.cost <= budget ? x.routes[0] : null;
 }
 
-/**
- * D35: fewest wheel points that bring domain `d` to `need` revelation points (domain slices from the centre,
- * RM slices add their bonus; a partial last slice counts). Greedy by revelation points per wheel point.
- * `base`: slices already filled (free); their domain points count.
- */
-function domainCost(wheel: EngineWheel, d: number, need: number, base?: Int32Array): number {
-  const alloc = base ? Int32Array.from(base) : new Int32Array(wheel.slices.length);
-  let have = 0;
-  for (const s of wheel.slices) if (s.domainIdx === d && isFull(wheel, alloc, s.idx)) have += s.capacity + (s.kind === 'rm' ? RM_SLICE_POINTS : 0);
-  if (have >= need) return 0;
-  let cost = 0;
-  for (;;) {
-    let best = -1;
-    let bestRatio = -1;
-    for (const s of wheel.slices) {
-      if (s.domainIdx !== d || alloc[s.idx] > 0) continue;
-      if (!s.initiallyUnlocked && !s.unlockedBy.some((j) => isFull(wheel, alloc, j))) continue;
-      const ratio = (s.capacity + (s.kind === 'rm' ? RM_SLICE_POINTS : 0)) / s.capacity;
-      if (ratio > bestRatio + 1e-9 || (Math.abs(ratio - bestRatio) < 1e-9 && s.capacity < wheel.slices[best].capacity)) {
-        best = s.idx;
-        bestRatio = ratio;
-      }
-    }
-    if (best < 0) return Infinity;
-    const s = wheel.slices[best];
-    const gain = s.capacity + (s.kind === 'rm' ? RM_SLICE_POINTS : 0);
-    if (have + gain >= need && s.kind !== 'rm') return cost + (need - have);
-    alloc[best] = s.capacity;
-    have += gain;
-    cost += s.capacity;
-    if (have >= need) return cost;
-  }
-}
-
-/**
- * D38: cheapest fills that unlock 0..8 vessels (index = vessel count), greedy nearest vessel node; one variant
- * prefers nodes of domain `d` (they also add revelation points there). An RM gem counts only in an unlocked
- * greater vessel, so its reach must pay for those nodes.
- */
-function vesselFills(wheel: EngineWheel, d: number): { alloc: Int32Array; cost: number }[][] {
-  return [false, true].map((prefer) => {
-    const full = new Set<number>();
-    let cost = 0;
-    const out = [{ alloc: new Int32Array(wheel.slices.length), cost: 0 }];
-    for (let c = 1; c <= wheel.vesselTiles.length; c++) {
-      const left = wheel.vesselTiles.filter((i) => !full.has(i));
-      const own = left.filter((i) => wheel.slices[i].domainIdx === d);
-      const p = left.length ? cheapestPath(wheel, full, prefer && own.length ? own : left) : null;
-      if (!p) break;
-      p.path.forEach((i) => full.add(i));
-      cost += p.cost;
-      const alloc = new Int32Array(wheel.slices.length);
-      full.forEach((i) => (alloc[i] = wheel.slices[i].capacity));
-      out.push({ alloc, cost });
-    }
-    return out;
-  });
-}
+/** Revelation points the slices of domain `d` must give for threshold `t`, next to the owned Revelation Mastery gems. */
+const domainNeed = (d: number, t: number, offsets: readonly (readonly number[])[]) => (vessels: number) => DOMAIN_ORDER.map((_, x) => (x === d ? Math.max(0, t - offsets[vessels][d]) : 0));
 
 /** D35: reach of every revelation stage for the input's budget and owned gems. */
 export function revelationOptions(
@@ -1768,61 +1638,34 @@ export function revelationOptions(
   const wheel = getEngineWheel(input.vocation);
   const budget = Math.min(wheel.definition.totalCapacity, pointsOf(input as OptimizerInput));
   const owned = input.gems ?? [];
-  // D153: with forced augments the stage must fit next to their paths (vessel fills start from those paths).
-  const { seed, routes } = forcedSeed(wheel, input.forcedSpells ?? [], Infinity, input.forcedStage2);
-  const combined = seed.length ? seededFills(wheel, routes) : null;
+  // D153: with forced augments the stage must fit next to them.
+  const { sets } = forcedSeed(wheel, input.forcedSpells ?? [], Infinity, input.forcedStage2);
   return wheel.revelations.map((r) => {
     const d = r.domainIdx;
     const mod = wheel.supremeMods.find((m) => m.category === 'revelationMastery' && m.revelation === r.data.name);
     const gem = owned.find((g) => g.quality === 'greater' && g.supreme?.modId === mod?.id);
-    const fills = combined ? [combined] : vesselFills(wheel, d);
-    // Reachable when some vessel fill (RM gems placed by ownedRmOffsets) plus the domain points fit the budget.
-    // D152: fewest points over every vessel fill (RM gems placed by ownedRmOffsets) plus the domain points.
-    const needOf = (gems: OwnedGem[], t: number) => {
-      const offsets = ownedRmOffsets(wheel, gems);
-      let m = Infinity;
-      for (const f of fills) for (const x of f) m = Math.min(m, x.cost + domainCost(wheel, d, t - offsets[vesselKeyOf(wheel, x.alloc)][d], x.alloc));
-      return m;
-    };
-    const reach = (gems: OwnedGem[], t: number) => needOf(gems, t) <= budget;
+    // D162: exact fewest points for the stage; an RM gem counts only in an unlocked greater vessel, whose slices are paid for.
+    const needOf = (gems: OwnedGem[], t: number) => cheapestFill(wheel, sets, { points: domainNeed(d, t, ownedRmOffsets(wheel, gems, [d])) }).cost;
     const cap = (x: number) => (x <= wheel.definition.totalCapacity ? Math.ceil(x) : undefined);
     const others = owned.filter((g) => g !== gem);
     const withGrade = (g: number): OwnedGem[] => [...others, { id: 'reach-probe', quality: 'greater', basic1: null, basic2: null, supreme: { modId: mod!.id, grade: g as ModGrade } }];
     const stages = REVELATION_THRESHOLDS.map((t): RevelationReach => {
-      if (reach(owned, t)) return { status: 'ok' };
+      const now = needOf(owned, t);
+      if (now <= budget) return { status: 'ok' };
       const pts: ReachPoints = {};
-      const points = cap(needOf(owned, t));
+      const points = cap(now);
       if (points !== undefined) pts.points = points;
       const gemPoints = mod && (gem?.supreme?.grade ?? 0) < 4 ? cap(needOf(withGrade(4), t)) : undefined;
       if (gemPoints !== undefined && (points === undefined || gemPoints < points)) pts.gemPoints = gemPoints;
       if (mod) {
         for (let g = gem ? gem.supreme!.grade + 1 : 1; g <= 4; g++) {
-          if (reach(withGrade(g), t)) return { status: gem ? 'upgrade' : 'gem', grade: g as 1 | 2 | 3 | 4, ...pts };
+          if (needOf(withGrade(g), t) <= budget) return { status: gem ? 'upgrade' : 'gem', grade: g as 1 | 2 | 3 | 4, ...pts };
         }
       }
       return { status: 'impossible', ...pts };
     });
     return { name: r.data.name, stages };
   });
-}
-
-/** D153: allocations with the forced augment paths filled (each of `routes`, D161), plus 1..8 vessels on top (cheapest vessel paths). */
-function seededFills(wheel: EngineWheel, routes: readonly (readonly number[])[]): { alloc: Int32Array; cost: number }[] {
-  const allocOf = (seed: readonly number[]) => {
-    const a = new Int32Array(wheel.slices.length);
-    for (const i of seed) a[i] = wheel.slices[i].capacity;
-    return a;
-  };
-  const out = new Map<string, { alloc: Int32Array; cost: number }>();
-  const add = (seed: readonly number[], cost: number) => {
-    const key = [...new Set(seed)].sort((a, b) => a - b).join();
-    if (!out.has(key)) out.set(key, { alloc: allocOf(seed), cost });
-  };
-  for (const base of routes) {
-    add(base, routeCost(wheel, base));
-    for (let k = 1; k <= wheel.vesselTiles.length; k++) for (const x of vesselSeeds(wheel, base, k, Infinity)) add(x.seed, x.used);
-  }
-  return [...out.values()];
 }
 
 /** D35: minimum stage per domain from the forced revelations reachable now; the rest are reported. */
@@ -1875,6 +1718,7 @@ function forceTables(t: Tables, min: readonly number[], mv?: VesselForce): Table
     ...t,
     rev: revOk ? t.rev : t.rev.map((r, d) => Float64Array.from(r, (x, k) => (k < min[d] ? x - FORCED_PENALTY * (min[d] - k) : x))),
     vessel: mv ? Float64Array.from(t.vessel, (x, k) => (mv.counts[k] < mv.min ? x - FORCED_PENALTY * (mv.min - mv.counts[k]) : x)) : t.vessel,
+    vesselValue: mv ? t.vessel : undefined,
   };
 }
 
@@ -1935,7 +1779,7 @@ function prepare(input: OptimizerInput, priority = input.priority, base?: Prepar
     v,
     budget,
     gems,
-    gemRm: base?.gemRm ?? ownedRmOffsets(wheel, gems),
+    gemRm: base?.gemRm ?? ownedRmOffsets(wheel, gems, forcedDomains(fs.min)),
     parts,
     blend,
     tables: forceTables(blendTables(parts, blend), fs.min, mv),
@@ -2002,10 +1846,10 @@ const GATED_BOOST = 10;
 function searchPlan(p: Prepared, opts = FULL_SEARCH): State {
   let st = searchGated(p, opts);
   let obj = planValid(p, gridStages(p, st)) ? objective(p, st) : -Infinity;
-  // D152: forced gem vessels the beam missed although the points allow them: retry from the cheapest vessel paths.
+  // D152 / D162: forced gem vessels or revelations the beam missed although the points allow them: retry from the cheapest fills that have them.
   const mv = p.minVessels;
-  if (mv && mv.counts[st.vessels] < mv.min) {
-    for (const { seed } of forcedVesselSeeds(p, mv.min)) {
+  if ((mv && mv.counts[st.vessels] < mv.min) || gridStages(p, st).some((x, d) => x < p.minStages[d])) {
+    for (const seed of forcedSeeds(p)) {
       const alt = searchGated(withSeed(p, seed), opts);
       const o = planValid(p, gridStages(p, alt)) ? objective(p, alt) : -Infinity;
       if (o > obj + 1e-9) {
@@ -2029,68 +1873,24 @@ function searchPlan(p: Prepared, opts = FULL_SEARCH): State {
   return st;
 }
 
-/**
- * D152: seeds that unlock `k` gem vessels on top of `base` (forced augment paths): the cheapest vessel paths preferring
- * each domain in turn (or none), as many vessels as the budget allows; duplicates dropped.
- */
-function vesselSeeds(wheel: EngineWheel, base: readonly number[], k: number, budget: number): { seed: number[]; used: number; count: number }[] {
-  const used0 = [...new Set(base)].reduce((a, i) => a + wheel.slices[i].capacity, 0);
-  const out = new Map<string, { seed: number[]; used: number; count: number }>();
-  for (let d = -1; d < 4; d++) {
-    const full = new Set(base);
-    const seed = [...base];
-    let used = used0;
-    while (wheel.vesselTiles.filter((i) => full.has(i)).length < k) {
-      const left = wheel.vesselTiles.filter((i) => !full.has(i));
-      const own = left.filter((i) => wheel.slices[i].domainIdx === d);
-      // Own domain first (d = -1: none), else the cheapest vessel anywhere.
-      let path = own.length ? cheapestPath(wheel, full, own) : null;
-      if (!path || used + path.cost > budget) path = cheapestPath(wheel, full, left);
-      if (!path || used + path.cost > budget) break;
-      path.path.forEach((i) => full.add(i));
-      seed.push(...path.path);
-      used += path.cost;
+/** D161: seeds searched when the plain search misses the forced vessels or revelations. */
+const MAX_FORCED_SEEDS = 8;
+
+/** D162: cheapest fill with the forced augments, `k` gem vessels and the forced revelation stages. */
+function forcedFill(p: Prepared, k: number, minStages = p.minStages): Cheapest {
+  const points = (vessels: number) => minStages.map((stage, d) => (stage > 0 ? REVELATION_THRESHOLDS[stage - 1] - p.gemRm[vessels][d] : 0));
+  return cheapestFill(p.wheel, p.forced.sets, { vessels: k, points: minStages.some((x) => x > 0) ? points : undefined });
+}
+
+/** D152: seeds with everything forced; fewer vessels, then no revelations, when the budget is short. */
+function forcedSeeds(p: Prepared): number[][] {
+  for (const stages of [p.minStages, [0, 0, 0, 0]]) {
+    for (let k = p.minVessels?.min ?? 0; k >= 0; k--) {
+      const x = forcedFill(p, k, stages);
+      if (x.cost <= p.budget) return x.routes.slice(0, MAX_FORCED_SEEDS);
     }
-    if (seed.length > base.length) out.set([...full].sort((a, b) => a - b).join(), { seed, used, count: wheel.vesselTiles.filter((i) => full.has(i)).length });
   }
-  return [...out.values()];
-}
-
-/** D161: vessel seeds searched when the plain search misses the forced vessels. */
-const MAX_VESSEL_SEEDS = 8;
-
-/** D161: vessel seeds over every forced route; only those with the most vessels, then the fewest points. */
-function forcedVesselSeeds(p: Prepared, k: number): { seed: number[] }[] {
-  const all = p.forced.routes.flatMap((r) => vesselSeeds(p.wheel, r, k, p.budget));
-  const count = Math.max(0, ...all.map((x) => x.count));
-  const top = all.filter((x) => x.count === count);
-  const used = Math.min(...top.map((x) => x.used));
-  const out = new Map(top.filter((x) => p.forced.routes.length === 1 || x.used === used).map((x) => [[...new Set(x.seed)].sort((a, b) => a - b).join(), x]));
-  return [...out.values()].slice(0, MAX_VESSEL_SEEDS);
-}
-
-/** D152: fewest points for `k` gem vessels on top of the forced augment paths (any of `routes`, D161; Infinity: never). */
-function vesselNeed(wheel: EngineWheel, routes: readonly (readonly number[])[], k: number): number {
-  let m = routes[0].length ? Infinity : (vesselPoints(wheel)[k] ?? Infinity);
-  for (const base of routes) {
-    if (wheel.vesselTiles.filter((i) => base.includes(i)).length >= k) m = Math.min(m, routeCost(wheel, base));
-    else for (const x of vesselSeeds(wheel, base, k, Infinity)) if (x.count >= k) m = Math.min(m, x.used);
-  }
-  return m;
-}
-
-/** D161: `vesselNeed` with the forced revelation stages on top. */
-function forcedVesselNeed(p: Prepared, k: number): number {
-  const { wheel, forced, minStages, gemRm } = p;
-  if (!minStages.some((x) => x > 0)) return vesselNeed(wheel, forced.routes, k);
-  const fills = [...seededFills(wheel, forced.routes), ...(forced.seed.length ? [] : DOMAIN_ORDER.flatMap((_, d) => vesselFills(wheel, d).flat()))];
-  let m = Infinity;
-  for (const x of fills) {
-    if (wheel.vesselTiles.filter((i) => isFull(wheel, x.alloc, i)).length < k) continue;
-    const rm = gemRm[vesselKeyOf(wheel, x.alloc)];
-    m = Math.min(m, minStages.reduce((a, stage, d) => a + (stage > 0 ? domainCost(wheel, d, REVELATION_THRESHOLDS[stage - 1] - rm[d], x.alloc) : 0), x.cost));
-  }
-  return m;
+  return [];
 }
 
 /** D34: tries per plan for augment pairs whose value is mostly in stage II. */
@@ -2124,6 +1924,26 @@ function searchGated(p: Prepared, opts: SearchOpts): State {
 
 type BuildResult = Omit<OptimizerResult, 'alternatives'>;
 
+/**
+ * D164: owned Revelation Mastery gems a forced revelation stage depends on, given the revelation points of the slices:
+ * the best single gem that reaches the stage, else the strongest ones together. None when the stage stays out of reach.
+ */
+function requiredRmGems(p: Prepared, env: GemEnv, gridRev: readonly number[]): Set<OwnedGem> {
+  const out = new Set<OwnedGem>();
+  for (const d of forcedDomains(p.minStages)) {
+    const missing = REVELATION_THRESHOLDS[p.minStages[d] - 1] - gridRev[d];
+    if (missing <= 0) continue;
+    const rm = p.gems
+      .map((gem) => ({ gem, pts: rmPointsOf(p.wheel, gem, d), value: p.blend(gemParts(env, gem, 'greater')) }))
+      .filter((x) => x.pts > 0)
+      .sort((a, b) => b.pts - a.pts || b.value - a.value || a.gem.id.localeCompare(b.gem.id));
+    const single = rm.filter((x) => x.pts >= missing).sort((a, b) => b.value - a.value)[0];
+    const picked = single ? [single] : rm.filter((_, k) => rm.slice(0, k).reduce((a, x) => a + x.pts, 0) < missing);
+    if (picked.reduce((a, x) => a + x.pts, 0) >= missing) for (const x of picked) out.add(x.gem);
+  }
+  return out;
+}
+
 /** D126: the owned gems placed in a state's vessels and the final revelation points (grid + placed Revelation Mastery). */
 function placedBuild(p: Prepared, st: State) {
   const { wheel, v, blend, gems } = p;
@@ -2131,7 +1951,7 @@ function placedBuild(p: Prepared, st: State) {
   const gridRev = DOMAIN_ORDER.map((_, d) => st.domainPts[d] + RM_SLICE_POINTS * st.rmFull[d]);
   const wheelEffects = wheelEffectsFor(wheel, st.alloc);
   let env: GemEnv = { v, wheel, blend, facts: factsFor(gridRev, wheelEffects), grades: modGrades(gems) };
-  const placed = placeGems(env, gems, spots);
+  const placed = placeGems(env, gems, spots, requiredRmGems(p, env, gridRev));
   env = withGemResist(env, placedResist(env, spots, placed));
   let vessels = vesselAssignments(env, spots, placed);
   const rmGem = placedRmPoints(env, vessels);
@@ -2274,7 +2094,9 @@ function assemble(p: Prepared, best: State): BuildResult {
   const got = rawTotals(wheel, p.parts, best.alloc, stages, false);
   const max = rawTotals(wheel, p.parts, wheel.slices.map((s) => s.capacity), [3, 3, 3, 3], false);
   const norm = (a: number, b: number) => (b > 0 ? Math.max(0, Math.min(100, Math.round((a / b) * 100))) : 0);
-  const why = rationale(p, best, stages, finalRev, vessels, vesselSlices);
+  const usage = rotationUsage(p, wr, tableModel);
+  const warnings = rotationWarnings(p, usage);
+  const why = rationale(p, best, stages, finalRev, vessels, vesselSlices, warnings);
 
   return {
     allocation,
@@ -2298,7 +2120,7 @@ function assemble(p: Prepared, best: State): BuildResult {
     modSwaps: modSwaps(env, vessels),
     spells: spellUsages({ ...v, model: tableModel }, wr, wheel),
     plannerCode: plannerCodeFor(input.vocation, allocation, vessels),
-    rotation: rotationUsage(p, wr, tableModel),
+    rotation: warnings.length ? { ...usage, warnings: warnings.map((x) => ({ text: x.text, msg: x.msg })) } : usage,
     stances: v.model.stances ?? [],
   };
 }
@@ -2886,7 +2708,7 @@ function vesselsAt(p: Prepared, st: State): { env: GemEnv; vessels: VesselAssign
   const gridRev = DOMAIN_ORDER.map((_, d) => st.domainPts[d] + RM_SLICE_POINTS * st.rmFull[d]);
   const effects = wheelEffectsFor(wheel, st.alloc);
   const env0: GemEnv = { v, wheel, blend, facts: factsFor(gridRev, effects), grades: modGrades(gems) };
-  const placed = placeGems(env0, gems, spots);
+  const placed = placeGems(env0, gems, spots, requiredRmGems(p, env0, gridRev));
   const env = withGemResist(env0, placedResist(env0, spots, placed));
   const vessels = vesselAssignments(env, spots, placed);
   // Same facts as the shown build: placed RM gems' points included (placedValue subtracts them per gem).
@@ -2914,7 +2736,7 @@ function withRmReoptimized(input: OptimizerInput, p: Prepared, main: State, recs
     const gem: OwnedGem = { id: RM_PROBE_ID, quality: 'greater', basic1: basic(0), basic2: basic(1), supreme };
     const gems = [...p.gems, gem];
     // Same rotation plan and valuation; only the owned gems (vessel values, RM offsets) change.
-    const q: Prepared = { ...prepare({ ...input, gems }, input.priority, p), gemRm: ownedRmOffsets(p.wheel, gems) };
+    const q: Prepared = { ...prepare({ ...input, gems }, input.priority, p), gemRm: ownedRmOffsets(p.wheel, gems, forcedDomains(p.minStages)) };
     return { p: q, main: searchPlan(q, PROBE_SEARCH) };
   };
   const regular = recs.find((r) => r.quality === 'regular');

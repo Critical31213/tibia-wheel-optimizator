@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { CUSTOM_ROTATION_ID, GREEDY_ROTATION_ID, type RotationPreset, type RotationSpell, type RotationUsage } from '../types';
-import { useT } from '../i18n';
+import { engineText, useT } from '../i18n';
 import { MAX_CUSTOM_RATIO, MAX_CUSTOM_SPELLS, MAX_FORCED_SPELLS, MAX_SPELL_TARGETS, stanceNames } from '../lib/spellPrefs';
 import { cx, formatFixed, formatNumber, ROMAN } from '../lib/labels';
 import type { RequirementPoints, RevelationOption, RevelationReach } from '../types';
@@ -329,6 +329,11 @@ export function RotationUsagePanel({ presets, targetSpells, autoAttackDefault, v
       {usage.spells.some((s) => s.fromRevelation) && (
         <p className="mt-1 text-xs text-parchment-400">★ {t('rotation.fromRevelation')}</p>
       )}
+      {usage.warnings?.map((w) => (
+        <p key={w.text} className="mt-1 text-xs text-amber-300">
+          {engineText(t, w.msg, w.text)}
+        </p>
+      ))}
       {usage.window && (
         <RotationDamage
           usage={usage}
