@@ -1,6 +1,6 @@
 import { TURN_SECONDS } from '../data/damage';
 import type { CombatMetrics, Element } from '../types';
-import { AUTO_ATTACK_TARGETS, autoBase, cooldownTurns, HARMONY_BUILDERS, HARMONY_SPENDERS, reducedCooldown, SHARED_COOLDOWN, spellCooldown, targetsAt, type RotationInput, type RotationResult, type SpellModel } from './spells';
+import { AUTO_ATTACK_TARGETS, autoBase, cooldownGroup, cooldownTurns, HARMONY_BUILDERS, HARMONY_SPENDERS, reducedCooldown, spellCooldown, targetsAt, turnScheduler, type RotationInput, type RotationResult, type SpellModel } from './spells';
 import { GEM_RESIST_CAP, isCappedResist, lifeLeechOf, type ValuationContext } from './values';
 
 /** A fixed damage mix, with no healing, avoidance or armor rolls. Mana drain does not cost HP. */
@@ -63,32 +63,14 @@ export function castSchedule(model: SpellModel, wr: RotationInput, rot: Rotation
     const s = model.spells.get(name)!;
     const stage = wr.stages[s.stageDomain] ?? 0;
     const cd = reducedCooldown(spellCooldown(name, stage), (wr.mods?.get(name)?.cd ?? 0) + (s.cd ?? 0));
-    const group = SHARED_COOLDOWN.find(g => g.includes(name))?.[0] ?? name;
-    return { name, ...x, group, cooldown: cooldownTurns(cd), count: 0, spender: HARMONY_SPENDERS.has(name) };
+    return { name, ...x, group: cooldownGroup(name), turns: cooldownTurns(cd), count: 0, spender: HARMONY_SPENDERS.has(name) };
   });
-  const ready = new Map<string, number>();
-
-  let builders = 0;
-  const need = model.harmonyBuilders ?? HARMONY_BUILDERS;
-  let active = 0;
+  const schedule = turnScheduler(casts, model.harmonyBuilders ?? HARMONY_BUILDERS);
   function next(turn: number) {
-    active++;
-    let pick: typeof casts[number] | undefined;
-    let deficit = 0;
-    for (const spell of casts) {
-      if ((ready.get(spell.group) ?? 0) > turn || (spell.spender && builders < need)) continue;
-      const due = active * spell.rate - spell.count;
-      if (due > deficit + 1e-9) {
-        pick = spell;
-        deficit = due;
-      }
-    }
-    if (!pick) return undefined;
-    pick.count++;
-    ready.set(pick.group, turn + pick.cooldown);
-
-    builders = pick.spender ? 0 : builders + 1;
-    return pick;
+    const i = schedule(turn);
+    if (i < 0) return undefined;
+    casts[i].count++;
+    return casts[i];
   }
   return { casts, next };
 }

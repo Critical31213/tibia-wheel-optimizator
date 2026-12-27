@@ -24,7 +24,10 @@ describe('D65: preset cooldowns on the 2 s turn grid', () => {
   it('chosen preset out of budget: kept, rotation degrades, reported', () => {
     const r = optimize({ vocation: 'knight', points: 200, rotationId: 'ek-mas', ...HUNT });
     expect(keys(r)).toContain('rationale.rotationCooldownMissing');
-    expect(r.rotation!.spells.find((s) => s.name === 'Groundshaker')!.ratio).toBe(7.5);
+    // An 8 s cooldown allows 7.5 casts per minute at most; the other cooldowns take some of its turns (D170).
+    const { ratio } = r.rotation!.spells.find((s) => s.name === 'Groundshaker')!;
+    expect(ratio).toBeLessThanOrEqual(7.5);
+    expect(ratio).toBeGreaterThan(5);
   });
 
   it('TFB 2 of 5 turns needs stage II (-4 s); GFoB (16 s, no augment) is reported', () => {

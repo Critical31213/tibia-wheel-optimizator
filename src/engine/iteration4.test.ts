@@ -50,20 +50,14 @@ describe('D18 defense = effective HP', () => {
 });
 
 describe('D20 rotations', () => {
-  it('beams only with Beam Mastery', () => {
-    const requires = new Map(getRotationPresets('sorcerer').map((p) => [p.id, p.requires?.revelation]));
-    let beam = 0;
-    for (const level of [250, 400, 600, 900, 1200, 2000]) {
-      for (const priority of [0, 20, 50]) {
-        const r = optimize({ vocation: 'sorcerer', ...at(level), monster: null, priority, context: HUNT });
-        const req = requires.get(r.rotation!.presetId);
-        if (req) {
-          beam++;
-          expect(revStage(r, req), `${level}/${priority}`).toBeGreaterThan(0);
-        }
-      }
-    }
-    expect(beam).toBeGreaterThan(0);
+  it('D175: beams are cast without Beam Mastery too', () => {
+    const presets = getRotationPresets('sorcerer');
+    expect(presets.every((p) => !p.requires?.revelation)).toBe(true);
+    const r = optimize({ vocation: 'sorcerer', ...at(100), monster: null, priority: 0, context: HUNT });
+    expect(revStage(r, 'Beam Mastery')).toBe(0);
+    expect(r.rotation!.spells.some((s) => /^Great (Energy|Death) Beam$/.test(s.name))).toBe(true);
+    // No beam rotation chosen by hand deals more than the automatic one.
+    for (const p of presets) expect(optimize({ vocation: 'sorcerer', ...at(100), monster: null, priority: 0, context: HUNT, rotationId: p.id }).combat!.built.dps, p.id).toBeLessThanOrEqual(r.combat!.built.dps * 1.001);
   });
 
   it('a druid casts Wrath of Nature instead of Eternal Winter vs an ice-resistant, earth-weak spot', () => {
@@ -147,13 +141,14 @@ describe('iteration 4 follow-up', () => {
   const sorc = (points: number, priority: number, rotationId?: string) =>
     optimize({ vocation: 'sorcerer', points, character: { level: 300 }, monster: null, priority, context: HUNT, alternatives: 0, rotationId });
 
-  it('auto mode finds Beam Mastery for a 250–300 point sorcerer when the objective prefers it (priority 20)', () => {
-    for (const points of [250, 300]) {
+  it('auto mode takes Beam Mastery when it pays off and beams without it before (priority 20)', () => {
+    for (const points of [250, 300, 350, 400, 500]) {
       const r = sorc(points, 20);
-      expect(revStage(r, 'Beam Mastery'), `${points}`).toBe(1);
-      expect(getRotationPresets('sorcerer').find((p) => p.id === r.rotation?.presetId)?.requires?.revelation).toBe('Beam Mastery');
       expect(r.rotation?.auto).toBe(true);
+      // D175: no rotation chosen by hand clearly beats the automatic one (the search may miss about 1 %), with or without the revelation.
+      for (const p of getRotationPresets('sorcerer')) expect(sorc(points, 0, p.id).combat!.built.dps, `${points} ${p.id}`).toBeLessThanOrEqual(sorc(points, 0).combat!.built.dps * 1.015);
     }
+    expect(revStage(sorc(500, 20), 'Beam Mastery')).toBeGreaterThanOrEqual(1);
   });
 
   it('manual and auto mode share the offense reference', () => {

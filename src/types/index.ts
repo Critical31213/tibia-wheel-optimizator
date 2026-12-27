@@ -74,6 +74,8 @@ export interface Monster {
    * Missing keys are treated as 100.
    */
   elementModifiers: Partial<Record<Element, number>>;
+  /** D174: wiki page with element modifiers that replaced or completed those of `sourceUrl`. */
+  elementsSourceUrl?: string;
   /** Damage types the monster DEALS to the player. */
   damageTypes: Element[];
   /** D140: share of each element in the summed maximum damage of the monster's attacks (TibiaWiki); undefined = equal. */
@@ -182,7 +184,8 @@ export interface RotationPreset {
   note?: string;
   /** Only valid when the build reaches this revelation / the player wears a shield. */
   /** `holyImmune` (D103): auto mode uses it only, and only then, when most of the spot does not take holy damage. */
-  requires?: { revelation?: string; shield?: boolean; holyImmune?: boolean };
+  /** `maxLevel` (D171): auto mode uses it only up to this level, while the spells of the other presets are locked. */
+  requires?: { revelation?: string; shield?: boolean; holyImmune?: boolean; maxLevel?: number };
   /** D24: stance this rotation is played with (else picked by the engine). */
   stance?: string;
   spells: RotationSpell[];
