@@ -51,10 +51,15 @@ const licenses = (): Plugin => ({
   },
 })
 
+// Version in the footer: the number of the GitHub Actions run that publishes the page, so it grows with every update.
+const { GITHUB_RUN_NUMBER, GITHUB_SHA } = process.env
+const version = GITHUB_RUN_NUMBER ? { number: GITHUB_RUN_NUMBER, commit: (GITHUB_SHA ?? '').slice(0, 7), builtAt: new Date().toISOString() } : null
+
 // https://vite.dev/config/
 export default defineConfig({
   // Relative asset paths: works on GitHub Pages under any repository name.
   base: './',
+  define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [react(), tailwindcss(), csp(), licenses()],
   // Main chunk ~725 kB / ~158 kB gzip: React + engine + official wheel data + damage formulas
   // (src/data/damage) + fflate's inflate, all needed synchronously for the first optimize().

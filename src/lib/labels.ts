@@ -95,6 +95,11 @@ export function formatNumber(n: number): string {
   return n.toLocaleString(numberLocale, { useGrouping: 'always' });
 }
 
+/** Date and time (the viewer's time zone) in the interface language. */
+export function formatDateTime(iso: string): string {
+  return new Date(iso).toLocaleString(numberLocale, { dateStyle: 'medium', timeStyle: 'short' });
+}
+
 /** Fixed number of decimals in the interface language. */
 export function formatFixed(n: number, digits: number): string {
   return n.toLocaleString(numberLocale, { useGrouping: 'always', minimumFractionDigits: digits, maximumFractionDigits: digits });
