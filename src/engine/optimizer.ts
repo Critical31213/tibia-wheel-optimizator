@@ -155,6 +155,7 @@ import {
   vesselKeyOf,
   vesselSpots,
 } from './wheel/build';
+import { bestWheels } from './wheel/enumerate';
 import { type Cheapest, cheapestFill } from './wheel/reach';
 import type { WheelSupremeMod } from '../data/wheel';
 
@@ -2740,6 +2741,104 @@ function withRmReoptimized(input: OptimizerInput, p: Prepared, main: State, recs
   return out.sort((a, b) => b.gain - a.gain);
 }
 
+/** D165: up to this many points every legal wheel is compared (about 1.8 million of them at the limit). */
+export const EVERY_WHEEL_POINTS = 1000;
+/** D165: wheels per plan, and over all plans, valued with the exact objective (best by the tables first). */
+const EVERY_WHEEL_KEEP = 1000;
+const EVERY_WHEEL_EXACT = 2000;
+/** D165: wheels this far below the search's build by the tables are not listed (in 200 checks no better one was more than 1.1 below). */
+const EVERY_WHEEL_MARGIN = 2;
+
+/** Score of a state by the search tables of `p`. */
+function tableScore(p: Prepared, st: State): number {
+  const { wheel, tables: t } = p;
+  let sum = t.vessel[st.vessels];
+  for (const sl of wheel.slices) {
+    const i = sl.idx;
+    sum += t.ded[i] * st.alloc[i];
+    if (!isFull(wheel, st.alloc, i)) continue;
+    if (sl.kind === 'augment') sum += sl.twin >= 0 && sl.twin < i && isFull(wheel, st.alloc, sl.twin) ? t.aug2[i] : t.aug1[i];
+    else if (sl.kind !== 'vessel' && sl.kind !== 'rm') sum += t.conv[i];
+  }
+  gridStages(p, st).forEach((stage, d) => (sum += t.rev[d][stage]));
+  return sum;
+}
+
+/** D165: the best build of all legal wheels and plans when the budget is small enough to list them; `main` unless beaten. */
+function everyWheel(p: Prepared, main: State, plans: readonly Prepared[]): { p: Prepared; main: State } {
+  const required = (q: Prepared) => {
+    const d = revelationIndex(q.wheel.revelations, q.v.model.plan.requires);
+    return q.minStages.map((x, i) => (i === d ? Math.max(1, x) : x));
+  };
+  const lists = bestWheels(p.wheel, p.budget, plans.map((q) => ({ ...q.tables, gemRm: q.gemRm, sets: q.forced.sets, minStages: required(q) })), EVERY_WHEEL_KEEP, tableScore(p, main) - EVERY_WHEEL_MARGIN);
+  const top = lists
+    .flatMap((list, k) => list.map((x) => ({ x, q: plans[k] })))
+    .sort((a, b) => b.x.score - a.x.score)
+    .slice(0, EVERY_WHEEL_EXACT);
+  let bestObj = exactObjective(p, main);
+  for (const { x, q } of top) {
+    const s = makeSearch(q.wheel, q.tables, q.budget, q.gemRm);
+    const st = replay(s, seeded(s, []), x.full, x.partial, x.points);
+    if (!st) continue;
+    const rank = planRank(q, st);
+    const mine = planRank(p, main);
+    const short = vesselShort(q, st) - vesselShort(p, main);
+    if (!rank || rank < mine || short > 0) continue;
+    const obj = exactObjective(q, st);
+    if (obj > bestObj + 1e-9 || (rank > mine && short <= 0)) {
+      p = q;
+      main = st;
+      bestObj = obj;
+    }
+  }
+  return { p, main };
+}
+
+/** D165: detours that get a full search. */
+const DETOURS = 4;
+const DETOUR_SEARCH = { width: 6, complete: 2 };
+
+/**
+ * D165: above `EVERY_WHEEL_POINTS`, more starts: with forced options a search without them (kept when its wheel meets
+ * them anyway, so forcing what the build already has costs nothing), and ways to the forced augments (or from the
+ * centre) through every other slice, not only the cheapest ones.
+ */
+function otherWays(p: Prepared, main: State, plans: readonly Prepared[], opts: typeof FULL_SEARCH): { p: Prepared; main: State } {
+  if (p.budget >= p.wheel.definition.totalCapacity) return { p, main };
+  let bestObj = exactObjective(p, main);
+  const consider = (q: Prepared, st: State) => {
+    const rank = planRank(q, st);
+    if (!rank || rank < planRank(p, main) || vesselShort(q, st) > vesselShort(p, main)) return;
+    if (!q.forced.sets.some((set) => set.every((i) => isFull(q.wheel, st.alloc, i)))) return;
+    const obj = exactObjective(q, st);
+    if (obj > bestObj + 1e-9) {
+      p = q;
+      main = st;
+      bestObj = obj;
+    }
+  };
+  for (const q of plans) {
+    if (!q.forced.seed.length && !q.minVessels && !q.minStages.some((x) => x > 0)) continue;
+    const free: Prepared = { ...withSeed(q, []), tables: blendTables(q.parts, q.blend), minVessels: undefined, minStages: [0, 0, 0, 0] };
+    consider(q, exactSwaps(free, refine(free, searchPlan(free, opts))));
+  }
+  const q = p;
+  const seeds = new Map<string, number[]>();
+  for (const sl of q.wheel.slices) {
+    const x = cheapestFill(q.wheel, q.forced.sets.map((set) => [...set, sl.idx]));
+    if (x.cost <= q.budget) seeds.set([...x.routes[0]].sort((a, b) => a - b).join(), x.routes[0]);
+  }
+  const tried = [...seeds.values()]
+    .map((seed) => ({ seed, score: runSearch(withSeed(q, seed), q.tables, DETOUR_SEARCH).score }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, DETOURS);
+  for (const { seed } of tried) {
+    const from = withSeed(q, seed);
+    consider(q, exactSwaps(from, refine(from, searchPlan(from))));
+  }
+  return { p, main };
+}
+
 /** Best build (plan + allocation) for an input, without alternatives. */
 function bestBuild(input: OptimizerInput): { p: Prepared; plans: Prepared[]; main: State } {
   const plans = planSpecs(input).map((spec) => prepare(input, input.priority, undefined, spec));
@@ -2794,10 +2893,14 @@ function bestBuild(input: OptimizerInput): { p: Prepared; plans: Prepared[]; mai
         main = candidate;
       }
     }
+    ({ p, main } = p.budget <= EVERY_WHEEL_POINTS ? everyWheel(p, main, plans) : otherWays(p, main, plans, deep));
   }
   // D45: perks and weapon re-chosen with the build's rotation (stages, augments); kept when the re-searched build is better.
   const again = rechooseWeapon(p, main, plans.length > 1);
-  if (again) ({ p, main } = again);
+  if (again) {
+    ({ p, main } = again);
+    if (input.searchMode === 'deep' && p.budget <= EVERY_WHEEL_POINTS) ({ p, main } = everyWheel(p, main, [p]));
+  }
   return { p, plans, main };
 }
 
