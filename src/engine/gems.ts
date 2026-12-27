@@ -376,6 +376,8 @@ function supremeReason(env: GemEnv, m: WheelSupremeMod) {
   }
   const spell = m.spell ?? '';
   const s = v.model.spells.get(spell);
+  const needs = v.model.locked?.get(spell);
+  if (needs) return text('gem.locked', { spell, level: needs });
   if (v.model.excluded?.has(spell)) return text('gem.excluded', { spell });
   if (m.category === 'augCooldown') {
     if (s?.avatar) return text('gem.avatar', { spell });

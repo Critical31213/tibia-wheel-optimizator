@@ -23,6 +23,7 @@ export const ENGINE_MESSAGES = {
   'rationale.forced': 'Augments taken because you forced them: {spells}.',
   'rationale.charms': 'Charms: {charms}.',
   'rationale.excluded': 'Not cast (excluded by you): {spells}; their augments and revelation effects are not valued.',
+  'rationale.rotationLocked': 'Left out of the rotation, your level is too low: {spells}.',
   'rationale.forcedImpossible': 'Not enough points to reach the augment of {spells}.',
   'rationale.forcedNoAugment': '{spells}: no wheel augment; only gem mods can boost it.',
   'rationale.rotationCooldown': 'Augments taken because the rotation needs their shorter cooldown: {spells}.',
@@ -80,11 +81,13 @@ export const ENGINE_MESSAGES = {
   'spell.support': 'Support spell: valued for its effect and cooldown.',
   'spell.notInRotation': 'Not in the used rotation: its augments have no value here.',
   'spell.forced': 'Forced by you: augment taken for its utility.',
+  'spell.locked': 'Needs level {level}: not cast yet, its augments have no value.',
   'spell.excluded': 'Excluded by you: not cast, its augments have no value.',
 
   // Gems
   'gem.spell': 'Boosts {spell} (~{targets} targets, {share}% of your damage).',
   'gem.singleTargetHunt': 'Boosts {spell}, a single-target spell (useful in boss fights only).',
+  'gem.locked': 'Boosts {spell}, which needs level {level}: no value yet.',
   'gem.excluded': 'Boosts {spell}, which you excluded (not cast): no value.',
   'gem.healing': 'Boosts {spell} healing.',
   'gem.cooldown': 'Shorter {spell} cooldown (Momentum from grade II).',
@@ -135,7 +138,7 @@ export const ENGINE_MESSAGES = {
   'compare.points': 'Your wheel uses {own} points, the optimal one {best} (of {budget} available).',
   'compare.gains': 'The optimal wheel gains most from: {list}.',
   'compare.losses': 'Your wheel is ahead on: {list}.',
-  'compare.same': 'Both wheels are valued with the same rotation, stances, equipment and your gems placed optimally.',
+  'compare.same': 'Both wheels are valued with the same stances and equipment, your gems placed optimally and the rotation that deals the most on each.',
   'alt.tradeoff': 'Offense {offense}, defense {defense} vs the best build ({score}% of its value); revelations: {revelations}.',
 } as const;
 

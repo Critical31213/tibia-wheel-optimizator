@@ -17,6 +17,8 @@ export const ROTATION_PRESETS: readonly RotationPreset[] = [
   { id: 'ek-mas', vocation: 'knight', name: 'Fierce Berserk – Groundshaker – Berserk', spells: [{ name: 'Fierce Berserk', ratio: 1 }, { name: 'Groundshaker', ratio: 1 }, { name: 'Berserk', ratio: 1 }] },
   { id: 'ek-min', vocation: 'knight', name: 'Fierce Berserk – Front Sweep – Berserk', spells: [{ name: 'Fierce Berserk', ratio: 1 }, { name: 'Front Sweep', ratio: 1 }, { name: 'Berserk', ratio: 1 }] },
   { id: 'ek-shield', vocation: 'knight', name: 'Fierce Berserk – Shield Slam – Berserk (shield)', requires: { shield: true }, spells: [{ name: 'Fierce Berserk', ratio: 1 }, { name: 'Shield Slam', ratio: 1 }, { name: 'Berserk', ratio: 1 }] },
+  // D171: before Fierce Berserk (level 90).
+  { id: 'ek-low', vocation: 'knight', name: 'Berserk – Front Sweep – Groundshaker', note: 'below level 90', requires: { maxLevel: 89 }, spells: [{ name: 'Berserk', ratio: 4 }, { name: 'Front Sweep', ratio: 3 }, { name: 'Groundshaker', ratio: 2 }] },
 
   { id: 'rp-caldera-ethereal', vocation: 'paladin', name: 'Divine Caldera – Ethereal Barrage', note: 'holy vs physical within ~20%', spells: [{ name: 'Divine Caldera', ratio: 1 }, { name: 'Ethereal Barrage', ratio: 1 }] },
   { id: 'rp-caldera-divine', vocation: 'paladin', name: 'Divine Caldera – Divine Barrage', note: 'holy clearly better', spells: [{ name: 'Divine Caldera', ratio: 1 }, { name: 'Divine Barrage', ratio: 1 }] },
@@ -25,9 +27,12 @@ export const ROTATION_PRESETS: readonly RotationPreset[] = [
   { id: 'rp-ethereal-rune', vocation: 'paladin', name: 'Ethereal Barrage > Rune', note: 'most of the spot takes no holy damage; the area rune of the best element', requires: { holyImmune: true }, spells: [{ name: 'Ethereal Barrage', ratio: 10 }, { name: 'Stone Shower', ratio: 1, or: AREA_RUNES }] },
 
   { id: 'ms-gfw-echo', vocation: 'sorcerer', name: 'Great Fire Wave – Death Echo', spells: [{ name: 'Great Fire Wave', ratio: 10 }, { name: 'Death Echo', ratio: 10 }, { name: "Hell's Core", ratio: 1 }] },
-  { id: 'ms-gfw-geb', vocation: 'sorcerer', name: 'GFW – Energy Wave – GFW – Great Energy Beam', requires: { revelation: 'Beam Mastery' }, spells: [{ name: 'Great Fire Wave', ratio: 10 }, { name: 'Energy Wave', ratio: 5 }, { name: 'Great Energy Beam', ratio: 5 }, { name: "Hell's Core", ratio: 1 }] },
-  { id: 'ms-echo-gdb', vocation: 'sorcerer', name: 'Death Echo – Energy Wave – Death Echo – Great Death Beam', requires: { revelation: 'Beam Mastery' }, spells: [{ name: 'Death Echo', ratio: 10 }, { name: 'Energy Wave', ratio: 5 }, { name: 'Great Death Beam', ratio: 5 }, { name: "Hell's Core", ratio: 1 }] },
-  { id: 'ms-ew-geb', vocation: 'sorcerer', name: 'Energy Wave – Death Echo – Great Energy Beam – Death Echo', requires: { revelation: 'Beam Mastery' }, spells: [{ name: 'Energy Wave', ratio: 5 }, { name: 'Death Echo', ratio: 10 }, { name: 'Great Energy Beam', ratio: 5 }, { name: "Hell's Core", ratio: 1 }] },
+  // D171: the rotation without beams.
+  { id: 'ms-gfw-echo-ew', vocation: 'sorcerer', name: 'Great Fire Wave – Death Echo – Energy Wave', spells: [{ name: 'Great Fire Wave', ratio: 10 }, { name: 'Death Echo', ratio: 7 }, { name: 'Energy Wave', ratio: 5 }, { name: "Hell's Core", ratio: 1 }] },
+  // D175: beams need no Beam Mastery; the revelation only makes them stronger.
+  { id: 'ms-gfw-geb', vocation: 'sorcerer', name: 'GFW – Energy Wave – GFW – Great Energy Beam', spells: [{ name: 'Great Fire Wave', ratio: 10 }, { name: 'Energy Wave', ratio: 5 }, { name: 'Great Energy Beam', ratio: 5 }, { name: "Hell's Core", ratio: 1 }] },
+  { id: 'ms-echo-gdb', vocation: 'sorcerer', name: 'Death Echo – Energy Wave – Death Echo – Great Death Beam', spells: [{ name: 'Death Echo', ratio: 10 }, { name: 'Energy Wave', ratio: 5 }, { name: 'Great Death Beam', ratio: 5 }, { name: "Hell's Core", ratio: 1 }] },
+  { id: 'ms-ew-geb', vocation: 'sorcerer', name: 'Energy Wave – Death Echo – Great Energy Beam – Death Echo', spells: [{ name: 'Energy Wave', ratio: 5 }, { name: 'Death Echo', ratio: 10 }, { name: 'Great Energy Beam', ratio: 5 }, { name: "Hell's Core", ratio: 1 }] },
 
   { id: 'ed-forks', vocation: 'druid', name: 'Forked Thorns – Forked Glacier', spells: [{ name: 'Forked Thorns', ratio: 10 }, { name: 'Forked Glacier', ratio: 10 }, { name: 'Eternal Winter', ratio: 1, or: ['Wrath of Nature'] }] },
   { id: 'ed-forks-burst', vocation: 'druid', name: 'Forks – Burst', spells: [{ name: 'Forked Thorns', ratio: 8 }, { name: 'Forked Glacier', ratio: 9 }, { name: 'Ice Burst', ratio: 2, or: ['Terra Burst'] }, { name: 'Eternal Winter', ratio: 1, or: ['Wrath of Nature'] }] },
@@ -40,6 +45,8 @@ export const ROTATION_PRESETS: readonly RotationPreset[] = [
   { id: 'em-voj', vocation: 'monk', name: 'Chain – GFoB – Chain – TFB – Chain – Takedown (Justice)', stance: 'Virtue of Justice', spells: [{ name: 'Chained Penance', ratio: 3 }, { name: 'Greater Flurry of Blows', ratio: 1 }, { name: 'Thousand Fist Blows', ratio: 1 }, { name: 'Sweeping Takedown', ratio: 1 }] },
   { id: 'em-voj-so', vocation: 'monk', name: 'Chain – GFoB – Chain – TFB – Chain – Outburst / Takedown (Justice)', stance: 'Virtue of Justice', requires: { revelation: 'Spiritual Outburst' }, spells: [{ name: 'Chained Penance', ratio: 3 }, { name: 'Greater Flurry of Blows', ratio: 1 }, { name: 'Thousand Fist Blows', ratio: 1 }, { name: 'Sweeping Takedown', ratio: 1, slot: ['Spiritual Outburst'] }] },
   { id: 'em-tfb', vocation: 'monk', name: 'TFB – GFoB – Chain – TFB – Chain – Takedown', spells: [{ name: 'Thousand Fist Blows', ratio: 2 }, { name: 'Greater Flurry of Blows', ratio: 1 }, { name: 'Chained Penance', ratio: 2 }, { name: 'Sweeping Takedown', ratio: 1 }] },
+  // D171: before Thousand Fist Blows (level 120).
+  { id: 'em-low', vocation: 'monk', name: 'Chain – Flurry – GFoB – Takedown', note: 'below level 120', requires: { maxLevel: 119 }, spells: [{ name: 'Chained Penance', ratio: 8 }, { name: 'Flurry of Blows', ratio: 6 }, { name: 'Greater Flurry of Blows', ratio: 2 }, { name: 'Sweeping Takedown', ratio: 3 }] },
   // D120
   { id: 'em-chain-tfb', vocation: 'monk', name: 'Chain – TFB – Chain – GFoB – Chain – Takedown', spells: [{ name: 'Chained Penance', ratio: 3 }, { name: 'Thousand Fist Blows', ratio: 1 }, { name: 'Greater Flurry of Blows', ratio: 1 }, { name: 'Sweeping Takedown', ratio: 1 }] },
   { id: 'em-chain-tfb-so', vocation: 'monk', name: 'Chain – TFB – Chain – GFoB – Chain – Outburst / Takedown', requires: { revelation: 'Spiritual Outburst' }, spells: [{ name: 'Chained Penance', ratio: 3 }, { name: 'Thousand Fist Blows', ratio: 1 }, { name: 'Greater Flurry of Blows', ratio: 1 }, { name: 'Sweeping Takedown', ratio: 1, slot: ['Spiritual Outburst'] }] },
@@ -49,6 +56,21 @@ export const ROTATION_PRESETS: readonly RotationPreset[] = [
 export function getRotationPresets(vocation: Vocation): RotationPreset[] {
   return ROTATION_PRESETS.filter((r) => r.vocation === vocation);
 }
+
+/**
+ * D170: spells a player casts in turns where nothing of the preset is ready: those of the vocation's other presets that
+ * need no revelation (nor a shield, unless this one does). A custom rotation is cast as written.
+ */
+export function fillerSpells(preset: RotationPreset): string[] {
+  if (preset.id === CUSTOM_ROTATION_ID) return [];
+  const known = fillers.get(preset);
+  if (known) return known;
+  const others = getRotationPresets(preset.vocation).filter((p) => !p.requires?.revelation && !p.requires?.holyImmune && (!p.requires?.shield || preset.requires?.shield));
+  const names = [...new Set(others.flatMap((p) => p.spells.flatMap((s) => [s.name, ...(s.or ?? [])])))].filter((n) => !revelationSpell(n));
+  fillers.set(preset, names);
+  return names;
+}
+const fillers = new WeakMap<RotationPreset, string[]>();
 
 /** Share of the spot's weight above which it counts as not taking holy damage (D103). */
 export const HOLY_IMMUNE_SHARE = 0.5;

@@ -46,7 +46,6 @@ import { CUSTOM_ROTATION_ID } from '../types';
 import { ammoFor, shapedPerk, shapingId, shapingOptions, weaponsFor, type Ammo, type Perk as ProfPerk, type Weapon } from '../data/proficiency';
 import { choosePerks, loadoutCharacter, loadoutOf, loadoutParts, ownedOptions, type Loadout } from './proficiency';
 import { encodePlannerCode, gridForSliceId, plannerVesselIssues, type PlannerVessel } from '../data/wheel/plannerCode';
-import type { Monster } from '../types';
 import { resolveCharacterStats } from '../data/character';
 import { GEAR_SLOTS, getItem } from '../data/equipment';
 import { gearEffects, type WornGear } from './gear';
@@ -101,6 +100,7 @@ import {
   hitRange,
   spellCooldown,
   type RotationInput,
+  type RotationResult,
   type SpellModel,
   TEAM_HEALS,
   withPlan,
@@ -155,6 +155,7 @@ import {
   vesselKeyOf,
   vesselSpots,
 } from './wheel/build';
+import { bestWheels } from './wheel/enumerate';
 import { type Cheapest, cheapestFill } from './wheel/reach';
 import type { WheelSupremeMod } from '../data/wheel';
 
@@ -787,7 +788,11 @@ function spellUsages(v: ValuationContext, wr: RotationInput, wheel: EngineWheel)
     let share = 0;
     let targets = s.targets;
     let r: { msg: EngineMessage; text: string };
-    if (model.excluded?.has(name)) {
+    const needs = model.locked?.get(name);
+    if (needs) {
+      useful = false;
+      r = text('spell.locked', { level: needs });
+    } else if (model.excluded?.has(name)) {
       useful = false;
       r = text('spell.excluded');
     } else if (s.avatar) {
@@ -1009,7 +1014,9 @@ function rationale(p: Prepared, best: State, stages: number[], revPoints: number
     const name = (id: string) => model.monsters.find((m) => m.monster.id === id)?.monster.name ?? id;
     out.push(text('rationale.charms', { charms: picks.map((c) => `${name(c.monsterId)}: ${getCharm(c.id)?.name ?? c.id} ${'I'.repeat(c.stage)}`).join(', ') }));
   }
-  if (model.excluded?.size) out.push(text('rationale.excluded', { spells: [...model.excluded].sort().join(', ') }));
+  if (plan.locked) out.push(text('rationale.rotationLocked', { spells: plan.locked.join(', ') }));
+  const excluded = [...(model.excluded ?? [])].filter((s) => !model.locked?.has(s)).sort();
+  if (excluded.length) out.push(text('rationale.excluded', { spells: excluded.join(', ') }));
   const f = p.forced;
   if (f.taken.length) out.push(text('rationale.forced', { spells: f.taken.join(', ') }));
   // D166: a stage II out of budget is named, the rotation may still take stage I.
@@ -1153,11 +1160,17 @@ export function presetById(vocation: OptimizerInput['vocation'], id: string | un
   return id ? (getRotationPresets(vocation).find((p) => p.id === id) ?? null) : null;
 }
 
-/** D103: the presets auto mode evaluates for this spot (holy-immune exception, see autoPresets). */
-function autoPresetsFor(vocation: OptimizerInput['vocation'], monsters: { monster: Monster; weight: number }[]): RotationPreset[] {
+/** D103: the presets auto mode evaluates for this spot (holy-immune exception, see autoPresets) and character level (D171). */
+function autoPresetsFor({ model, monsters, level }: Pick<ReturnType<typeof modelInputs>, 'model' | 'monsters' | 'level'>): RotationPreset[] {
   const total = monsters.reduce((a, m) => a + m.weight, 0);
   const immune = monsters.reduce((a, m) => a + (elementMultiplier(m.monster, 'holy') <= 0 ? m.weight : 0), 0);
-  return autoPresets(vocation, total > 0 ? immune / total : 0);
+  return autoPresets(model.vocation, total > 0 ? immune / total : 0).filter((p) => level <= (p.requires?.maxLevel ?? Infinity));
+}
+
+/** Plans auto mode searches: the spot's presets, plus the greedy schedule in boss mode or without presets. */
+function autoPlansFor(mi: Parameters<typeof autoPresetsFor>[0]): (RotationPreset | null)[] {
+  const all = autoPresetsFor(mi);
+  return [...all, ...(mi.model.context.mode === 'boss' || !all.length ? [null] : [])];
 }
 
 /** Context (hunt style ignored, D20), character with estimated gaps, normalised spot and the plain spell model. */
@@ -1240,7 +1253,7 @@ const GEAR_PASSES = 3;
 function gearScorer(input: OptimizerInput): (fx: GearEffects) => number {
   const chosen = presetById(input.vocation, input.rotationId, input.customRotation);
   const base = modelInputs({ ...input, equipment: undefined });
-  const plans: (RotationPreset | null)[] = chosen ? [chosen] : [...autoPresetsFor(input.vocation, base.monsters), null];
+  const plans: (RotationPreset | null)[] = chosen ? [chosen] : [...autoPresetsFor(base), null];
   const best = (m: SpellModel) => Math.max(1, ...plans.map((x) => planTotal(m, x)));
   const ref = best(base.model);
   const threat = threatOf(spotMonster(base.monsters));
@@ -1252,7 +1265,13 @@ function gearScorer(input: OptimizerInput): (fx: GearEffects) => number {
     const off = 100 * (best(mi.model) / ref - 1);
     const mit = characterFacts(input.vocation, mi.level, mi.character.shielding, offhandOf({ equipment: fx }, false)).mitigation;
     let taken = 0;
-    for (const [e, s] of Object.entries(incoming) as [Element, number][]) taken += s * Math.max(0.05, 1 - (fx.resist[e] ?? 0) / 100);
+    let hurt = 0;
+    for (const [e, s] of Object.entries(incoming) as [Element, number][]) {
+      if (e === 'manaDrain') continue; // D172
+      hurt += s;
+      taken += s * Math.max(0.05, 1 - (fx.resist[e] ?? 0) / 100);
+    }
+    taken = hurt > 0 ? taken / hurt : 1;
     const ruse = Math.min(50, fx.ruse) / 100;
     const ehp = ((100 - mitRef) / Math.max(50, 100 - mit)) / Math.max(0.05, taken) / (1 - ruse);
     const def = 100 * (ehp - 1) * threat + 100 * leechEhp(mi.model, threat, fx.lifeLeech ?? K.LIFE_LEECH_IMBUE[input.vocation]);
@@ -1535,7 +1554,8 @@ export function presetCooldownNeeds(wheel: EngineWheel, model: SpellModel, entri
 function planForced(wheel: EngineWheel, input: OptimizerInput, budget: number, model?: SpellModel, preCd?: ReadonlyMap<string, number>): ForcedInfo {
   const user = input.forcedSpells ?? [];
   const userStage2 = input.forcedStage2 ?? [];
-  const needs = model?.plan.preset ? presetCooldownNeeds(wheel, model, model.plan.entries, preCd) : null;
+  // D171: a preset that lost spells to the level has no fixed rhythm to keep.
+  const needs = model?.plan.preset && !model.plan.locked ? presetCooldownNeeds(wheel, model, model.plan.entries, preCd) : null;
   if (!needs) return forcedSeed(wheel, user, budget, userStage2);
   const own = forcedSeed(wheel, user, budget, userStage2);
   const rotation = { taken: [] as string[], missing: [] as string[], tooLong: needs.tooLong, stage2: needs.stage2, cut: needs.cut, need: {} as Record<string, number> };
@@ -1791,8 +1811,11 @@ function planValid(p: Prepared, stages: number[]): boolean {
   return d >= 0 && stages[d] >= 1;
 }
 
-/** D65: 2 = valid, 1 = valid but its cooldown augment is out of budget (auto mode prefers others), 0 = invalid. */
-const planRank = (p: Prepared, st: State) => (!planValid(p, gridStages(p, st)) ? 0 : p.forced.rotation?.missing.length ? 1 : 2);
+/**
+ * 1 = valid, 0 = invalid. A plan whose cooldown augment is out of budget (D65) competes like any other: since D170 its
+ * damage counts only the casts that fit.
+ */
+const planRank = (p: Prepared, st: State) => (planValid(p, gridStages(p, st)) ? 1 : 0);
 
 /** D161: one search per vessel state among the forced routes (from its best route by the tables); the best build wins. */
 function runSearch(p: Prepared, tables = p.tables, opts = FULL_SEARCH): State {
@@ -2010,13 +2033,35 @@ function augmentLifeLeech(wheel: EngineWheel, alloc: ArrayLike<number>): Map<str
   return out;
 }
 
-function evaluateBuild(p: Prepared, state: State) {
-  const result = evaluateRotation(p, state);
+/**
+ * D173: a wheel the engine did not build for this plan (none, or the player's own) is played with the rotation that
+ * deals the most on it: any preset its revelations, stance and off-hand allow. A manual rotation stays.
+ */
+function withBestPlan(p: Prepared, model: SpellModel, wr: RotationInput): { model: SpellModel; rot: RotationResult } {
+  let best = { model, rot: rotation(model, wr) };
+  if (!p.auto) return best;
+  for (const preset of autoPlansFor({ model: p.v.model, monsters: p.v.model.monsters, level: p.v.level })) {
+    const d = revelationIndex(p.wheel.revelations, preset?.requires?.revelation ?? null);
+    if (preset?.requires?.revelation && !(wr.stages[d] >= 1)) continue;
+    if (!!preset?.requires?.shield !== model.plan.shield) continue;
+    if (preset?.stance && !model.stances?.includes(preset.stance)) continue;
+    const m = { ...model, plan: planFor(model, preset) };
+    const rot = rotation(m, wr);
+    if (rot.total > best.rot.total + 1e-9) best = { model: m, rot };
+  }
+  return best;
+}
+
+/** `replan`: the wheel is not the one built for this plan (D173). */
+function evaluateBuild(p: Prepared, state: State, replan = false) {
+  const planned = evaluateRotation(p, state);
+  const played = replan ? withBestPlan(p, planned.tableModel, planned.wr) : null;
+  const result = played ? { ...planned, tableModel: played.model, rot: played.rot } : planned;
   const { env, vessels, tableModel, wr, rot, stages, other } = result;
   const { stats, hp, life, multiplier } = statLines(p.wheel, state.alloc, stages, env, vessels);
   const baseHp = p.v.hp + workshopStat(env.grades);
-  const plain = withoutAssumedCuts(p.v.model, p.v.preCd);
-  const empty = combatMetrics(p.v, plain, NO_BONUS, rotation(plain, NO_BONUS), baseHp, 0, 0);
+  const plain = withBestPlan(p, withoutAssumedCuts(p.v.model, p.v.preCd), NO_BONUS);
+  const empty = combatMetrics(p.v, plain.model, NO_BONUS, plain.rot, baseHp, 0, 0);
   const built = combatMetrics(env.v, tableModel, wr, rot, baseHp + hp, multiplier, life + gemLifeLeech(p.wheel, vessels), augmentLifeLeech(p.wheel, state.alloc));
   const wheelEffect: GainEffect = {
     dmg: gainPct(built.dps, empty.dps),
@@ -2024,6 +2069,14 @@ function evaluateBuild(p: Prepared, state: State) {
     ...(other > 0 ? { other: Math.round(other * 100) / 100 } : {}),
   };
   return { ...result, stats, combat: { empty, built }, wheelEffect };
+}
+
+/** D170: a gem recommended in place of an owned one must win that vessel from it in the placement. */
+function replacementPlaced(p: Prepared, st: State, rec: GemRecommendation): boolean {
+  const basics = rec.mods.filter((m) => m.kind === 'basic');
+  const ref = (m: GemRecommendation['mods'][number] | undefined): GemModRef | null => (m ? { modId: m.modId, grade: m.grade } : null);
+  const gem: OwnedGem = { id: RM_PROBE_ID, quality: rec.quality, basic1: ref(basics[0]), basic2: ref(basics[1]), supreme: ref(rec.mods.find((m) => m.kind === 'supreme')) };
+  return vesselsAt({ ...p, gems: [...p.gems, gem] }, st).vessels.some((v) => v.gem?.id === RM_PROBE_ID);
 }
 
 function assemble(p: Prepared, best: State): BuildResult {
@@ -2062,7 +2115,7 @@ function assemble(p: Prepared, best: State): BuildResult {
     rationale: why.map((x) => x.text),
     rationaleMsgs: why.map((x) => x.msg),
     vessels,
-    gemRecommendations: withRoom(env, vessels, recommendations(env)),
+    gemRecommendations: withRoom(env, vessels, recommendations(env)).filter((r) => !r.replaces || replacementPlaced(p, best, r)),
     // Fragment Workshop upgrades only once every unlocked vessel holds a gem.
     upgradeRecommendations: vessels.every((vs) => !vs.unlocked || vs.gem) ? upgrades(env, vessels) : [],
     modSwaps: modSwaps(env, vessels),
@@ -2128,7 +2181,7 @@ const signed = (x: number) => (x > 0 ? `+${x}` : `${x}`);
 function bestPlan(plans: Prepared[], st: State): { p: Prepared; obj: number } {
   let best: { p: Prepared; obj: number; rank: number } | null = null;
   for (const q of plans) {
-    const rank = plans.length > 1 ? planRank(q, st) : 2;
+    const rank = plans.length > 1 ? planRank(q, st) : 1;
     if (!rank) continue;
     const obj = objective(q, st);
     if (!best || rank > best.rank || (rank === best.rank && obj > best.obj + 1e-9)) best = { p: q, obj, rank };
@@ -2368,10 +2421,8 @@ function withoutRevelationSpells(p: Prepared, best: State): State {
  */
 export function planSpecs(input: OptimizerInput): PlanSpec[] {
   const chosen = presetById(input.vocation, input.rotationId, input.customRotation);
-  const boss = input.context?.mode === 'boss';
   const mi = modelInputs(input);
-  const all = autoPresetsFor(input.vocation, mi.monsters);
-  const autoPlans: (RotationPreset | null)[] = [...all, ...(boss || !all.length ? [null] : [])];
+  const autoPlans = autoPlansFor(mi);
   const presets = chosen ? [chosen] : autoPlans;
   const base = mi.model;
   // Same reference in manual and auto mode, so offense values stay comparable.
@@ -2432,8 +2483,7 @@ function charmsFor(input: OptimizerInput, owned: readonly OwnedCharm[]): CharmAs
   const { charmPicks: _p, ...plain } = input;
   const mi = modelInputs(plain);
   const chosen = presetById(input.vocation, input.rotationId, input.customRotation);
-  const all = autoPresetsFor(input.vocation, mi.monsters);
-  const plans: (RotationPreset | null)[] = chosen ? [chosen] : [...all, ...(input.context?.mode === 'boss' || !all.length ? [null] : [])];
+  const plans = chosen ? [chosen] : autoPlansFor(mi);
   const preset = plans.reduce((a, b) => (planTotal(mi.model, b) > planTotal(mi.model, a) ? b : a));
   return assignCharms({ ...mi.model, plan: planFor(mi.model, preset) }, owned);
 }
@@ -2558,14 +2608,14 @@ function sliceParts(wheel: EngineWheel, t: PartTables, alloc: ArrayLike<number>,
 const COMPARE_EQUAL = 0.5;
 const COMPARE_CLOSE = 5;
 
-/** The player's wheel valued with the build's rotation, stances, gear and owned gems (placed optimally). */
+/** The player's wheel valued with the build's stances, gear and owned gems (placed optimally) and its best rotation (D173). */
 function compareWheel(p: Prepared, best: BuildResult, own: Readonly<Record<string, number>>): WheelComparison {
   const { wheel, parts, blend, v } = p;
   const b = stateOf(wheel, best.allocation).st;
   const { st: o, invalid } = stateOf(wheel, own);
   // D129: stages with the placed Revelation Mastery gems, as the main result shows them.
   const stB = best.revelations.map((r) => r.stage);
-  const { stages: stO, finalRev, vessels, combat: { built: ownCombat }, wheelEffect } = evaluateBuild(p, o);
+  const { stages: stO, finalRev, vessels, combat: { built: ownCombat }, wheelEffect } = evaluateBuild(p, o, true);
   const bestCombat = best.combat!.built;
   const wB = rawTotals(wheel, parts, b.alloc, stB, false);
   const wO = rawTotals(wheel, parts, o.alloc, stO, false);
@@ -2740,6 +2790,104 @@ function withRmReoptimized(input: OptimizerInput, p: Prepared, main: State, recs
   return out.sort((a, b) => b.gain - a.gain);
 }
 
+/** D165: up to this many points every legal wheel is compared (about 1.8 million of them at the limit). */
+export const EVERY_WHEEL_POINTS = 1000;
+/** D165: wheels per plan, and over all plans, valued with the exact objective (best by the tables first). */
+const EVERY_WHEEL_KEEP = 1000;
+const EVERY_WHEEL_EXACT = 2000;
+/** D165: wheels this far below the search's build by the tables are not listed (in 200 checks no better one was more than 1.1 below). */
+const EVERY_WHEEL_MARGIN = 2;
+
+/** Score of a state by the search tables of `p`. */
+function tableScore(p: Prepared, st: State): number {
+  const { wheel, tables: t } = p;
+  let sum = t.vessel[st.vessels];
+  for (const sl of wheel.slices) {
+    const i = sl.idx;
+    sum += t.ded[i] * st.alloc[i];
+    if (!isFull(wheel, st.alloc, i)) continue;
+    if (sl.kind === 'augment') sum += sl.twin >= 0 && sl.twin < i && isFull(wheel, st.alloc, sl.twin) ? t.aug2[i] : t.aug1[i];
+    else if (sl.kind !== 'vessel' && sl.kind !== 'rm') sum += t.conv[i];
+  }
+  gridStages(p, st).forEach((stage, d) => (sum += t.rev[d][stage]));
+  return sum;
+}
+
+/** D165: the best build of all legal wheels and plans when the budget is small enough to list them; `main` unless beaten. */
+function everyWheel(p: Prepared, main: State, plans: readonly Prepared[]): { p: Prepared; main: State } {
+  const required = (q: Prepared) => {
+    const d = revelationIndex(q.wheel.revelations, q.v.model.plan.requires);
+    return q.minStages.map((x, i) => (i === d ? Math.max(1, x) : x));
+  };
+  const lists = bestWheels(p.wheel, p.budget, plans.map((q) => ({ ...q.tables, gemRm: q.gemRm, sets: q.forced.sets, minStages: required(q) })), EVERY_WHEEL_KEEP, tableScore(p, main) - EVERY_WHEEL_MARGIN);
+  const top = lists
+    .flatMap((list, k) => list.map((x) => ({ x, q: plans[k] })))
+    .sort((a, b) => b.x.score - a.x.score)
+    .slice(0, EVERY_WHEEL_EXACT);
+  let bestObj = exactObjective(p, main);
+  for (const { x, q } of top) {
+    const s = makeSearch(q.wheel, q.tables, q.budget, q.gemRm);
+    const st = replay(s, seeded(s, []), x.full, x.partial, x.points);
+    if (!st) continue;
+    const rank = planRank(q, st);
+    const mine = planRank(p, main);
+    const short = vesselShort(q, st) - vesselShort(p, main);
+    if (!rank || rank < mine || short > 0) continue;
+    const obj = exactObjective(q, st);
+    if (obj > bestObj + 1e-9 || (rank > mine && short <= 0)) {
+      p = q;
+      main = st;
+      bestObj = obj;
+    }
+  }
+  return { p, main };
+}
+
+/** D165: detours that get a full search. */
+const DETOURS = 4;
+const DETOUR_SEARCH = { width: 6, complete: 2 };
+
+/**
+ * D165: above `EVERY_WHEEL_POINTS`, more starts: with forced options a search without them (kept when its wheel meets
+ * them anyway, so forcing what the build already has costs nothing), and ways to the forced augments (or from the
+ * centre) through every other slice, not only the cheapest ones.
+ */
+function otherWays(p: Prepared, main: State, plans: readonly Prepared[], opts: typeof FULL_SEARCH): { p: Prepared; main: State } {
+  if (p.budget >= p.wheel.definition.totalCapacity) return { p, main };
+  let bestObj = exactObjective(p, main);
+  const consider = (q: Prepared, st: State) => {
+    const rank = planRank(q, st);
+    if (!rank || rank < planRank(p, main) || vesselShort(q, st) > vesselShort(p, main)) return;
+    if (!q.forced.sets.some((set) => set.every((i) => isFull(q.wheel, st.alloc, i)))) return;
+    const obj = exactObjective(q, st);
+    if (obj > bestObj + 1e-9) {
+      p = q;
+      main = st;
+      bestObj = obj;
+    }
+  };
+  for (const q of plans) {
+    if (!q.forced.seed.length && !q.minVessels && !q.minStages.some((x) => x > 0)) continue;
+    const free: Prepared = { ...withSeed(q, []), tables: blendTables(q.parts, q.blend), minVessels: undefined, minStages: [0, 0, 0, 0] };
+    consider(q, exactSwaps(free, refine(free, searchPlan(free, opts))));
+  }
+  const q = p;
+  const seeds = new Map<string, number[]>();
+  for (const sl of q.wheel.slices) {
+    const x = cheapestFill(q.wheel, q.forced.sets.map((set) => [...set, sl.idx]));
+    if (x.cost <= q.budget) seeds.set([...x.routes[0]].sort((a, b) => a - b).join(), x.routes[0]);
+  }
+  const tried = [...seeds.values()]
+    .map((seed) => ({ seed, score: runSearch(withSeed(q, seed), q.tables, DETOUR_SEARCH).score }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, DETOURS);
+  for (const { seed } of tried) {
+    const from = withSeed(q, seed);
+    consider(q, exactSwaps(from, refine(from, searchPlan(from))));
+  }
+  return { p, main };
+}
+
 /** Best build (plan + allocation) for an input, without alternatives. */
 function bestBuild(input: OptimizerInput): { p: Prepared; plans: Prepared[]; main: State } {
   const plans = planSpecs(input).map((spec) => prepare(input, input.priority, undefined, spec));
@@ -2752,7 +2900,7 @@ function bestBuild(input: OptimizerInput): { p: Prepared; plans: Prepared[]; mai
   let bestShort = Infinity;
   // D152: the forced gem vessels come first, before a plan's cooldown augments (D65).
   const consider = (q: Prepared, st: State) => {
-    const rank = plans.length > 1 ? planRank(q, st) : 2;
+    const rank = plans.length > 1 ? planRank(q, st) : 1;
     if (!rank) return;
     const short = vesselShort(q, st);
     const obj = objective(q, st);
@@ -2794,10 +2942,14 @@ function bestBuild(input: OptimizerInput): { p: Prepared; plans: Prepared[]; mai
         main = candidate;
       }
     }
+    ({ p, main } = p.budget <= EVERY_WHEEL_POINTS ? everyWheel(p, main, plans) : otherWays(p, main, plans, deep));
   }
   // D45: perks and weapon re-chosen with the build's rotation (stages, augments); kept when the re-searched build is better.
   const again = rechooseWeapon(p, main, plans.length > 1);
-  if (again) ({ p, main } = again);
+  if (again) {
+    ({ p, main } = again);
+    if (input.searchMode === 'deep' && p.budget <= EVERY_WHEEL_POINTS) ({ p, main } = everyWheel(p, main, [p]));
+  }
   return { p, plans, main };
 }
 

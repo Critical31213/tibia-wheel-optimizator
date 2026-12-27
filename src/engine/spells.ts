@@ -8,7 +8,8 @@
  * D16: in hunt mode single-target spells never enter the rotation (zero value for their augments/gems).
  * Perk values are ΔT / T0 (T0 = rotation without wheel bonuses, no revelation).
  */
-import { presetRunes } from '../data/damage/rotations';
+import { fillerSpells, presetRunes } from '../data/damage/rotations';
+import { SPELL_LEVELS } from '../data/damage/spell-levels';
 import { GREEDY_ROTATION_ID, type CharacterStats, type CharmAssign, type Element, type FightContext, type GearEffects, type Monster, type RotationPreset, type Vocation, type WeightedMonster } from '../types';
 import { getSpell, getWheelSpellNames, type SpellMeta } from '../data/wheel';
 import {
@@ -176,6 +177,10 @@ export interface RotationPlan {
   shield: boolean;
   /** Revelation the preset requires (valid only when reached). */
   requires: string | null;
+  /** D171: preset spells left out because the character's level is too low. */
+  locked?: string[];
+  /** D170: spells cast in the turns the preset leaves empty. */
+  fillers?: string[];
 }
 
 export const GREEDY_PLAN_ID = GREEDY_ROTATION_ID;
@@ -223,8 +228,10 @@ export interface SpellModel {
   autoTargets?: number;
   /** D74: equipment the model includes (crit shift vs the defaults, Onslaught multiplier, elemental imbuement). */
   gear?: GearModel;
-  /** D92: spells the player does not cast (never in the rotation, their augments / revelation effects worth 0). */
+  /** D92: spells the player does not cast (never in the rotation, their augments / revelation effects worth 0); D171: includes `locked`. */
   excluded?: ReadonlySet<string>;
+  /** D171: spells above the character's level and the level they need. */
+  locked?: ReadonlyMap<string, number>;
   /** D93: assigned charms, averaged over the spot. */
   charms?: CharmModel;
   /** D127: crit of the auto-attack hits in `base` and their share of it (the rest, e.g. Homing Missile, does not crit). */
@@ -469,7 +476,6 @@ export function buildSpellModel(
     elementMl = merged;
   }
   const key = cacheKey(vocation, context, spot, char, elementMl, weaponAttack, gear, extras);
-  const excluded = new Set(extras.excluded ?? []);
   const charms = charmModel(vocation, char.level, context, spot, extras.charms);
   const cached = modelCache.get(key);
   if (cached && cached.monsters.every((m, i) => m.monster === spot[i].monster)) return cached;
@@ -490,6 +496,9 @@ export function buildSpellModel(
     ...getDamageSpells(vocation).filter((s) => s.spellType === 'spell').map((s) => s.name),
     ...presetRunes(vocation),
   ]);
+
+  const locked = new Map([...names].filter((n) => !revOf.has(n) && (SPELL_LEVELS[n] ?? 0) > char.level).map((n) => [n, SPELL_LEVELS[n]]));
+  const excluded = new Set([...(extras.excluded ?? []), ...locked.keys()]);
 
   const areaAug = new Set<string>();
   for (const sl of wheel.slices) {
@@ -569,6 +578,7 @@ export function buildSpellModel(
     flatHealPerPoint: 0,
     ...(gear ? { gear } : {}),
     ...(excluded.size ? { excluded } : {}),
+    ...(locked.size ? { locked } : {}),
     ...(charms ? { charms } : {}),
   };
   model.total = Math.max(1, rotationTotal(model, NO_BONUS));
@@ -724,15 +734,24 @@ function castEval(model: SpellModel, s: SpellEval, r: RotationInput, m: SpellMod
   return { damage: Math.max(0, dmg * mult * critEV(critChance, critExtra)), hit: Math.max(0, val(h.main) * mult) };
 }
 
+export interface CastRate {
+  rate: number;
+  perCast: number;
+  /** Turns between two casts. */
+  turns?: number;
+  /** D170: cast only when no spell of the preset is ready. */
+  filler?: boolean;
+}
+
 export interface RotationResult {
   total: number;
   /** Casts per turn and damage per cast of each scheduled spell. */
-  rates: Map<string, { rate: number; perCast: number }>;
+  rates: Map<string, CastRate>;
   /** D93: charm damage per turn (in `total`). */
   charms?: number;
 }
 
-type Cand = { s: SpellEval; perCast: number; cap: number };
+type Cand = { s: SpellEval; perCast: number; cap: number; turns: number };
 
 function candidate(model: SpellModel, s: SpellEval, r: RotationInput): Cand | null {
   const m = r.mods?.get(s.name) ?? NO_MODS;
@@ -740,7 +759,8 @@ function candidate(model: SpellModel, s: SpellEval, r: RotationInput): Cand | nu
   const perCast = castDamage(model, s, r, m);
   if (perCast <= 0 && s.revelation >= 0) return null;
   const cd = reducedCooldown(spellCooldown(s.name, stage), m.cd + (s.cd ?? 0));
-  return { s, perCast, cap: 1 / cooldownTurns(cd) };
+  const turns = cooldownTurns(cd);
+  return { s, perCast, cap: 1 / turns, turns };
 }
 
 function dropSharedCooldowns(cands: Cand[]) {
@@ -755,7 +775,7 @@ function dropSharedCooldowns(cands: Cand[]) {
  * ratio (water-filling), each capped at 1 / cooldown turns.
  */
 function presetRotation(model: SpellModel, r: RotationInput): RotationResult {
-  const rates = new Map<string, { rate: number; perCast: number }>();
+  const rates = new Map<string, CastRate>();
   let total = autoBase(model, r);
   let left = 1;
   const rev: Cand[] = [];
@@ -774,7 +794,7 @@ function presetRotation(model: SpellModel, r: RotationInput): RotationResult {
     if (rate <= 0) break;
     left -= rate;
     total += rate * c.perCast;
-    rates.set(c.s.name, { rate, perCast: c.perCast });
+    rates.set(c.s.name, { rate, perCast: c.perCast, turns: c.turns });
   }
   const items: (Cand & { ratio: number; alts: Cand[] })[] = [];
   for (const e of model.plan.entries) {
@@ -801,7 +821,7 @@ function presetRotation(model: SpellModel, r: RotationInput): RotationResult {
   const ratioS = spenders.reduce((a, x) => a + x.ratio, 0);
   const ratioB = builders.reduce((a, x) => a + x.ratio, 0);
   const slot = Math.min(spenders.reduce((a, x) => a + x.cap, 0), (left * ratioS) / (ratioS + ratioB));
-  const probe = new Map<string, { rate: number; perCast: number }>();
+  const probe = new Map<string, CastRate>();
   waterFill(builders, left - slot, probe);
   const built = [...probe.values()].reduce((a, x) => a + x.rate, 0);
   const spend = Math.min(slot, built / (model.harmonyBuilders ?? HARMONY_BUILDERS));
@@ -814,7 +834,7 @@ function presetRotation(model: SpellModel, r: RotationInput): RotationResult {
 export const HARMONY_BUILDERS = 5;
 
 /** Water-fill `budget` turns over `items` in their ratios, each within its cap; slot spells best per cast first. Returns damage. */
-function waterFill(items: (Cand & { ratio: number; alts: Cand[] })[], budget: number, rates: Map<string, { rate: number; perCast: number }>): number {
+function waterFill(items: (Cand & { ratio: number; alts: Cand[] })[], budget: number, rates: Map<string, CastRate>): number {
   const sorted = [...items].sort((a, b) => a.cap / a.ratio - b.cap / b.ratio || a.s.name.localeCompare(b.s.name));
   let left = budget;
   let total = 0;
@@ -829,19 +849,127 @@ function waterFill(items: (Cand & { ratio: number; alts: Cand[] })[], budget: nu
       rest -= x;
       if (x <= 0 && a !== c) continue;
       total += x * a.perCast;
-      rates.set(a.s.name, { rate: x, perCast: a.perCast });
+      rates.set(a.s.name, { rate: x, perCast: a.perCast, turns: a.turns });
     }
   }
   return total;
 }
 
-/** Rotation of the model's plan: preset schedule, or greedy (highest damage per cast first, capped at 1 / cooldown). */
+/** One spell of a turn schedule. */
+export interface ScheduledSpell {
+  /** Target share of the turns. */
+  rate: number;
+  /** Turns between two casts. */
+  turns: number;
+  /** Spells with the same group share one cooldown. */
+  group: string;
+  /** Harmony spender: needs its builder casts first. */
+  spender: boolean;
+  /** Cast only when no other spell is ready (the first ready one of the list). */
+  filler?: boolean;
+}
+
+/**
+ * D170: casts on whole turns. Each turn takes the ready spell furthest behind its target share, or with `ordered` the
+ * first ready one of the list (`rate` only has to be above 0). A turn no spell of the plan is ready for goes to a filler. Returns the index of the cast spell, else -1.
+ */
+export function turnScheduler(spells: readonly ScheduledSpell[], need: number, ordered = false): (turn: number) => number {
+  const ready = new Map<string, number>();
+  const counts = spells.map(() => 0);
+  let builders = 0;
+  let active = 0;
+  return (turn) => {
+    active++;
+    let pick = -1;
+    let most = -Infinity;
+    for (let i = 0; i < spells.length; i++) {
+      const s = spells[i];
+      if (s.filler || s.rate <= 0 || (ready.get(s.group) ?? 0) > turn || (s.spender && builders < need)) continue;
+      const due = active * s.rate - counts[i];
+      // Built Harmony is spent before another builder is cast, unless the spender is a full cast ahead of its share.
+      const first = ordered || (s.spender && due > -1);
+      if (first || due > most + 1e-9) {
+        pick = i;
+        most = due;
+        if (first) break;
+      }
+    }
+    if (pick < 0) pick = spells.findIndex((s) => s.filler && (ready.get(s.group) ?? 0) <= turn);
+    if (pick < 0) return -1;
+    counts[pick]++;
+    ready.set(spells[pick].group, turn + spells[pick].turns);
+    builders = spells[pick].spender ? 0 : builders + 1;
+    return pick;
+  };
+}
+
+/** Turns before the measured window (cooldowns settle) and in it (a multiple of the common cooldowns). */
+const SETTLE_TURNS = 120;
+const MEASURED_TURNS = 720;
+const SHARE_CACHE_SIZE = 5000;
+const realShares = new Map<string, number[]>();
+
+export const cooldownGroup = (name: string) => SHARED_COOLDOWN.find((g) => g.includes(name))?.[0] ?? name;
+
+/**
+ * D170: the share of turns each spell really gets. Cooldowns block each other on the 2 s grid (a 2-turn and a 3-turn
+ * spell cannot fill 1/2 + 1/3 of the turns), so planned shares are replaced by those of a turn schedule.
+ */
+function onTurnGrid(model: SpellModel, r: RotationInput, planned: RotationResult['rates'], ordered = false): RotationResult {
+  const casts = [...planned];
+  const shares = turnShares(casts, model.harmonyBuilders ?? HARMONY_BUILDERS, ordered);
+  const rates: RotationResult['rates'] = new Map();
+  let total = autoBase(model, r);
+  casts.forEach(([n, x], i) => {
+    if (x.filler && shares[i] <= 0) return;
+    rates.set(n, { ...x, rate: shares[i] });
+    total += shares[i] * x.perCast;
+  });
+  return { total, rates };
+}
+
+function turnShares(casts: readonly [string, CastRate][], need: number, ordered: boolean): number[] {
+  const spells = casts.map(([n, x]): ScheduledSpell => ({ rate: x.rate, turns: x.turns ?? 1, group: cooldownGroup(n), spender: HARMONY_SPENDERS.has(n), filler: x.filler }));
+  const key = `${ordered}|${need}|${spells.map((s) => `${s.group}:${s.turns}:${s.filler ? 'f' : ordered ? '' : s.rate.toFixed(6)}`).join('|')}`;
+  let shares = realShares.get(key);
+  if (!shares) {
+    const next = turnScheduler(spells, need, ordered);
+    const counts = spells.map(() => 0);
+    for (let turn = 0; turn < SETTLE_TURNS + MEASURED_TURNS; turn++) {
+      const i = next(turn);
+      if (i >= 0 && turn >= SETTLE_TURNS) counts[i]++;
+    }
+    shares = counts.map((c) => c / MEASURED_TURNS);
+    if (realShares.size >= SHARE_CACHE_SIZE) realShares.clear();
+    realShares.set(key, shares);
+  }
+  return shares;
+}
+
+/** Preset on whole turns; turns it leaves empty go to the plan's fillers, most damage per cast first. */
+function presetOnTurns(model: SpellModel, r: RotationInput): RotationResult {
+  const planned = presetRotation(model, r).rates;
+  const played = onTurnGrid(model, r, planned);
+  let busy = 0;
+  for (const x of played.rates.values()) busy += x.rate;
+  if (!model.plan.fillers?.length || busy > 1 - 1e-6) return played;
+  const fillers = model.plan.fillers
+    .map((n) => candidate(model, model.spells.get(n)!, r))
+    .filter((c): c is Cand => !!c && c.perCast > 0)
+    .sort((a, b) => b.perCast - a.perCast || a.s.name.localeCompare(b.s.name));
+  // Filled turns build Harmony too, so a spender is cast whenever its Harmony is ready.
+  for (const [n, x] of planned) if (fillers.length && HARMONY_SPENDERS.has(n)) planned.set(n, { ...x, rate: 1 / x.turns! });
+  for (const c of fillers) planned.set(c.s.name, { rate: 0, perCast: c.perCast, turns: c.turns, filler: true });
+  return onTurnGrid(model, r, planned);
+}
+
+/** Rotation of the model's plan on whole turns (D170): preset shares, or greedy (highest damage per cast first). */
 export function rotation(model: SpellModel, r: RotationInput): RotationResult {
-  return withCharms(model, model.plan.preset ? presetRotation(model, r) : greedyRotation(model, r), r);
+  return withCharms(model, model.plan.preset ? presetOnTurns(model, r) : greedyRotation(model, r), r);
 }
 
 function greedyRotation(model: SpellModel, r: RotationInput): RotationResult {
-  const cands: { s: SpellEval; perCast: number; cap: number }[] = [];
+  const cands: Cand[] = [];
   for (const s of model.spells.values()) {
     if (!s.usable) continue;
     const m = r.mods?.get(s.name) ?? NO_MODS;
@@ -849,41 +977,21 @@ function greedyRotation(model: SpellModel, r: RotationInput): RotationResult {
     const perCast = castDamage(model, s, r, m);
     if (perCast <= 0) continue;
     const cd = reducedCooldown(spellCooldown(s.name, stage), m.cd + (s.cd ?? 0));
-    cands.push({ s, perCast, cap: 1 / cooldownTurns(cd) });
+    const turns = cooldownTurns(cd);
+    cands.push({ s, perCast, cap: 1 / turns, turns });
   }
   dropSharedCooldowns(cands);
   cands.sort((a, b) => b.perCast - a.perCast || a.s.name.localeCompare(b.s.name));
-  const auto = autoBase(model, r);
-  const spenders = cands.filter((c) => HARMONY_SPENDERS.has(c.s.name));
-  if (!spenders.length) {
-    const rates: RotationResult['rates'] = new Map();
-    return { total: auto + greedyCasts(cands, 1, rates), rates };
-  }
-  // D159: as in the presets (D68), every Harmony spender needs its builder casts first.
-  const need = model.harmonyBuilders ?? HARMONY_BUILDERS;
+  const cast = (list: Cand[]) => {
+    const all = onTurnGrid(model, r, new Map(list.map((c) => [c.s.name, { rate: c.cap, perCast: c.perCast, turns: c.turns }])), true);
+    return { ...all, rates: new Map([...all.rates].filter(([, x]) => x.rate > 0)) };
+  };
+  const best = cast(cands);
   const builders = cands.filter((c) => !HARMONY_SPENDERS.has(c.s.name));
-  const only: RotationResult['rates'] = new Map();
-  const onlyTotal = greedyCasts(builders, 1, only);
-  const built = [...only.values()].reduce((a, x) => a + x.rate, 0);
-  // Builders limited by their cooldowns leave idle turns; otherwise spenders take one turn in need + 1.
-  const spend = Math.min(1 / (need + 1), built / need, spenders.reduce((a, c) => a + c.cap, 0));
-  const rates: RotationResult['rates'] = new Map();
-  const total = greedyCasts(spenders, spend, rates) + greedyCasts(builders, 1 - spend, rates);
-  return total > onlyTotal ? { total: auto + total, rates } : { total: auto + onlyTotal, rates: only };
-}
-
-/** Fills `budget` turns with the candidates in order (best per cast first), each within its cap. Returns damage. */
-function greedyCasts(cands: Cand[], budget: number, rates: RotationResult['rates']): number {
-  let left = budget;
-  let total = 0;
-  for (const c of cands) {
-    const rate = Math.min(c.cap, left);
-    if (rate <= 0) break;
-    left -= rate;
-    total += rate * c.perCast;
-    rates.set(c.s.name, { rate, perCast: c.perCast });
-  }
-  return total;
+  if (builders.length === cands.length) return best;
+  // D159: Harmony spenders only when they beat a rotation of builders.
+  const only = cast(builders);
+  return best.total > only.total ? best : only;
 }
 
 export function rotationTotal(model: SpellModel, r: RotationInput): number {
@@ -899,15 +1007,20 @@ export function planFor(model: SpellModel, preset: RotationPreset | null): Rotat
     return s && !model.excluded?.has(n) ? castDamage(model, s, at3) : -1;
   };
   const entries: RotationPlan['entries'] = [];
+  const locked: string[] = [];
   for (const e of preset.spells) {
     const opts = [e.name, ...(e.or ?? [])];
     const best = opts.reduce((a, b) => (dmg(b) > dmg(a) ? b : a));
+    if (model.locked?.has(best)) locked.push(best);
     if (revelationSpell(best) || !model.spells.has(best) || model.excluded?.has(best)) continue;
     const prev = entries.find((x) => x.name === best);
     if (prev) prev.ratio += e.ratio;
     else entries.push({ name: best, ratio: e.ratio, ...(e.slot ? { slot: e.slot } : {}) });
   }
-  return { id: preset.id, preset, entries, shield: !!preset.requires?.shield, requires: preset.requires?.revelation ?? null };
+  // A shared cooldown group and Harmony spenders stay with the preset.
+  const taken = new Set([...entries.flatMap((e) => [e.name, ...(e.slot ?? [])]), ...locked].map(cooldownGroup));
+  const fillers = fillerSpells(preset).filter((n) => model.spells.get(n)?.usable && !HARMONY_SPENDERS.has(n) && !taken.has(cooldownGroup(n)));
+  return { id: preset.id, preset, entries, shield: !!preset.requires?.shield, requires: preset.requires?.revelation ?? null, ...(locked.length ? { locked } : {}), ...(fillers.length ? { fillers } : {}) };
 }
 
 /**
