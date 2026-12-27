@@ -1123,12 +1123,7 @@ export function presetById(vocation: OptimizerInput['vocation'], id: string | un
 function autoPresetsFor({ model, monsters, level }: Pick<ReturnType<typeof modelInputs>, 'model' | 'monsters' | 'level'>): RotationPreset[] {
   const total = monsters.reduce((a, m) => a + m.weight, 0);
   const immune = monsters.reduce((a, m) => a + (elementMultiplier(m.monster, 'holy') <= 0 ? m.weight : 0), 0);
-  const all = autoPresets(model.vocation, total > 0 ? immune / total : 0).filter((p) => level <= (p.requires?.maxLevel ?? Infinity));
-  if (!model.locked) return all;
-  // D171: with spells above the character's level only the presets that lose the fewest of them compete.
-  const lost = (p: RotationPreset) => planFor(model, p).locked?.length ?? 0;
-  const fewest = Math.min(...all.filter((p) => !p.requires?.revelation).map(lost));
-  return all.filter((p) => lost(p) <= fewest);
+  return autoPresets(model.vocation, total > 0 ? immune / total : 0).filter((p) => level <= (p.requires?.maxLevel ?? Infinity));
 }
 
 /** Plans auto mode searches: the spot's presets, plus the greedy schedule in boss mode or without presets. */

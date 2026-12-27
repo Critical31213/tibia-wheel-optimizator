@@ -27,11 +27,12 @@ export const ROTATION_PRESETS: readonly RotationPreset[] = [
   { id: 'rp-ethereal-rune', vocation: 'paladin', name: 'Ethereal Barrage > Rune', note: 'most of the spot takes no holy damage; the area rune of the best element', requires: { holyImmune: true }, spells: [{ name: 'Ethereal Barrage', ratio: 10 }, { name: 'Stone Shower', ratio: 1, or: AREA_RUNES }] },
 
   { id: 'ms-gfw-echo', vocation: 'sorcerer', name: 'Great Fire Wave – Death Echo', spells: [{ name: 'Great Fire Wave', ratio: 10 }, { name: 'Death Echo', ratio: 10 }, { name: "Hell's Core", ratio: 1 }] },
-  // D171: needs no Beam Mastery; the rotation of lower levels.
+  // D171: the rotation without beams.
   { id: 'ms-gfw-echo-ew', vocation: 'sorcerer', name: 'Great Fire Wave – Death Echo – Energy Wave', spells: [{ name: 'Great Fire Wave', ratio: 10 }, { name: 'Death Echo', ratio: 7 }, { name: 'Energy Wave', ratio: 5 }, { name: "Hell's Core", ratio: 1 }] },
-  { id: 'ms-gfw-geb', vocation: 'sorcerer', name: 'GFW – Energy Wave – GFW – Great Energy Beam', requires: { revelation: 'Beam Mastery' }, spells: [{ name: 'Great Fire Wave', ratio: 10 }, { name: 'Energy Wave', ratio: 5 }, { name: 'Great Energy Beam', ratio: 5 }, { name: "Hell's Core", ratio: 1 }] },
-  { id: 'ms-echo-gdb', vocation: 'sorcerer', name: 'Death Echo – Energy Wave – Death Echo – Great Death Beam', requires: { revelation: 'Beam Mastery' }, spells: [{ name: 'Death Echo', ratio: 10 }, { name: 'Energy Wave', ratio: 5 }, { name: 'Great Death Beam', ratio: 5 }, { name: "Hell's Core", ratio: 1 }] },
-  { id: 'ms-ew-geb', vocation: 'sorcerer', name: 'Energy Wave – Death Echo – Great Energy Beam – Death Echo', requires: { revelation: 'Beam Mastery' }, spells: [{ name: 'Energy Wave', ratio: 5 }, { name: 'Death Echo', ratio: 10 }, { name: 'Great Energy Beam', ratio: 5 }, { name: "Hell's Core", ratio: 1 }] },
+  // D175: beams need no Beam Mastery; the revelation only makes them stronger.
+  { id: 'ms-gfw-geb', vocation: 'sorcerer', name: 'GFW – Energy Wave – GFW – Great Energy Beam', spells: [{ name: 'Great Fire Wave', ratio: 10 }, { name: 'Energy Wave', ratio: 5 }, { name: 'Great Energy Beam', ratio: 5 }, { name: "Hell's Core", ratio: 1 }] },
+  { id: 'ms-echo-gdb', vocation: 'sorcerer', name: 'Death Echo – Energy Wave – Death Echo – Great Death Beam', spells: [{ name: 'Death Echo', ratio: 10 }, { name: 'Energy Wave', ratio: 5 }, { name: 'Great Death Beam', ratio: 5 }, { name: "Hell's Core", ratio: 1 }] },
+  { id: 'ms-ew-geb', vocation: 'sorcerer', name: 'Energy Wave – Death Echo – Great Energy Beam – Death Echo', spells: [{ name: 'Energy Wave', ratio: 5 }, { name: 'Death Echo', ratio: 10 }, { name: 'Great Energy Beam', ratio: 5 }, { name: "Hell's Core", ratio: 1 }] },
 
   { id: 'ed-forks', vocation: 'druid', name: 'Forked Thorns – Forked Glacier', spells: [{ name: 'Forked Thorns', ratio: 10 }, { name: 'Forked Glacier', ratio: 10 }, { name: 'Eternal Winter', ratio: 1, or: ['Wrath of Nature'] }] },
   { id: 'ed-forks-burst', vocation: 'druid', name: 'Forks – Burst', spells: [{ name: 'Forked Thorns', ratio: 8 }, { name: 'Forked Glacier', ratio: 9 }, { name: 'Ice Burst', ratio: 2, or: ['Terra Burst'] }, { name: 'Eternal Winter', ratio: 1, or: ['Wrath of Nature'] }] },
