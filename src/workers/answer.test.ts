@@ -21,7 +21,7 @@ function setup(fail = false) {
   return { calls, replies, send: (id: number, x: OptimizerInput) => void handle({ data: { id, input: x } }) };
 }
 
-describe('D177: quick answer first', () => {
+describe('D178: quick answer first', () => {
   it('answers a deep search with a quick build, then the refined one', async () => {
     const { calls, replies, send } = setup();
     send(1, input(500, 'deep'));

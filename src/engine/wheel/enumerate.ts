@@ -1,5 +1,5 @@
 /**
- * D165 / D177: the best legal wheels of a budget by the search tables, exact.
+ * D165 / D178: the best legal wheels of a budget by the search tables, exact.
  *
  * A wheel is one filling per domain. The tables add up over the domains, apart from the number of gem vessels and the
  * augment pairs that lie in two domains. So the fillings are combined domain by domain, and a table of the best value

@@ -20,7 +20,7 @@ export interface Optimized {
 }
 
 /**
- * D42: optimizes in a Web Worker so typing and sliders stay responsive. D177: the worker answers a deep search twice, with a
+ * D42: optimizes in a Web Worker so typing and sliders stay responsive. D178: the worker answers a deep search twice, with a
  * quick build and then the refined one, and drops the refinement when a newer input arrives. Without Worker support, or
  * after a worker failure, it computes on the main thread.
  */

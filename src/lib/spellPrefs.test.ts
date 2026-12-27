@@ -3,12 +3,15 @@ import {
   EMPTY_SPELL_PREFS,
   MAX_FORCED_SPELLS,
   parseSpellPrefs,
+  rotationName,
   sanitizeSpellPrefs,
   spellPrefsFromQuery,
   spellPrefsStorageKey,
   spellPrefsToQuery,
 } from './spellPrefs';
 import { getExcludableSpells, getForceableSpells, getRevelationNames, getRotationPresets, getCustomRotationSpells, getStanceOptions } from './api';
+import { translator } from '../i18n';
+import { CUSTOM_ROTATION_ID, GREEDY_ROTATION_ID } from '../types';
 
 const IDS = ['ms-gfw-echo', 'ms-gfw-geb'];
 const SPELLS = ["Hell's Core", 'Great Fire Wave', 'Ultimate Healing'];
@@ -93,5 +96,14 @@ describe('spell prefs', () => {
     expect(getForceableSpells('paladin')).toContain('Divine Dazzle');
     expect(getForceableSpells('monk')).toContain('Mystic Repulse');
     expect(getForceableSpells('druid')).toContain('Heal Friend');
+  });
+
+  it('names the rotation of a wheel', () => {
+    const t = translator('en');
+    const presets = getRotationPresets('sorcerer');
+    expect(rotationName(t, { presetId: 'ms-gfw-echo' }, presets)).toBe('Great Fire Wave – Death Echo');
+    expect(rotationName(t, { presetId: GREEDY_ROTATION_ID }, presets)).toBe(t('rotation.boss'));
+    expect(rotationName(t, { presetId: CUSTOM_ROTATION_ID }, presets)).toBe(t('rotation.custom'));
+    expect(rotationName(t, { presetId: 'unknown' }, presets)).toBe('unknown');
   });
 });

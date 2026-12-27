@@ -4,7 +4,7 @@ import { optimize } from '.';
 
 const base = { monster: null, priority: 0, context: { mode: 'hunt' as const }, alternatives: 0, searchMode: 'deep' as const };
 
-describe('D176: honest advice', () => {
+describe('D177: honest advice', () => {
   it('a recommended gem without a vessel says so and comes after the usable ones', () => {
     const r = optimize({ ...base, vocation: 'knight', points: 300 });
     const unlocked = new Set(r.vessels.filter((v) => v.unlocked).map((v) => v.quality));

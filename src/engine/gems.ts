@@ -448,7 +448,7 @@ export function recommendations(env: GemEnv): GemRecommendation[] {
 
 /**
  * D30: a gem needs room. With every unlocked vessel of its quality filled, it only replaces the weakest gem there
- * (gain = difference; none → not recommended). Qualities without an unlocked vessel keep their recommendations, marked `needsVessel` (D176).
+ * (gain = difference; none → not recommended). Qualities without an unlocked vessel keep their recommendations, marked `needsVessel` (D177).
  */
 /**
  * D43: value of a gem already in a vessel. `env.facts` include placed RM gems' points, so an RM mod is valued as

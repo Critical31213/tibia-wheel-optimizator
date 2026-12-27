@@ -2305,7 +2305,7 @@ const rotationMemo = new WeakMap<Prepared, Map<string, BuiltRotation>>();
 const plainTotals = new WeakMap<SpellModel, number>();
 
 /**
- * D177: `evaluateRotation` for `exactObjective`, shared by wheels that differ only in slices the rotation does not see
+ * D178: `evaluateRotation` for `exactObjective`, shared by wheels that differ only in slices the rotation does not see
  * (life leech, dedication, and where the revelation points and gem vessels come from).
  */
 function rotationOf(p: Prepared, st: State): BuiltRotation {
@@ -2647,7 +2647,7 @@ function compareWheel(p: Prepared, best: BuildResult, own: Readonly<Record<strin
   // D129: stages with the placed Revelation Mastery gems, as the main result shows them.
   const stB = best.revelations.map((r) => r.stage);
   const { stages: stO, finalRev, vessels, combat: { built: ownCombat }, wheelEffect } = evaluateBuild(p, o, true);
-  // D173 / D176: the found build is played with its best rotation too, so equal wheels compare as equal.
+  // D173 / D177: the found build is played with its best rotation too, so equal wheels compare as equal.
   const { combat: { built: bestCombat }, wheelEffect: bestEffect } = evaluateBuild(p, b, true);
   const wB = rawTotals(wheel, parts, b.alloc, stB, false);
   const wO = rawTotals(wheel, parts, o.alloc, stO, false);
@@ -2819,7 +2819,7 @@ function withRmReoptimized(input: OptimizerInput, p: Prepared, main: State, recs
       similar: [],
     }]));
   }
-  // D176: gems with a vessel to go into come first.
+  // D177: gems with a vessel to go into come first.
   return out.sort((a, b) => Number(!!a.needsVessel) - Number(!!b.needsVessel) || b.gain - a.gain);
 }
 
@@ -2994,7 +2994,7 @@ function bestBuild(input: OptimizerInput): { p: Prepared; plans: Prepared[]; mai
   if (input.searchMode === 'deep') {
     // Keep the normal winner. Test all rotations with a wider beam and refine each independently.
     const deep = { width: BEAM_WIDTH * 3, complete: COMPLETE_TOP * 2 };
-    // D177: a budget small enough to compare every wheel does not need it.
+    // D178: a budget small enough to compare every wheel does not need it.
     if (p.budget > EVERY_WHEEL_POINTS) for (const q of plans) {
       const candidate = exactSwaps(q, refine(q, searchPlan(q, deep)));
       const rank = planRank(q, candidate);

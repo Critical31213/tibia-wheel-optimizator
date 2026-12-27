@@ -99,7 +99,7 @@ it('D165: forcing an augment the best build already has leaves the build as good
   expect(checked).toBeGreaterThan(1);
 });
 
-it('D177: the deep search stays quick', () => {
+it('D178: the deep search stays quick', () => {
   const inputs = (['knight', 'sorcerer', 'druid'] as const).map(
     (vocation): OptimizerInput => ({ vocation, points: 1000, monster: null, priority: 0, context: { mode: 'hunt' }, searchMode: 'deep' }),
   );

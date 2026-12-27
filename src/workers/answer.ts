@@ -5,7 +5,7 @@ import type { OptimizeReply, OptimizeRequest } from './optimize.worker';
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 /**
- * D177: message handler of the optimizer worker. A deep search is answered twice, first with a quick build. A newer
+ * D178: message handler of the optimizer worker. A deep search is answered twice, first with a quick build. A newer
  * request replaces a waiting one and skips the refinement of the running one.
  */
 export function answer(optimize: (input: OptimizerInput) => OptimizerResult, post: (reply: OptimizeReply) => void) {
