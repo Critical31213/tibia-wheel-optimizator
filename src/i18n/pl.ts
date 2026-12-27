@@ -47,7 +47,7 @@ export const pl: Dictionary = {
   'section.changed': 'zmieniona',
   'app.wheel': 'Koło',
   'app.missing': 'Bez Twoich danych wynik jest mniej dokładny:',
-  'app.numbersOfMain': 'Te liczby opisują główne koło, a nie podgląd.',
+  'app.numbersOfMain': 'Te liczby opisują główne koło. Rotacja i lista spelli należą do podglądu.',
   'app.noGems': 'Brak gemów: mogą mocno zmienić najlepsze koło.',
   'app.noGear': 'Brak ekwipunku: domyślne imbuementy, bez bonusów z przedmiotów.',
   'app.noGearMonk': 'Brak ekwipunku: domyślne imbuementy, bez bonusów z przedmiotów (także mantry dla Ascetic).',

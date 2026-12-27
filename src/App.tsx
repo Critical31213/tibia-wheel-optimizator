@@ -29,7 +29,7 @@ import { usePersistentSpellPrefs } from './hooks/usePersistentSpellPrefs';
 import { engineText, useT } from './i18n';
 import { CUSTOM_ROTATION_ID } from './types';
 import { getCustomRotationSpells, getExcludableSpells, getWeapon, getForceableSpells, getMonsterById, getRotationPresets, getStanceOptions, getTargetSpells, getWheel, requirementPoints, revelationOptions, useMonsterData } from './lib/api';
-import { EMPTY_SPELL_PREFS, stanceNames } from './lib/spellPrefs';
+import { EMPTY_SPELL_PREFS, rotationName, stanceNames } from './lib/spellPrefs';
 import { characterOf, contextOf } from './lib/inputState';
 import { gearInput } from './lib/gear';
 import { resolveMonsters } from './lib/monsters';
@@ -168,6 +168,9 @@ function Optimizer({ onReset }: { onReset: () => void }) {
     : previewOwn
       ? t('compare.ownWheel')
       : previewAlt && t('alternatives.preview', { name: engineText(t, previewAlt.labelMsg, previewAlt.label) });
+  // D176: an alternative or the small-pull build can use another rotation than the main wheel; the own wheel is valued with the main one (D89).
+  const viewedBuild = previewSmall ? small : (previewAlt?.result ?? shown);
+  const viewedRotation = viewedBuild?.rotation;
   const viewAlternative = (code: string | null) => {
     flushSync(() => setPreview(code ? `alt:${code}` : 'main'));
     if (code) document.getElementById('wheel-heading')?.scrollIntoView();
@@ -227,19 +230,21 @@ function Optimizer({ onReset }: { onReset: () => void }) {
               result={shown}
               viewed={previewAlt?.result.plannerCode}
               onView={viewAlternative}
-              rotation={current && shown.rotation && (
+              rotation={current && viewedRotation && (
                 <RotationUsagePanel
                   presets={presets}
-                  targetSpells={inputs.mode === 'hunt' ? targetSpells : []}
+                  // The small-pull build is counted with fewer targets than the player's, so they are not editable there.
+                  targetSpells={inputs.mode === 'hunt' && !previewSmall ? targetSpells : []}
+                  previewed={previewTitle || undefined}
                   autoAttackDefault={AUTO_ATTACK_UPTIME[inputs.vocation]}
                   value={spellPrefs}
                   onChange={updateSpellPrefs}
-                  usage={shown.rotation}
-                  stances={shown.stances}
+                  usage={viewedRotation}
+                  stances={viewedBuild.stances}
                 />
               )}
             />
-            <SpellUsagePanel spells={shown.spells} />
+            <SpellUsagePanel spells={(viewedBuild ?? shown).spells} />
             {mode === 'hunt' && !busy && !shown.pulls && <p className="mt-2 text-xs text-parchment-300">{t('pull.unavailable')}</p>}
           </div>
         </>
@@ -356,7 +361,10 @@ function Optimizer({ onReset }: { onReset: () => void }) {
             {shown && <div className="mb-4"><ExportActions code={viewed?.plannerCode} busy={busy} /></div>}
             {previewTitle && (
               <div role="note" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-select-700 px-3 py-2 text-sm text-select-200">
-                {previewTitle}
+                <span className="min-w-0 flex-1">
+                  {previewTitle}
+                  {viewedRotation && <span className="block text-xs">{t('rotation.select')}: {rotationName(t, viewedRotation, presets)}</span>}
+                </span>
                 <button type="button" onClick={() => setPreview('main')} className="font-medium underline hover:text-parchment-50">{t('smallPull.back')}</button>
               </div>
             )}

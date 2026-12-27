@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
-import { CUSTOM_ROTATION_ID, GREEDY_ROTATION_ID, type RotationPreset, type RotationSpell, type RotationUsage } from '../types';
+import { CUSTOM_ROTATION_ID, type RotationPreset, type RotationSpell, type RotationUsage } from '../types';
 import { engineText, useT } from '../i18n';
-import { MAX_CUSTOM_RATIO, MAX_CUSTOM_SPELLS, MAX_FORCED_SPELLS, MAX_SPELL_TARGETS, stanceNames } from '../lib/spellPrefs';
+import { MAX_CUSTOM_RATIO, MAX_CUSTOM_SPELLS, MAX_FORCED_SPELLS, MAX_SPELL_TARGETS, rotationName, stanceNames } from '../lib/spellPrefs';
 import { cx, formatFixed, formatNumber, ROMAN } from '../lib/labels';
 import type { RequirementPoints, RevelationOption, RevelationReach } from '../types';
 
@@ -283,20 +283,22 @@ interface RotationUsagePanelProps {
   autoAttackDefault: number;
   value: SpellPrefs;
   onChange: (patch: Partial<SpellPrefs>) => void;
-  /** Rotation used by the optimized build. */
+  /** Rotation used by the wheel drawn. */
   usage: RotationUsage;
   /** Stances the build assumes (D24). */
   stances?: string[];
+  /** Title of the previewed wheel when it is not the main one. */
+  previewed?: string;
 }
 
-/** The rotation the optimized build is valued with: damage share per spell and the damage window. */
-export function RotationUsagePanel({ presets, targetSpells, autoAttackDefault, value, onChange, usage, stances }: RotationUsagePanelProps) {
+/** The rotation the drawn wheel is valued with: damage share per spell and the damage window. */
+export function RotationUsagePanel({ presets, targetSpells, autoAttackDefault, value, onChange, usage, stances, previewed }: RotationUsagePanelProps) {
   const t = useT();
-  const used = presets.find((p) => p.id === usage.presetId);
   return (
     <div className="text-sm" aria-live="polite">
+      {previewed && <p className="mb-1 text-xs text-select-200">{previewed}</p>}
       <p className="text-xs text-parchment-300">
-        {t('rotation.used')}: <span className="text-parchment-100">{used?.name ?? (usage.presetId === GREEDY_ROTATION_ID ? t('rotation.boss') : usage.presetId === CUSTOM_ROTATION_ID ? t('rotation.custom') : usage.presetId)}</span>
+        {t('rotation.used')}: <span className="text-parchment-100">{rotationName(t, usage, presets)}</span>
         {usage.auto && <span className="text-parchment-400"> ({t('rotation.autoPicked')})</span>}
       </p>
       {stances && (
