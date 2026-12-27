@@ -1,9 +1,10 @@
-# Historical decisions D1–D175
+# Historical decisions D1–D176
 
 Later entries can supersede earlier ones. See [architecture](../../ARCHITECTURE.md) for current behavior.
 
 | # | Date | Decision | Reason |
 |---|------|----------|--------|
+| D176 | 2026-12-27 | A previewed alternative or smaller-pull build shows its own rotation, stances and spell list, and the preview bar names the rotation (changes D156). Target counts are not editable in the smaller-pull preview, which is counted with fewer targets. | The page kept the main wheel's rotation, so a wheel without the cooldown stage of Death Echo was shown with a rotation that casts it every 4 s. |
 | D175 | 2026-12-26 | Sorcerer rotations with Great Energy Beam and Great Death Beam no longer require Beam Mastery (changes D20). The revelation still raises their damage. | The spells can be cast without it. Before level 200 the engine ignored them, which cost about 7 % damage at levels 60 to 100. |
 | D174 | 2026-12-26 | Elemental resistances are corrected from TibiaWiki and TibiaWiki BR (`import:monster-resists`): a tibiopedia.pl value is replaced when both wikis agree on another one, missing values are filled, and monsters listed there as neutral to everything take the wiki values. 1191 values of 406 monsters changed; the page is in `elementsSourceUrl`. | Values were wrong or missing, some on hunting spots: Gore Horn took 10 % ice damage instead of 90 %, Infected Weeper counted as immune to holy, the Devoted Radiant creatures had no resistances. |
 | D173 | 2026-12-26 | In auto mode the shown gain compares the build with the best rotation without a wheel, and the player's own wheel is compared with its best rotation. A manual rotation is kept on both sides. | The empty wheel was played with the build's rotation without the cooldown augments it needs. A level 200 druid saw +42.5 % damage where the real gain was about 8 %. |

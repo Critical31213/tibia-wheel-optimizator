@@ -3,7 +3,8 @@
  * (D20/D21/D32/D35/D92), own average targets (D107) and the forced number of gem vessels (D116): per-vocation localStorage
  * and URL keys `r` / `fs` / `fs2` / `fr` / `st` / `cr` / `xs` / `tg` / `mv`. Pure.
  */
-import type { ForcedRevelation, RotationSpell, Vocation } from '../types';
+import type { TFunction } from '../i18n';
+import { CUSTOM_ROTATION_ID, GREEDY_ROTATION_ID, type ForcedRevelation, type RotationPreset, type RotationSpell, type RotationUsage, type Vocation } from '../types';
 
 export interface SpellPrefs {
   /** Rotation preset id; null = auto (engine picks the best). */
@@ -236,4 +237,11 @@ export function spellPrefsToQuery(prefs: SpellPrefs, search = ''): string {
   if (prefs.autoAttack !== null && prefs.autoAttack !== undefined) q.set(AA_KEY, String(prefs.autoAttack));
   else q.delete(AA_KEY);
   return `?${q.toString()}`;
+}
+
+/** Display name of the rotation a wheel is valued with. */
+export function rotationName(t: TFunction, usage: Pick<RotationUsage, 'presetId'>, presets: readonly RotationPreset[]): string {
+  if (usage.presetId === GREEDY_ROTATION_ID) return t('rotation.boss');
+  if (usage.presetId === CUSTOM_ROTATION_ID) return t('rotation.custom');
+  return presets.find((p) => p.id === usage.presetId)?.name ?? usage.presetId;
 }

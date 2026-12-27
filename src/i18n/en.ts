@@ -53,7 +53,7 @@ export const en = {
   'section.changed': 'customized',
   'app.wheel': 'Wheel',
   'app.missing': 'The result is less accurate without your data:',
-  'app.numbersOfMain': 'These numbers describe the main wheel, not the preview.',
+  'app.numbersOfMain': 'These numbers describe the main wheel. The rotation and the spell list belong to the preview.',
   'app.noGems': 'No gems: they can change the best wheel a lot.',
   'app.noGear': 'No equipment: default imbuements, no item bonuses.',
   'app.noGearMonk': 'No equipment: default imbuements, no item bonuses (including mantra for Ascetic).',

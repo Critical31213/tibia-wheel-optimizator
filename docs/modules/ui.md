@@ -23,7 +23,7 @@
 
 - `ResultsPanel` shows conclusions first and keeps full tables in closed `Disclosure` sections.
 - `AlternativesPanel` compares each alternative with the main wheel. The scenario conclusion treats a mean loss within 0.5 percentage points as a tie.
-- `App` holds one `preview` state: main wheel, smaller pull, own wheel or an alternative (`alt:` plus its planner code). The chart, the vessels and the export follow the viewed wheel; the calculations always describe the main one.
+- `App` holds one `preview` state: main wheel, smaller pull, own wheel or an alternative (`alt:` plus its planner code). The chart, the vessels and the export follow the viewed wheel; so do the rotation, its stances and the spell list (D176). The other calculations always describe the main one.
 - `formatNumber` and `formatFixed` use the interface language, set by `I18nProvider`. `localDecimals` converts engine texts.
 
 ## Visual rules (D156)
