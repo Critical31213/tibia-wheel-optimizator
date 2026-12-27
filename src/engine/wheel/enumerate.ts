@@ -1,6 +1,10 @@
 /**
- * D165: the best wheels of a small budget by the search tables, found by walking every legal set of full slices once.
- * Several rotation plans are scored in the same walk.
+ * D165 / D177: the best legal wheels of a budget by the search tables, exact.
+ *
+ * A wheel is one filling per domain. The tables add up over the domains, apart from the number of gem vessels and the
+ * augment pairs that lie in two domains. So the fillings are combined domain by domain, and a table of the best value
+ * the remaining domains can add (per points and vessels left) skips every combination that cannot reach the list.
+ * That bound ignores only the unlocking across domain borders, which is checked on the finished wheel.
  */
 import { type EngineWheel, REVELATION_THRESHOLDS, RM_SLICE_POINTS, stageFor } from './build';
 
@@ -24,197 +28,301 @@ export interface WheelScoring {
 
 export interface ScoredWheel {
   score: number;
-  /** Full slices in unlock order. */
+  /** Index of the scoring. */
+  plan: number;
+  /** Full slices. */
   full: number[];
   /** Partly filled slice (-1: none) and its points. */
   partial: number;
   points: number;
 }
 
-/** Branches with less free budget than this are walked without an upper bound (computing it costs more than it saves). */
-const BOUND_FROM = 100;
+/** First distance below the upper bound that is searched, its growth, and the distance that ends the steps. */
+const FIRST_STEP = 0.5;
+const STEP_GROWTH = 1.6;
+const MAX_STEP = 1e6;
 
-/** The `keep` best wheels per scoring that spend the whole budget and score above `floor`, best first. */
-export function bestWheels(wheel: EngineWheel, budget: number, scorings: readonly WheelScoring[], keep: number, floor = -Infinity): ScoredWheel[][] {
+const DOMAINS = 4;
+/** Every slice capacity is a multiple of this. */
+const UNIT = 25;
+const MAX_POINTS = REVELATION_THRESHOLDS[REVELATION_THRESHOLDS.length - 1];
+const STAGE = Uint8Array.from({ length: MAX_POINTS + 1 }, (_, x) => stageFor(x));
+const stageAt = (points: number) => STAGE[Math.min(MAX_POINTS, points)];
+
+/** Full slices of one domain, legal when every slice outside is unlocked. */
+interface Filling {
+  slices: number[];
+  /** Cost in units. */
+  cost: number;
+  vessels: number;
+  revPoints: number;
+  /** Slices that may be open next to it. */
+  open: number[];
+  /** Full border slices (2 bits each) towards the previous and the next domain. */
+  toPrev: number;
+  toNext: number;
+  /** Bit `prev | next << 2`: legal when these border slices of the neighbours are full. */
+  legal: number;
+  /** Bits of the full slices, 18 per number. */
+  low: number;
+  high: number;
+}
+
+const HALF = 18;
+const lowBits = (list: readonly number[]) => list.reduce((a, i) => (i < HALF ? a | (1 << i) : a), 0);
+const highBits = (list: readonly number[]) => list.reduce((a, i) => (i >= HALF ? a | (1 << (i - HALF)) : a), 0);
+
+/** `legal` bits for a known next (previous) neighbour and any other one. */
+const ANY_PREV = [0, 1, 2, 3].map((next) => 15 << (next << 2));
+const ANY_NEXT = [0, 1, 2, 3].map((prev) => 0x1111 << prev);
+
+const fillingsCache = new WeakMap<EngineWheel, Filling[][]>();
+
+function domainFillings(wheel: EngineWheel): Filling[][] {
+  let out = fillingsCache.get(wheel);
+  if (out) return out;
   const { slices } = wheel;
-  const n = slices.length;
-  const cap = Int32Array.from(slices, (s) => s.capacity);
-  const dom = Int32Array.from(slices, (s) => s.domainIdx);
-  const isVessel = slices.map((s) => s.kind === 'vessel');
-  const revPts = Int32Array.from(slices, (s) => s.capacity + (s.kind === 'rm' ? RM_SLICE_POINTS : 0));
-  const unlocks: number[][] = slices.map(() => []);
-  for (const s of slices) for (const j of s.unlockedBy) unlocks[j].push(s.idx);
-  const maxCap = Math.max(...cap);
-  const maxPoints = REVELATION_THRESHOLDS[REVELATION_THRESHOLDS.length - 1];
-  const stageOf = Uint8Array.from({ length: maxPoints + 1 }, (_, x) => stageFor(x));
-  const maxVessels = wheel.vesselStates - 1;
-
-  const plans = scorings.map((t) => {
-    const single = Float64Array.from(slices, (s, i) => t.ded[i] * cap[i] + (s.kind === 'augment' ? t.aug1[i] : s.kind === 'vessel' || s.kind === 'rm' ? 0 : t.conv[i]));
-    /** Gain of a slice whose twin is already full: the pair counts stage I of its first slice and stage II of its second. */
-    const second = Float64Array.from(slices, (s, i) => (s.kind === 'augment' && s.twin >= 0 ? t.ded[i] * cap[i] + t.aug1[Math.min(i, s.twin)] + t.aug2[Math.max(i, s.twin)] - t.aug1[s.twin] : single[i]));
-    // Upper bound of a slice's value per point, whatever else is filled.
-    const most = Float64Array.from(slices, (_, i) => Math.max(single[i] / cap[i], second[i] / cap[i], t.ded[i], 0));
-    const dedMost = Math.max(0, ...Array.from(t.ded));
-    const byDensity = slices.map((s) => s.idx).sort((a, b) => most[b] - most[a]);
-    // Best revelation value per domain for at most x revelation points, with the most gem points any vessel count gives.
-    const gemMost = [0, 1, 2, 3].map((d) => Math.max(...t.gemRm.map((g) => g[d])));
-    // Best vessel value for at most k vessels.
-    const vesselMost = Float64Array.from(t.vessel, (_, k) => Math.max(...Array.from(t.vessel).slice(0, k + 1)));
-    return {
-      t,
-      single,
-      most,
-      byDensity,
-      gemMost,
-      vesselMost,
-      second,
-      dedMost,
-      sum: new Float64Array(n + 1),
-      best: [] as ScoredWheel[],
-      cut: floor,
-    };
-  });
-
-  const full = new Uint8Array(n);
-  const seen = new Uint8Array(n);
-  const path: number[] = [];
-  const points = [0, 0, 0, 0];
-  let vessels = 0;
-
-  type Plan = (typeof plans)[number];
-  const score = (active: readonly Plan[], front: readonly number[], left: number) => {
-    const depth = path.length;
-    const v = Math.min(vessels, maxVessels);
-    let open = false;
-    if (left > 0) {
-      for (const j of front) if (!full[j] && cap[j] > left) open = true;
-      if (!open) return;
+  out = Array.from({ length: DOMAINS }, (_, d) => {
+    const own = slices.filter((s) => s.domainIdx === d);
+    // Border slices open from the neighbour domain: two per border, paired by capacity.
+    const border = (other: number) =>
+      own.filter((s) => s.unlockedBy.some((k) => slices[k].domainIdx === other)).sort((a, b) => a.capacity - b.capacity || a.idx - b.idx).map((s) => s.idx);
+    const prev = border((d + DOMAINS - 1) % DOMAINS);
+    const next = border((d + 1) % DOMAINS);
+    const doors = (from: number) => own.filter((s) => s.initiallyUnlocked || prev.some((i, k) => i === s.idx && from & (1 << k)) || next.some((i, k) => i === s.idx && from & (4 << k))).map((s) => s.idx);
+    const allDoors = doors(15);
+    const filled = (full: ReadonlySet<number>, list: readonly number[]) => list.reduce((a, i, k) => (full.has(i) ? a | (1 << k) : a), 0);
+    const list: Filling[] = [];
+    for (let bits = 0; bits < 1 << own.length; bits++) {
+      const full = own.filter((_, k) => bits & (1 << k)).map((s) => s.idx);
+      const inSet = new Set(full);
+      let legal = 0;
+      for (let from = 0; from < 16; from++) {
+        const reached = new Set<number>();
+        const todo = doors(from).filter((i) => inSet.has(i));
+        while (todo.length) {
+          const i = todo.pop()!;
+          if (reached.has(i)) continue;
+          reached.add(i);
+          for (const j of full) if (!reached.has(j) && slices[j].unlockedBy.includes(i)) todo.push(j);
+        }
+        if (reached.size === full.length) legal |= 1 << from;
+      }
+      if (!legal) continue;
+      list.push({
+        slices: full,
+        cost: full.reduce((a, i) => a + slices[i].capacity, 0) / UNIT,
+        vessels: full.filter((i) => slices[i].kind === 'vessel').length,
+        revPoints: full.reduce((a, i) => a + slices[i].capacity + (slices[i].kind === 'rm' ? RM_SLICE_POINTS : 0), 0),
+        open: own.filter((s) => !inSet.has(s.idx) && (allDoors.includes(s.idx) || s.unlockedBy.some((j) => inSet.has(j)))).map((s) => s.idx),
+        toPrev: filled(inSet, prev),
+        toNext: filled(inSet, next),
+        legal,
+        low: lowBits(full),
+        high: highBits(full),
+      });
     }
-    for (const p of active) {
-      const { t } = p;
-      const gem = t.gemRm[v];
-      let base = p.sum[depth] + t.vessel[v];
-      const stages = [0, 0, 0, 0];
-      let missing = -1;
-      let short = 0;
-      for (let d = 0; d < 4; d++) {
-        const s = (stages[d] = stageOf[Math.min(maxPoints, points[d] + gem[d])]);
-        base += t.rev[d][s];
-        if (s < t.minStages[d]) {
-          short++;
-          missing = d;
+    return list;
+  });
+  fillingsCache.set(wheel, out);
+  return out;
+}
+
+/** Options of a domain with the same cost, vessels and use of the partial slice, best value first. */
+interface Bucket {
+  cost: number;
+  vessels: number;
+  partial: number;
+  value: Float64Array;
+  filling: Filling[];
+  /** Points of the partial slice (0: none here). */
+  points: Int32Array;
+}
+
+/** The `keep` best wheels over all scorings that spend the whole budget and score above `floor`, best first. */
+export function bestWheels(wheel: EngineWheel, budget: number, scorings: readonly WheelScoring[], keep: number, floor = -Infinity): ScoredWheel[] {
+  const { slices } = wheel;
+  const fillings = domainFillings(wheel);
+  const units = Math.floor(budget / UNIT);
+  const rest = budget % UNIT;
+  const maxCap = Math.max(...slices.map((s) => s.capacity));
+  const maxVessels = wheel.vesselStates - 1;
+  const width = units + 1;
+  let best: ScoredWheel[] = [];
+  let cut = floor;
+  const searches: { bound: number; run: () => void }[] = [];
+  const trim = () => {
+    best.sort((a, b) => b.score - a.score);
+    best = best.slice(0, keep);
+    if (best.length === keep) cut = best[keep - 1].score;
+  };
+
+  scorings.forEach((t, plan) => {
+    // Slices in every alternative set must be full; the sets themselves are checked on the finished wheel.
+    const always = t.sets.length ? t.sets[0].filter((i) => t.sets.every((x) => x.includes(i))) : [];
+    const sets = t.sets.map((x) => ({ low: lowBits(x), high: highBits(x) }));
+    /** Extra value of a pair of augments in two domains, per slice; half counts for each, so one alone is overrated. */
+    const half = Float64Array.from(slices, (s, i) => (s.twin >= 0 && slices[s.twin].domainIdx !== s.domainIdx ? Math.max(0, t.aug2[Math.max(i, s.twin)] - t.aug1[Math.max(i, s.twin)]) / 2 : 0));
+    const single = Float64Array.from(slices, (s, i) => t.ded[i] * s.capacity + (s.kind === 'augment' ? t.aug1[i] : s.kind === 'vessel' || s.kind === 'rm' ? 0 : t.conv[i]));
+    const values = fillings.map((list) =>
+      list.map((f) => f.slices.reduce((a, i) => a + single[i] + half[i] + (slices[i].twin >= 0 && slices[i].twin < i && f.slices.includes(slices[i].twin) ? t.aug2[i] - t.aug1[i] : 0), 0)),
+    );
+    // Vessel counts with the same gem points per domain share their tables.
+    const groups = new Map<string, number[]>();
+    for (let v = 0; v <= maxVessels; v++) {
+      const key = t.gemRm[v].join();
+      groups.set(key, [...(groups.get(key) ?? []), v]);
+    }
+    for (const counts of groups.values()) {
+      const gem = t.gemRm[counts[0]];
+      const buckets = fillings.map((list, d) => {
+        const need = always.filter((i) => slices[i].domainIdx === d);
+        const map = new Map<number, { value: number; filling: Filling; points: number }[]>();
+        list.forEach((filling, k) => {
+          if (filling.cost > units || !need.every((i) => filling.slices.includes(i))) return;
+          const add = (partial: number, points: number, extra: number) => {
+            const stage = stageAt(filling.revPoints + gem[d] + points);
+            if (stage < t.minStages[d]) return;
+            const cost = filling.cost + Math.floor(points / UNIT);
+            if (cost > units) return;
+            const key = (cost * 16 + filling.vessels) * 2 + partial;
+            const x = { value: values[d][k] + extra + t.rev[d][stage], filling, points };
+            const at = map.get(key);
+            if (at) at.push(x);
+            else map.set(key, [x]);
+          };
+          add(0, 0, 0);
+          for (let points = rest || UNIT; points < maxCap; points += UNIT) {
+            let ded = -Infinity;
+            for (const j of filling.open) if (slices[j].capacity > points) ded = Math.max(ded, t.ded[j]);
+            if (ded > -Infinity) add(1, points, ded * points);
+          }
+        });
+        return [...map].map(([key, xs]): Bucket => {
+          xs.sort((a, b) => b.value - a.value);
+          return {
+            partial: key & 1,
+            vessels: (key >> 1) & 15,
+            cost: key >> 5,
+            value: Float64Array.from(xs, (x) => x.value),
+            filling: xs.map((x) => x.filling),
+            points: Int32Array.from(xs, (x) => x.points),
+          };
+        });
+      });
+      // left[d][at(partial, vessels, cost)]: the most domains `d` and up can add from there, with the vessels' value.
+      const at = (partial: number, vessels: number, cost: number) => (partial * (maxVessels + 1) + vessels) * width + cost;
+      const size = 2 * (maxVessels + 1) * width;
+      const left = Array.from({ length: DOMAINS + 1 }, () => new Float64Array(size).fill(-Infinity));
+      for (const v of counts) {
+        left[DOMAINS][at(1, v, units)] = t.vessel[v];
+        if (!rest) left[DOMAINS][at(0, v, units)] = t.vessel[v];
+      }
+      for (let d = DOMAINS - 1; d >= 0; d--) {
+        const next = left[d + 1];
+        const mine = left[d];
+        for (const b of buckets[d]) {
+          for (let partial = 0; partial + b.partial < 2; partial++) for (let v = 0; v <= maxVessels; v++) {
+            const from = at(partial, v, 0);
+            const to = at(partial + b.partial, Math.min(maxVessels, v + b.vessels), b.cost);
+            for (let c = 0; c + b.cost <= units; c++) {
+              const x = b.value[0] + next[to + c];
+              if (x > mine[from + c]) mine[from + c] = x;
+            }
+          }
         }
       }
-      // The partial slice can only raise the stage of its own domain.
-      if (short > 1 || (short && !left)) continue;
-      if (!left) {
-        if (base > p.cut && t.sets.some((set) => set.every((i) => full[i]))) add(p, base, -1, 0);
-        continue;
-      }
-      let checked = false;
-      for (const j of front) {
-        if (full[j] || cap[j] <= left) continue;
-        const d = dom[j];
-        const after = stageOf[Math.min(maxPoints, points[d] + gem[d] + left)];
-        if (short && (d !== missing || after < t.minStages[d])) continue;
-        const x = base + t.ded[j] * left + t.rev[d][after] - t.rev[d][stages[d]];
-        if (x <= p.cut) continue;
-        if (!checked && !t.sets.some((set) => set.every((i) => full[i]))) break;
-        checked = true;
-        add(p, x, j, left);
-      }
-    }
-  };
-  const add = (p: Plan, value: number, partial: number, pts: number) => {
-    p.best.push({ score: value, full: path.slice(), partial, points: pts });
-    if (p.best.length >= 4 * keep) trim(p);
-  };
-  const trim = (p: Plan) => {
-    p.best.sort((a, b) => b.score - a.score);
-    p.best.length = Math.min(p.best.length, keep);
-    if (p.best.length === keep) p.cut = p.best[keep - 1].score;
-  };
+      if (left[0][0] <= floor) continue;
 
-  const minVesselCap = Math.min(...slices.filter((s) => s.kind === 'vessel').map((s) => s.capacity));
-  /** Fewest wheel points that give domain `d` x more revelation points: each Revelation Mastery slice adds its bonus. */
-  const revCost = [0, 1, 2, 3].map((d) => {
-    const rm = slices.filter((s) => s.kind === 'rm' && s.domainIdx === d).map((s) => s.capacity).sort((a, b) => a - b);
-    return Int32Array.from({ length: maxPoints + 1 }, (_, x) => {
-      let paid = 0;
-      return Math.min(x, ...rm.map((c, k) => Math.max((paid += c), x - (k + 1) * RM_SLICE_POINTS)));
-    });
+      const chosen: Filling[] = [];
+      const full = new Uint8Array(slices.length);
+      const finish = (points: number, inDomain: number, vessels: number) => {
+        const path: number[] = [];
+        for (const f of chosen) for (const i of f.slices) path.push(i);
+        full.fill(0);
+        for (const i of path) full[i] = 1;
+        if (!connected(path)) return;
+        let score = t.vessel[vessels];
+        for (const i of path) score += single[i] + (slices[i].twin >= 0 && slices[i].twin < i && full[slices[i].twin] ? t.aug2[i] - t.aug1[i] : 0);
+        chosen.forEach((f, d) => (score += t.rev[d][stageAt(f.revPoints + gem[d] + (d === inDomain ? points : 0))]));
+        const add = (partial: number, value: number) => {
+          if (value <= cut) return;
+          best.push({ score: value, plan, full: path, partial, points });
+          if (best.length >= 2 * keep) trim();
+        };
+        if (!points) add(-1, score);
+        else for (const j of chosen[inDomain].open) {
+          const s = slices[j];
+          if (s.capacity > points && (s.initiallyUnlocked || s.unlockedBy.some((i) => full[i]))) add(j, score + t.ded[j] * points);
+        }
+      };
+      const reached = new Uint8Array(slices.length);
+      const connected = (path: readonly number[]) => {
+        reached.fill(0);
+        let count = 0;
+        for (let more = true; more; ) {
+          more = false;
+          for (const i of path) {
+            if (reached[i]) continue;
+            const s = slices[i];
+            if (!s.initiallyUnlocked && !s.unlockedBy.some((j) => reached[j])) continue;
+            reached[i] = 1;
+            count++;
+            more = true;
+          }
+        }
+        return count === path.length;
+      };
+      const combine = (d: number, partial: number, vessels: number, cost: number, value: number, points: number, inDomain: number) => {
+        if (d === DOMAINS) {
+          finish(points, inDomain, vessels);
+          return;
+        }
+        const next = left[d + 1];
+        for (const b of buckets[d]) {
+          if (partial + b.partial > 1 || cost + b.cost > units) continue;
+          const v = Math.min(maxVessels, vessels + b.vessels);
+          const more = value + next[at(partial + b.partial, v, cost + b.cost)];
+          for (let k = 0; k < b.value.length && b.value[k] + more > cut; k++) {
+            const f = b.filling[k];
+            // The neighbours must open what the fillings need. Circular openings are left to `connected`.
+            if (d > 0) {
+              const before = chosen[d - 1];
+              const inner = d > 1 ? 1 << (chosen[d - 2].toNext | (f.toPrev << 2)) : ANY_PREV[f.toPrev];
+              if (!(before.legal & inner)) continue;
+              if (d < DOMAINS - 1) {
+                if (!(f.legal & ANY_NEXT[before.toNext])) continue;
+              } else {
+                const first = chosen[0];
+                if (!(f.legal & (1 << (before.toNext | (first.toPrev << 2)))) || !(first.legal & (1 << (f.toNext | (chosen[1].toPrev << 2))))) continue;
+                const low = first.low | chosen[1].low | before.low | f.low;
+                const high = first.high | chosen[1].high | before.high | f.high;
+                if (!sets.some((x) => (x.low & ~low) === 0 && (x.high & ~high) === 0)) continue;
+              }
+            }
+            chosen[d] = f;
+            combine(d + 1, partial + b.partial, v, cost + b.cost, value + b.value[k], b.partial ? b.points[k] : points, b.partial ? d : inDomain);
+          }
+        }
+      };
+      searches.push({
+        bound: left[0][0],
+        run: () => {
+          if (left[0][0] > cut) combine(0, 0, 0, 0, 0, 0, -1);
+        },
+      });
+    }
   });
-  /** Best total value of the revelation stages of domains `d` and up that `left` more points can reach. */
-  const revBound = (p: Plan, d: number, left: number): number => {
-    if (d === 4) return 0;
-    const rev = p.t.rev[d];
-    const have = Math.min(maxPoints, points[d] + p.gemMost[d]);
-    const now = stageOf[have];
-    const rest = revBound(p, d + 1, left);
-    let best = -Infinity;
-    // Fewer gem points than assumed can leave a lower stage.
-    for (let k = 0; k <= now; k++) best = Math.max(best, rev[k] + rest);
-    for (let k = now; k < REVELATION_THRESHOLDS.length; k++) {
-      const cost = revCost[d][REVELATION_THRESHOLDS[k] - have];
-      if (cost > left) break;
-      if (rev[k + 1] + rest > best) best = Math.max(best, rev[k + 1] + revBound(p, d + 1, left - cost));
-    }
-    return best;
-  };
-  /** Slices left empty in the current branch. */
-  const closed = new Uint8Array(n);
-  /** Whether plan `p` can still beat its cut with `left` more points. */
-  const promising = (p: Plan, left: number) => {
-    let bound = p.sum[path.length] + p.vesselMost[Math.min(maxVessels, vessels + Math.floor(left / minVesselCap))] + revBound(p, 0, left);
-    let room = left;
-    for (const i of p.byDensity) {
-      if (room <= 0 || p.most[i] <= p.dedMost) break;
-      if (full[i] || closed[i]) continue;
-      const take = Math.min(room, cap[i]);
-      bound += p.most[i] * take;
-      room -= take;
-    }
-    // The rest at the best dedication: the partial slice may be one the branch leaves empty.
-    bound += room * p.dedMost;
-    return bound > p.cut;
-  };
-
-  // `front`: available slices; those before `from` are left empty in this branch, so every set is met once.
-  const walk = (plansLeft: readonly Plan[], front: number[], from: number, cost: number) => {
-    const left = budget - cost;
-    const active = left >= BOUND_FROM ? plansLeft.filter((p) => promising(p, left)) : plansLeft;
-    if (!active.length) return;
-    if (left < maxCap) score(active, front, left);
-    const depth = path.length;
-    for (let a = from; a < front.length; a++) {
-      const i = front[a];
-      if (cap[i] > left) continue;
-      const twin = slices[i].twin;
-      const paired = twin >= 0 && full[twin];
-      for (const p of active) p.sum[depth + 1] = p.sum[depth] + (paired ? p.second[i] : p.single[i]);
-      const next = front.slice();
-      for (const j of unlocks[i]) if (!seen[j]) {
-        seen[j] = 1;
-        next.push(j);
-      }
-      full[i] = 1;
-      path.push(i);
-      points[dom[i]] += revPts[i];
-      if (isVessel[i]) vessels++;
-      walk(active, next, a + 1, cost + cap[i]);
-      if (isVessel[i]) vessels--;
-      points[dom[i]] -= revPts[i];
-      path.pop();
-      full[i] = 0;
-      for (let k = front.length; k < next.length; k++) seen[next[k]] = 0;
-      closed[i] = 1;
-    }
-    for (let a = from; a < front.length; a++) closed[front[a]] = 0;
-  };
-  const start = slices.filter((s) => s.initiallyUnlocked).map((s) => s.idx);
-  for (const i of start) seen[i] = 1;
-  walk(plans, start, 0, 0);
-  for (const p of plans) trim(p);
-  return plans.map((p) => p.best);
+  if (!searches.length) return best;
+  searches.sort((a, b) => b.bound - a.bound);
+  // From the top down in growing steps until the list is full: a low first cut would walk many wheels that drop out later.
+  const top = searches[0].bound;
+  for (let step = FIRST_STEP; ; step *= STEP_GROWTH) {
+    const from = step > MAX_STEP ? floor : Math.max(floor, top - step);
+    best = [];
+    cut = from;
+    for (const s of searches) s.run();
+    trim();
+    if (best.length === keep || from === floor) return best;
+  }
 }

@@ -128,6 +128,7 @@ export function VesselsPanel({ vocation, result, mods, onAddGem, onUpgrade, onSw
                 )}
               </div>
               {r.replaces && <p className="mt-1 text-xs text-amber-300">{t('recs.replaces')}</p>}
+              {r.needsVessel && <p className="mt-1 text-xs text-amber-300">{t('recs.needsVessel')}</p>}
               {(r.reason || !!r.similar?.length) && (
                 <details className="mt-1 text-xs text-parchment-400">
                   <summary className="cursor-pointer hover:text-parchment-200">{t('recs.why')}</summary>

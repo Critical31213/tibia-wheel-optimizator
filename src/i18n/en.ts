@@ -536,6 +536,7 @@ export const en = {
   'recs.why': 'Reason and alternatives',
   'recs.add': 'Add to my gems',
   'recs.replaces': 'All vessels of this size are full: replaces your weakest one (gain vs that gem).',
+  'recs.needsVessel': 'This build unlocks no vessel of this size: the gain counts only once you unlock one.',
 
   'upgrades.title': 'Best upgrades',
   'upgrades.none': 'No upgrades to suggest — add your gems above.',

@@ -155,7 +155,7 @@ import {
   vesselKeyOf,
   vesselSpots,
 } from './wheel/build';
-import { bestWheels } from './wheel/enumerate';
+import { bestWheels, type ScoredWheel } from './wheel/enumerate';
 import { type Cheapest, cheapestFill } from './wheel/reach';
 import type { WheelSupremeMod } from '../data/wheel';
 
@@ -885,6 +885,9 @@ function rotationUsage(p: Prepared, wr: ReturnType<typeof wheelRotation>, model:
   const stages = wr.stages;
   const mods = wr.mods;
   const rot = rotation(v.model, wr);
+  const all = hitTotal(rot);
+  // Monsters immune to the whole rotation: no damage to share.
+  const shareOf = (x: number) => (all > 0 ? round1((100 * x) / all) : 0);
   const turns = DAMAGE_WINDOW / TURN_SECONDS;
   const spells: RotationUsage['spells'] = [];
   for (const [name, x] of rot.rates) {
@@ -896,7 +899,7 @@ function rotationUsage(p: Prepared, wr: ReturnType<typeof wheelRotation>, model:
     spells.push({
       name,
       ratio: round1(x.rate * PER_MINUTE),
-      share: round1((100 * x.rate * x.perCast) / hitTotal(rot)),
+      share: shareOf(x.rate * x.perCast),
       ...(s && s.revelation >= 0 ? { fromRevelation: true } : {}),
       damage: {
         casts: round1(x.rate * turns),
@@ -918,7 +921,7 @@ function rotationUsage(p: Prepared, wr: ReturnType<typeof wheelRotation>, model:
   }
   spells.sort((a, b) => b.share - a.share || a.name.localeCompare(b.name));
   const auto = autoBase(v.model, wr);
-  const autoAttack = round1((100 * auto) / hitTotal(rot));
+  const autoAttack = shareOf(auto);
   const window = { seconds: DAMAGE_WINDOW, autoAttack: Math.round(auto * turns), total: Math.round(hitTotal(rot) * turns) };
   return { presetId: v.model.plan.id, auto: p.auto, spells, ...(autoAttack > 0 ? { autoAttack } : {}), window };
 }
@@ -2296,14 +2299,42 @@ function alternatives(p: Prepared, plans: Prepared[], main: State, count: number
  * domain damped lets other revelation mixes compete. Kept only if the exact objective improves
  * and the rotation stays valid.
  */
+type BuiltRotation = { stages: number[]; total: number; other: number };
+const rotationMemo = new WeakMap<Prepared, Map<string, BuiltRotation>>();
+/** Damage of a model without wheel bonuses. */
+const plainTotals = new WeakMap<SpellModel, number>();
+
+/**
+ * D177: `evaluateRotation` for `exactObjective`, shared by wheels that differ only in slices the rotation does not see
+ * (life leech, dedication, and where the revelation points and gem vessels come from).
+ */
+function rotationOf(p: Prepared, st: State): BuiltRotation {
+  let memo = rotationMemo.get(p);
+  if (!memo) rotationMemo.set(p, (memo = new Map()));
+  const points = DOMAIN_ORDER.map((_, d) => st.domainPts[d] + RM_SLICE_POINTS * st.rmFull[d]);
+  // Revelation Mastery gems depend on the points themselves, everything else on the stages.
+  const rm = p.gemRm[p.gemRm.length - 1].some((x) => x > 0);
+  let slices = 0;
+  for (const sl of p.wheel.slices) if (sl.kind !== 'lifeLeech' && sl.kind !== 'vessel' && sl.kind !== 'rm' && isFull(p.wheel, st.alloc, sl.idx)) slices += 2 ** sl.idx;
+  const key = `${slices}|${vesselKeyOf(p.wheel, st.alloc)}|${(rm ? points : points.map((x) => stageFor(x))).join()}`;
+  let out = memo.get(key);
+  if (!out) {
+    const { stages, rot, other } = evaluateRotation(p, st);
+    memo.set(key, (out = { stages, total: rot.total, other }));
+  }
+  return out;
+}
+
 /**
  * D131: objective of a finished state with the exact rotation damage of the built wheel (placed gems, skill boost)
  * instead of the additive parts; the other offense and the defense stay as the parts value them.
  */
 function exactObjective(p: Prepared, st: State): number {
-  const { stages, rot, other } = evaluateRotation(p, st);
+  const { stages, total, other } = rotationOf(p, st);
   const parts = rawTotals(p.wheel, p.parts, st.alloc, stages);
-  const gain = (100 * (rot.total - rotation(p.v.model, NO_BONUS).total)) / Math.max(1, p.v.model.total);
+  let plain = plainTotals.get(p.v.model);
+  if (plain === undefined) plainTotals.set(p.v.model, (plain = rotation(p.v.model, NO_BONUS).total));
+  const gain = (100 * (total - plain)) / Math.max(1, p.v.model.total);
   return p.blend({ ...parts, off: p.parts.baseP.off + gain + other }) - FORCED_PENALTY * vesselShort(p, st);
 }
 
@@ -2616,11 +2647,12 @@ function compareWheel(p: Prepared, best: BuildResult, own: Readonly<Record<strin
   // D129: stages with the placed Revelation Mastery gems, as the main result shows them.
   const stB = best.revelations.map((r) => r.stage);
   const { stages: stO, finalRev, vessels, combat: { built: ownCombat }, wheelEffect } = evaluateBuild(p, o, true);
-  const bestCombat = best.combat!.built;
+  // D173 / D176: the found build is played with its best rotation too, so equal wheels compare as equal.
+  const { combat: { built: bestCombat }, wheelEffect: bestEffect } = evaluateBuild(p, b, true);
   const wB = rawTotals(wheel, parts, b.alloc, stB, false);
   const wO = rawTotals(wheel, parts, o.alloc, stO, false);
   // Rank with the same direct damage plus indirect utility on both sides.
-  wB.off = best.wheelEffect!.dmg + (best.wheelEffect!.other ?? 0);
+  wB.off = bestEffect.dmg + (bestEffect.other ?? 0);
   wO.off = wheelEffect.dmg + (wheelEffect.other ?? 0);
   const diff = sub(wB, wO);
   const score = blend(diff);
@@ -2787,13 +2819,13 @@ function withRmReoptimized(input: OptimizerInput, p: Prepared, main: State, recs
       similar: [],
     }]));
   }
-  return out.sort((a, b) => b.gain - a.gain);
+  // D176: gems with a vessel to go into come first.
+  return out.sort((a, b) => Number(!!a.needsVessel) - Number(!!b.needsVessel) || b.gain - a.gain);
 }
 
 /** D165: up to this many points every legal wheel is compared (about 1.8 million of them at the limit). */
 export const EVERY_WHEEL_POINTS = 1000;
-/** D165: wheels per plan, and over all plans, valued with the exact objective (best by the tables first). */
-const EVERY_WHEEL_KEEP = 1000;
+/** D165: wheels over all plans valued with the exact objective (best by the tables first). */
 const EVERY_WHEEL_EXACT = 2000;
 /** D165: wheels this far below the search's build by the tables are not listed (in 200 checks no better one was more than 1.1 below). */
 const EVERY_WHEEL_MARGIN = 2;
@@ -2813,22 +2845,41 @@ function tableScore(p: Prepared, st: State): number {
   return sum;
 }
 
+/** State of a listed wheel for the objective functions (no score; slices in list order). */
+function stateFrom(wheel: EngineWheel, x: ScoredWheel): State {
+  const alloc = new Int32Array(wheel.slices.length);
+  const domainPts = [0, 0, 0, 0];
+  const rmFull = [0, 0, 0, 0];
+  let vessels = 0;
+  let key = 0;
+  for (const i of x.full) {
+    const sl = wheel.slices[i];
+    alloc[i] = sl.capacity;
+    domainPts[sl.domainIdx] += sl.capacity;
+    if (sl.kind === 'rm') rmFull[sl.domainIdx]++;
+    else if (sl.kind === 'vessel') vessels = nextVesselKey(wheel, vessels);
+    key += 2 ** i;
+  }
+  if (x.partial >= 0) {
+    alloc[x.partial] = x.points;
+    domainPts[wheel.slices[x.partial].domainIdx] += x.points;
+  }
+  const path = x.partial >= 0 ? [...x.full, x.partial] : x.full;
+  return { alloc, used: domainPts.reduce((a, b) => a + b, 0), domainPts, rmFull, slicesRev: domainPts.map((n, d) => n + RM_SLICE_POINTS * rmFull[d]), vessels, score: x.score, path, key };
+}
+
 /** D165: the best build of all legal wheels and plans when the budget is small enough to list them; `main` unless beaten. */
 function everyWheel(p: Prepared, main: State, plans: readonly Prepared[]): { p: Prepared; main: State } {
   const required = (q: Prepared) => {
     const d = revelationIndex(q.wheel.revelations, q.v.model.plan.requires);
     return q.minStages.map((x, i) => (i === d ? Math.max(1, x) : x));
   };
-  const lists = bestWheels(p.wheel, p.budget, plans.map((q) => ({ ...q.tables, gemRm: q.gemRm, sets: q.forced.sets, minStages: required(q) })), EVERY_WHEEL_KEEP, tableScore(p, main) - EVERY_WHEEL_MARGIN);
-  const top = lists
-    .flatMap((list, k) => list.map((x) => ({ x, q: plans[k] })))
-    .sort((a, b) => b.x.score - a.x.score)
-    .slice(0, EVERY_WHEEL_EXACT);
+  const top = bestWheels(p.wheel, p.budget, plans.map((q) => ({ ...q.tables, gemRm: q.gemRm, sets: q.forced.sets, minStages: required(q) })), EVERY_WHEEL_EXACT, tableScore(p, main) - EVERY_WHEEL_MARGIN);
   let bestObj = exactObjective(p, main);
-  for (const { x, q } of top) {
-    const s = makeSearch(q.wheel, q.tables, q.budget, q.gemRm);
-    const st = replay(s, seeded(s, []), x.full, x.partial, x.points);
-    if (!st) continue;
+  let found: ScoredWheel | null = null;
+  for (const x of top) {
+    const q = plans[x.plan];
+    const st = stateFrom(q.wheel, x);
     const rank = planRank(q, st);
     const mine = planRank(p, main);
     const short = vesselShort(q, st) - vesselShort(p, main);
@@ -2837,8 +2888,13 @@ function everyWheel(p: Prepared, main: State, plans: readonly Prepared[]): { p: 
     if (obj > bestObj + 1e-9 || (rank > mine && short <= 0)) {
       p = q;
       main = st;
+      found = x;
       bestObj = obj;
     }
+  }
+  if (found) {
+    const s = makeSearch(p.wheel, p.tables, p.budget, p.gemRm);
+    main = replay(s, seeded(s, []), found.full, found.partial, found.points) ?? main;
   }
   return { p, main };
 }
@@ -2848,7 +2904,7 @@ const DETOURS = 4;
 const DETOUR_SEARCH = { width: 6, complete: 2 };
 
 /**
- * D165: above `EVERY_WHEEL_POINTS`, more starts: with forced options a search without them (kept when its wheel meets
+ * D165: above `EVERY_WHEEL_POINTS`, more starts: with forced options the build without them (kept when its wheel meets
  * them anyway, so forcing what the build already has costs nothing), and ways to the forced augments (or from the
  * centre) through every other slice, not only the cheapest ones.
  */
@@ -2866,8 +2922,13 @@ function otherWays(p: Prepared, main: State, plans: readonly Prepared[], opts: t
       bestObj = obj;
     }
   };
-  for (const q of plans) {
-    if (!q.forced.seed.length && !q.minVessels && !q.minStages.some((x) => x > 0)) continue;
+  const { input } = p;
+  if (input.forcedSpells?.length || input.forcedRevelations?.length || input.minVessels) {
+    const free = bestBuild({ ...input, forcedSpells: [], forcedStage2: [], forcedRevelations: [], minVessels: 0 });
+    const same = plans.find((q) => q.v.model.plan.id === free.p.v.model.plan.id);
+    if (same) consider(same, free.main);
+  } else for (const q of plans) {
+    if (!q.forced.seed.length) continue;
     const free: Prepared = { ...withSeed(q, []), tables: blendTables(q.parts, q.blend), minVessels: undefined, minStages: [0, 0, 0, 0] };
     consider(q, exactSwaps(free, refine(free, searchPlan(free, opts))));
   }
@@ -2933,7 +2994,8 @@ function bestBuild(input: OptimizerInput): { p: Prepared; plans: Prepared[]; mai
   if (input.searchMode === 'deep') {
     // Keep the normal winner. Test all rotations with a wider beam and refine each independently.
     const deep = { width: BEAM_WIDTH * 3, complete: COMPLETE_TOP * 2 };
-    for (const q of plans) {
+    // D177: a budget small enough to compare every wheel does not need it.
+    if (p.budget > EVERY_WHEEL_POINTS) for (const q of plans) {
       const candidate = exactSwaps(q, refine(q, searchPlan(q, deep)));
       const rank = planRank(q, candidate);
       if (!rank || rank < planRank(p, main) || vesselShort(q, candidate) > vesselShort(p, main)) continue;

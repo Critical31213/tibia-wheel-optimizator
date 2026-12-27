@@ -303,6 +303,8 @@ export interface GemRecommendation {
   similar?: { slot: 'basic1' | 'basic2' | 'supreme'; modId: number; name: string; /** % of the chosen mod's gain. */ relative: number }[];
   /** D30: every unlocked vessel of this quality is filled; `gain` is vs the weakest gem there. */
   replaces?: boolean;
+  /** D176: this build unlocks no vessel of this quality; `gain` counts only once it does. */
+  needsVessel?: boolean;
 }
 
 export interface UpgradeRecommendation {

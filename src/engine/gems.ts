@@ -448,7 +448,7 @@ export function recommendations(env: GemEnv): GemRecommendation[] {
 
 /**
  * D30: a gem needs room. With every unlocked vessel of its quality filled, it only replaces the weakest gem there
- * (gain = difference; none → not recommended). Qualities without an unlocked vessel keep their recommendations.
+ * (gain = difference; none → not recommended). Qualities without an unlocked vessel keep their recommendations, marked `needsVessel` (D176).
  */
 /**
  * D43: value of a gem already in a vessel. `env.facts` include placed RM gems' points, so an RM mod is valued as
@@ -461,7 +461,8 @@ function placedParts(env: GemEnv, gem: OwnedGem, vessel: GemQuality): Parts {
 export function withRoom(env: GemEnv, vessels: readonly VesselAssignment[], recs: GemRecommendation[]): GemRecommendation[] {
   return recs.flatMap((r) => {
     const same = vessels.filter((vs) => vs.unlocked && vs.quality === r.quality);
-    if (!same.length || same.some((vs) => !vs.gem)) return [r];
+    if (!same.length) return [{ ...r, needsVessel: true }];
+    if (same.some((vs) => !vs.gem)) return [r];
     const placed = same.flatMap((vs) => (vs.gem ? [placedParts(env, vs.gem, vs.quality)] : []));
     if (!placed.length) return [];
     const weakest = placed.reduce((a, b) => (env.blend(b) < env.blend(a) ? b : a));
