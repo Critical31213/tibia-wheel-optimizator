@@ -72,6 +72,8 @@ export const pl: Dictionary = {
   'smallPull.preview': 'Podgląd',
   'smallPull.back': 'Wróć do głównego buildu',
   'smallPull.previewTitle': 'Podgląd: build na mniejsze pulle',
+  'app.version': 'Wersja {number}, opublikowana {date} ({commit})',
+  'app.versionLocal': 'Wersja lokalna',
   'app.footer': 'Nieoficjalne narzędzie fanowskie, niezwiązane z CipSoft. Tibia jest znakiem towarowym CipSoft GmbH. Ikony © CipSoft GmbH. Dane potworów i przedmiotów z tibiopedia.pl.',
   'notes.title': 'Dla dociekliwych',
   'notes.extraPoints': 'Punkty dodatkowe: wszystko ponad punkty z poziomu (zwoje promocji, weekly, bounty, ulepszanie gemów…). Suma jest przycinana do pojemności koła ({points} pkt).',

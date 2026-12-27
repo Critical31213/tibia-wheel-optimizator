@@ -34,3 +34,4 @@
 
 Keep interface text in both dictionaries under `src/i18n`. Test PL and EN, mobile widths, keyboard navigation,
 profession changes during computation, an empty budget and a planner code round trip.
+- **Version (footer):** `src/lib/version.ts` shows the number of the GitHub Actions run that published the page, with its time and commit (`vite.config.ts` reads them at build time). A local build says so instead.

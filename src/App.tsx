@@ -35,7 +35,8 @@ import { gearInput } from './lib/gear';
 import { resolveMonsters } from './lib/monsters';
 import { emptyUnlockedByQuality } from './lib/vessels';
 import { SMALL_PULL_SHARE, smallPullTargets, smallPullWins } from './lib/smallPull';
-import { cx, VOCATION_LABELS } from './lib/labels';
+import { cx, formatDateTime, VOCATION_LABELS } from './lib/labels';
+import { APP_VERSION } from './lib/version';
 import { resetVocation } from './lib/inputStorage';
 import type { OptimizerResult, Vocation } from './types';
 import { AUTO_ATTACK_UPTIME } from './data/character';
@@ -418,6 +419,9 @@ function Optimizer({ onReset }: { onReset: () => void }) {
         <a href="./third-party-licenses.txt" className="underline hover:text-parchment-200">
           {t('app.licenses')}
         </a>
+        <span className="mt-1 block text-parchment-300">
+          {APP_VERSION ? t('app.version', { number: APP_VERSION.number, date: formatDateTime(APP_VERSION.builtAt), commit: APP_VERSION.commit }) : t('app.versionLocal')}
+        </span>
       </footer>
     </div>
   );

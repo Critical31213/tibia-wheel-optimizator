@@ -78,6 +78,8 @@ export const en = {
   'smallPull.preview': 'Preview',
   'smallPull.back': 'Back to the main build',
   'smallPull.previewTitle': 'Preview: build for smaller pulls',
+  'app.version': 'Version {number}, published {date} ({commit})',
+  'app.versionLocal': 'Local version',
   'app.footer': 'Unofficial fan tool, not affiliated with CipSoft. Tibia is a trademark of CipSoft GmbH. Icons © CipSoft GmbH. Monster and item data from tibiopedia.pl.',
   'notes.title': 'For the curious',
   'notes.extraPoints': 'Extra points: anything on top of the level points (promotion scrolls, weekly tasks, bounties, gem upgrades…). The total is capped at the wheel capacity ({points} points).',
