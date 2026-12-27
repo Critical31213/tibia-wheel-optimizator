@@ -19,6 +19,7 @@ src/engine/
   index.ts        public API
   wheel/build.ts  getWheelData -> EngineWheel (slices, unlock graph, twins, revelations, mods) + WheelDefinition
   wheel/reach.ts  exact fewest points for forced slices, gem vessels and revelation stages
+  wheel/enumerate.ts  every legal wheel of a small budget, scored by the search tables
   spells.ts       context-aware spell model (targets, element, damage shares, cooldowns)
   values.ts       Parts {off, def, util} for dedication, convictions, augments, revelations, avatar, mods
   gems.ts         gem valuation, Hungarian placement, recommendations, upgrades
@@ -191,6 +192,7 @@ Optional `input.gear` (owned items per slot, D75): `wearBest` picks the set for 
    - D131: `withoutRevelationSpells`: for each reached revelation spell (not forced, not required by the plan), the plan is re-prepared with that spell excluded and searched; its build wins if its exact objective under the main valuation is higher. The additive parts value a revelation spell by itself and miss the turns it takes from the other, augmented spells.
    - D135: at priority 0, `pureDamageCheck` also searches with priority 5 and 15 tables and keeps a build with a higher exact objective (the additive tables can rank a build first that deals less in the exact rotation); `withoutRevelationSpells` applies it to its searches too.
    - D135: `exactSwaps` (last step): 1-for-1 swaps of a full slice for an empty one of the same capacity, ranked by the additive score; the best 24 per round (up to 3 rounds) are compared with the exact objective. Forced seeds, forced revelation stages and forced vessels stay; the plan must stay valid. D154: only the seeded augment slices are fixed; the other slices of a seeded path can be swapped (e.g. a Revelation Mastery slice on the way to a forced augment for a gem vessel of the same capacity).
+   - D165: deep mode then compares other wheels with the exact objective. Up to `EVERY_WHEEL_POINTS` (1000), `everyWheel` lists every legal wheel once for all plans (`bestWheels`, `wheel/enumerate.ts`). Branches whose upper bound is below the plan's list, or below the search's build by more than `EVERY_WHEEL_MARGIN`, are skipped. The best `EVERY_WHEEL_EXACT` by the tables get the exact objective. Above the limit, `otherWays` searches without the forced options (kept when the wheel meets them anyway) and from starts through every slice (`DETOURS` of them in full).
 4. **Final pass.** Recompute stages, RM, vessels, stats, recommendations, spells and `plannerCode`.
 5. **Alternatives.** The count is `input.alternatives ?? 2`, clamped to 0..5; none are produced below 100 points. Candidates, in order:
    - Avatar focus (boss mode; avatar revelation ×8);
