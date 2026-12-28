@@ -102,7 +102,8 @@ describe('gem placement', () => {
         expect(g.reason.length).toBeGreaterThan(0);
         expect(g.reasonMsg?.key).toMatch(/^gem\./);
       }
-      const gains = res.gemRecommendations.map((g) => g.gain);
+      // D177: gems without an unlocked vessel follow the usable ones.
+      const gains = res.gemRecommendations.filter((g) => !g.needsVessel).map((g) => g.gain);
       expect(gains).toEqual([...gains].sort((a, b) => b - a));
     }
   });

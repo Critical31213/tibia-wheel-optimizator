@@ -6,7 +6,7 @@
 - `usePersistentInputs` reads shared links and per-vocation browser storage. Links written by this browser defer to its newer saved state.
 - `usePersistentSpellPrefs` tracks rotation constraints. Clearing the hunt resets custom target counts.
 - `usePerVocationStorage` isolates gems, weapons, gear and comparison codes. Reset clears one vocation.
-- `useOptimizer` keeps the newest queued request while the worker runs. Match results with their input before using them.
+- `useOptimizer` sends every input to the worker, which computes only the newest one (`workers/answer.ts`). A deep search is answered twice: a quick build, then the refined one (D178). `busy` stays true until the refined build is there; `stale` means the shown build belongs to an older input. Match results with their input before using them.
 - `WheelChart` draws a 522-unit canvas and exposes a text alternative. The displayed wheel and export use the same allocation and vessels.
 - `ComparePanel` reads allocation points from a code. The engine places the current inventory on that allocation.
 - The hunt view checks a smaller pull separately. Its preview can change the export. The main summary remains labeled separately.

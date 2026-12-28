@@ -532,6 +532,7 @@ export const pl: Dictionary = {
   'recs.why': 'Uzasadnienie i zamienniki',
   'recs.add': 'Dodaj do moich gemów',
   'recs.replaces': 'Wszystkie vessele tej wielkości są zajęte: zastępuje najsłabszy gem (zysk względem niego).',
+  'recs.needsVessel': 'Ten układ nie odblokowuje vessela tej wielkości: zysk liczy się dopiero po jego odblokowaniu.',
 
   'upgrades.title': 'Najlepsze ulepszenia',
   'upgrades.none': 'Brak ulepszeń do zaproponowania — dodaj swoje gemy powyżej.',

@@ -1,18 +1,19 @@
 /// <reference lib="webworker" />
-// Runs the optimizer off the UI thread (D42). One request at a time; the hook sends only the newest input.
+// Runs the optimizer off the UI thread (D42); only the newest input is computed.
 import { optimize } from '../engine';
-import type { OptimizerInput } from '../types';
+import type { OptimizerInput, OptimizerResult } from '../types';
+import { answer } from './answer';
 
 export interface OptimizeRequest {
   id: number;
   input: OptimizerInput;
 }
+export interface OptimizeReply {
+  id: number;
+  result?: OptimizerResult;
+  error?: string;
+  /** False: a quick build, the refined one follows unless a newer request arrives. */
+  final: boolean;
+}
 
-self.onmessage = (e: MessageEvent<OptimizeRequest>) => {
-  const { id, input } = e.data;
-  try {
-    self.postMessage({ id, result: optimize(input) });
-  } catch (err) {
-    self.postMessage({ id, error: err instanceof Error ? err.message : String(err) });
-  }
-};
+self.onmessage = answer(optimize, (reply) => self.postMessage(reply));

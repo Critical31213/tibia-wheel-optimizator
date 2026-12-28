@@ -225,7 +225,7 @@ function Optimizer({ onReset }: { onReset: () => void }) {
       content: (
         <>
           {previewTitle && <p className="mb-2 text-sm text-parchment-300">{t('app.numbersOfMain')}</p>}
-          <div aria-live="polite" aria-busy={optimized.busy} className={cx('transition-opacity', optimized.busy && 'opacity-70')}>
+          <div aria-live="polite" aria-busy={optimized.busy} className={cx('transition-opacity', optimized.stale && 'opacity-70')}>
             <ResultsPanel
               result={shown}
               viewed={previewAlt?.result.plannerCode}

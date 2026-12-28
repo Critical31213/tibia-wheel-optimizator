@@ -63,19 +63,22 @@ describe('D165: every legal wheel of a small budget', () => {
     const pair = slices.find((s) => s.kind === 'augment' && s.twin > s.idx && s.capacity <= 100)!;
     const plans = [scoring(1), scoring(2), scoring(3, { sets: [[pair.idx, pair.twin]] }), scoring(4, { minStages: [1, 0, 0, 0] })];
     for (const budget of [400, 483]) {
-      const found = bestWheels(wheel, budget, plans, 5);
+      const slow = plans.map((t) => slowBest(budget, t));
       plans.forEach((t, k) => {
-        const slow = slowBest(budget, t);
-        if (slow === -Infinity) expect(found[k]).toHaveLength(0);
-        else expect(found[k][0].score).toBeCloseTo(slow, 6);
+        const found = bestWheels(wheel, budget, [t], 5);
+        if (slow[k] === -Infinity) expect(found).toHaveLength(0);
+        else expect(found[0].score).toBeCloseTo(slow[k], 6);
       });
+      const all = bestWheels(wheel, budget, plans, 5)[0];
+      expect(all.score).toBeCloseTo(Math.max(...slow), 6);
+      expect(slow[all.plan]).toBeCloseTo(all.score, 6);
     }
   });
 
   it('a floor drops only the wheels below it', () => {
     const t = scoring(5);
-    const all = bestWheels(wheel, 450, [t], 20)[0].map((x) => x.score);
-    expect(bestWheels(wheel, 450, [t], 20, all[10] - 1e-9)[0].map((x) => x.score)).toEqual(all.slice(0, 11));
+    const all = bestWheels(wheel, 450, [t], 20).map((x) => x.score);
+    expect(bestWheels(wheel, 450, [t], 20, all[10] - 1e-9).map((x) => x.score)).toEqual(all.slice(0, 11));
   });
 });
 
@@ -95,3 +98,21 @@ it('D165: forcing an augment the best build already has leaves the build as good
   }
   expect(checked).toBeGreaterThan(1);
 });
+
+it('D178: the deep search stays quick', () => {
+  const inputs = (['knight', 'sorcerer', 'druid'] as const).map(
+    (vocation): OptimizerInput => ({ vocation, points: 1000, monster: null, priority: 0, context: { mode: 'hunt' }, searchMode: 'deep' }),
+  );
+  for (const x of inputs) optimize(x);
+  const times = inputs.map((x) => {
+    let ms = Infinity;
+    for (let k = 0; k < 2; k++) {
+      const t = performance.now();
+      optimize(x);
+      ms = Math.min(ms, performance.now() - t);
+    }
+    return ms;
+  });
+  // About 60 to 200 ms alone; parallel test workers and shared CI runners are several times slower.
+  expect(Math.max(...times)).toBeLessThan(import.meta.env.CI ? 2500 : 800);
+}, 30000);
